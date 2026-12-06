@@ -1,4 +1,7 @@
 export interface ProcessedImage {
   originalUrl: string;
-  processedUrl: string;
+  grayUrl: string;
+  sobelXUrl: string;
+  sobelYUrl: string;
+  sobelUrl: string;
 }

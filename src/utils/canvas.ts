@@ -63,3 +63,11 @@ export function canvasToDataURL(
 ): string {
   return canvas.toDataURL("image/png");
 }
+
+export function getPixelIndex(
+  x: number,
+  y: number,
+  width: number
+) {
+  return (y * width + x) * 4;
+}
