@@ -2,6 +2,7 @@ import { type ChangeEvent, useState } from "react";
 import type { ProcessedImage } from "../types/image";
 import { loadImage, imageToCanvas, getImageData, putImageData, canvasToDataURL, } from "../utils/canvas";
 import { grayScale, sobelX, sobelY, sobel } from "../algorithms/sobel";
+import { PipelineCard } from "../components/PipelineCard";
 
 export function HomePage() {
   const [images, setImages] = useState<ProcessedImage | null>(null);
@@ -47,45 +48,62 @@ export function HomePage() {
   }
 
   return (
-  <main>
-  Sobel Visualizer
-    <p>
-      Explore how edge detection transforms digital images
-      using the Sobel operator.
-    </p>
+  <main className="mx-auto max-w-7xl p-6">
+    <header className="mb-10 text-center">
+      <h1 className="text-5xl font-bold">
+        Sobel Edge Detector
+      </h1>
 
-    <input
-      type="file"
-      accept="image/png,image/jpeg,image/webp"
-      onChange={handleImageUpload}
-    />
+      <p className="mt-3 text-slate-400">
+        Interactive visualization of the Sobel
+        edge detection pipeline.
+      </p>
+    </header>
 
-    {images && (<>
-        <section>
-          <h2>Original</h2>
-          <img src={images.originalUrl} style={{ maxWidth: "500px", width: "100%", }}/>
-        </section>
+    <div className="flex justify-center">
+      <label
+        htmlFor="image-upload"
+        className="cursor-pointer rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+      >
+        Upload Image
+      </label>
 
-        <section>
-          <h2>Grayscale</h2>
-          <img src={images.grayUrl} style={{ maxWidth: "500px", width: "100%", }}/>
-        </section>
+      <input
+        id="image-upload"
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={handleImageUpload}
+        className="hidden"
+      />
+    </div>
+    {images && (
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <PipelineCard
+          title="Original"
+          imageUrl={images.originalUrl}
+        />
 
-        <section>
-          <h2>Sobel X</h2>
-          <img src={images.sobelXUrl} style={{ maxWidth: "500px", width: "100%", }}/>
-        </section>
+        <PipelineCard
+          title="Grayscale"
+          imageUrl={images.grayUrl}
+        />
 
-        <section>
-          <h2>Sobel Y</h2>
-          <img src={images.sobelYUrl} style={{ maxWidth: "500px", width: "100%", }}/>
-        </section>
+        <PipelineCard
+          title="Sobel X"
+          imageUrl={images.sobelXUrl}
+        />
 
-        <section>
-          <h2>Final Sobel</h2>
-          <img src={images.sobelUrl} style={{ maxWidth: "500px", width: "100%", }}/>
-        </section>
-    </>)}
+        <PipelineCard
+          title="Sobel Y"
+          imageUrl={images.sobelYUrl}
+        />
+
+        <PipelineCard 
+          title="Final Sobel"
+          imageUrl={images.sobelUrl}
+        />
+    </div>
+   )}
   </main>
   ); 
 }
