@@ -1,28 +1,34 @@
 type PipelineCardProps = {
-  title:string;
-  imageUrl:string;
+  title: string;
+  imageUrl: string;
+
+  onMouseMove?: (
+    event: React.MouseEvent<HTMLImageElement>
+  ) => void;
 };
 
 export function PipelineCard({
   title,
   imageUrl,
-}: PipelineCardProps) {
+  onMouseMove,
+}: PipelineCardProps){
   return (
     <section   className="
-    rounded-xl
-    border
-    border-slate-800
-    bg-slate-900
-    p-4
-    shadow-lg
-  ">
-      <h2 className="mb-4 text-xl font-bold">
+        rounded-lg
+        border
+        border-slate-800
+        bg-slate-950
+        p-2
+        "
+      >
+      <h2 className="mb-2 text-sm font-semibold">
         {title}
       </h2>
 
       <img
         src={imageUrl}
         alt={title}
+        onMouseMove={onMouseMove}
         className="w-full rounded-lg"
       />
     </section>
