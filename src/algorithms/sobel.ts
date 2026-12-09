@@ -1,4 +1,5 @@
 import { getPixelIndex } from "../utils/canvas";
+import type { ImageAnalysis } from "../types/imageAnalysis";
 
 const GX_KERNEL = [
   [-1, 0, 1],
@@ -34,115 +35,28 @@ export function grayScale(imageData: ImageData): ImageData {
   return result;
 }
 
-export function sobelX(grayImage: ImageData): ImageData {
+export function computeSobel(
+  grayImage: ImageData
+): ImageAnalysis {
   const width = grayImage.width;
   const height = grayImage.height;
 
   const src = grayImage.data;
 
-  const result = new ImageData(width, height);
-  const dst = result.data;
-
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      let gx = 0;
-
-      for (let ky = -1; ky <= 1; ky++) {
-        for (let kx = -1; kx <= 1; kx++) {
-          const index = getPixelIndex(
-            x + kx,
-            y + ky,
-            width
-          );
-
-          const intensity = src[index];
-
-          gx +=
-            intensity *
-            GX_KERNEL[ky + 1][kx + 1];
-        }
-      }
-
-      const value = Math.min(
-        255,
-        Math.abs(gx)
-      );
-
-      const outputIndex = getPixelIndex(
-        x,
-        y,
-        width
-      );
-
-      dst[outputIndex] = value;
-      dst[outputIndex + 1] = value;
-      dst[outputIndex + 2] = value;
-      dst[outputIndex + 3] = 255;
-    }
-  }
-
-  return result;
-}
-
-export function sobelY(grayImage: ImageData): ImageData {
-  const width = grayImage.width;
-  const height = grayImage.height;
-
-  const src = grayImage.data;
-
-  const result = new ImageData(width, height);
-  const dst = result.data;
-
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      let gy = 0;
-
-      for (let ky = -1; ky <= 1; ky++) {
-        for (let kx = -1; kx <= 1; kx++) {
-          const index = getPixelIndex(
-            x + kx,
-            y + ky,
-            width
-          );
-
-          const intensity = src[index];
-
-          gy +=
-            intensity *
-            GY_KERNEL[ky + 1][kx + 1];
-        }
-      }
-
-      const value = Math.min(
-        255,
-        Math.abs(gy)
-      );
-
-      const outputIndex = getPixelIndex(
-        x,
-        y,
-        width
-      );
-
-      dst[outputIndex] = value;
-      dst[outputIndex + 1] = value;
-      dst[outputIndex + 2] = value;
-      dst[outputIndex + 3] = 255;
-    }
-  }
-
-  return result;
-}
-
-export function sobel(grayImage: ImageData): ImageData {
-
-  const width = grayImage.width;
-  const height = grayImage.height;
-
-  const src = grayImage.data;
-
-  const result = new ImageData(width, height);
-  const dst = result.data;
+  const pixels = Array.from(
+    { length: height },
+    () =>
+      Array.from(
+        { length: width },
+        () => ({
+          gray: 0,
+          gx: 0,
+          gy: 0,
+          magnitude: 0,
+          direction: 0,
+        })
+      )
+  );
 
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
@@ -173,23 +87,24 @@ export function sobel(grayImage: ImageData): ImageData {
         gx * gx + gy * gy
       );
 
-      const value = Math.min(
-        255,
-        magnitude
+      const direction = Math.atan2(
+        gy,
+        gx
       );
 
-      const outputIndex = getPixelIndex(
-        x,
-        y,
-        width
-      );
-
-      dst[outputIndex] = value;
-      dst[outputIndex + 1] = value;
-      dst[outputIndex + 2] = value;
-      dst[outputIndex + 3] = 255;
+      pixels[y][x] = {
+        gray : src[getPixelIndex(x, y, width)],
+        gx,
+        gy,
+        magnitude,
+        direction,
+      };
     }
   }
 
-  return result;
+  return {
+    width,
+    height,
+    pixels,
+  };
 }

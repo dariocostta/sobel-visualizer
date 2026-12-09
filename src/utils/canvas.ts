@@ -9,9 +9,7 @@ export function loadImage(file: File): Promise<HTMLImageElement> {
   });
 }
 
-export function imageToCanvas(
-  image: HTMLImageElement
-): HTMLCanvasElement {
+export function imageToCanvas(image: HTMLImageElement): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
 
   canvas.width = image.width;
@@ -28,9 +26,7 @@ export function imageToCanvas(
   return canvas;
 }
 
-export function getImageData(
-  canvas: HTMLCanvasElement
-): ImageData {
+export function getImageData(canvas: HTMLCanvasElement): ImageData {
   const context = canvas.getContext("2d");
 
   if (!context) {
@@ -45,10 +41,7 @@ export function getImageData(
   );
 }
 
-export function putImageData(
-  canvas: HTMLCanvasElement,
-  imageData: ImageData
-) {
+export function putImageData(canvas: HTMLCanvasElement, imageData: ImageData) {
   const context = canvas.getContext("2d");
 
   if (!context) {
@@ -58,16 +51,10 @@ export function putImageData(
   context.putImageData(imageData, 0, 0);
 }
 
-export function canvasToDataURL(
-  canvas: HTMLCanvasElement
-): string {
+export function canvasToDataURL(canvas: HTMLCanvasElement): string {
   return canvas.toDataURL("image/png");
 }
 
-export function getPixelIndex(
-  x: number,
-  y: number,
-  width: number
-) {
+export function getPixelIndex(x: number, y: number, width: number) {
   return (y * width + x) * 4;
 }

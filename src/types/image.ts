@@ -4,4 +4,5 @@ export interface ProcessedImage {
   sobelXUrl: string;
   sobelYUrl: string;
   sobelUrl: string;
+  directionUrl: string;
 }

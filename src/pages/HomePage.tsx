@@ -1,17 +1,22 @@
 import { type ChangeEvent, useState } from "react";
 import type { ProcessedImage } from "../types/image";
+import type { ImageAnalysis } from "../types/imageAnalysis";
 import { loadImage, imageToCanvas, getImageData, putImageData, canvasToDataURL, } from "../utils/canvas";
-import { grayScale, sobelX, sobelY, sobel } from "../algorithms/sobel";
+import { grayScale, computeSobel, } from "../algorithms/sobel";
+import { gxToImageData, gyToImageData, directionToImageData, magnitudeToImageData} from "../utils/dataToImage";
 import { PipelineCard } from "../components/PipelineCard";
+
 
 export function HomePage() {
   const [images, setImages] = useState<ProcessedImage | null>(null);
+
+  const [ImageAnalysis, setImageAnalysis] = useState<ImageAnalysis | null>(null);
 
   async function handleImageUpload( event: ChangeEvent ) {
     const file = event.target.files?.[0];
 
     if (!file) {
-      return;
+      return
     }
 
     const image = await loadImage(file);
@@ -22,9 +27,11 @@ export function HomePage() {
 
 
     const grayData = grayScale(imageData);
-    const gxData = sobelX(grayData);
-    const gyData = sobelY(grayData);
-    const sobelData = sobel(grayData);
+    const result = computeSobel(grayData);
+    const gxData = gxToImageData(result);
+    const gyData = gyToImageData(result);
+    const sobelData = magnitudeToImageData(result);
+    const directionData = directionToImageData(result);
 
     const grayCanvas = imageToCanvas(image);
     putImageData(grayCanvas, grayData);
@@ -38,13 +45,26 @@ export function HomePage() {
     const sobelCanvas = imageToCanvas(image);
     putImageData(sobelCanvas, sobelData);
 
+    const directionCanvas = imageToCanvas(image);
+    putImageData(directionCanvas, directionData); 
+
+    setImageAnalysis(result);
     setImages({
       originalUrl: image.src,
       grayUrl: canvasToDataURL(grayCanvas),
       sobelXUrl: canvasToDataURL(gxCanvas),
       sobelYUrl: canvasToDataURL(gyCanvas),
       sobelUrl: canvasToDataURL(sobelCanvas),
+      directionUrl: canvasToDataURL(directionCanvas)
     });
+  }
+
+  function getPixelData( x: number, y: number) {
+    if (!ImageAnalysis) {
+      return null;
+    }
+
+    return ImageAnalysis.pixels[y][x];
   }
 
   return (
@@ -60,7 +80,7 @@ export function HomePage() {
       </p>
     </header>
 
-    <div className="flex justify-center">
+    <div className="flex justify-center mb-2">
       <label
         htmlFor="image-upload"
         className="cursor-pointer rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
@@ -96,6 +116,11 @@ export function HomePage() {
         <PipelineCard
           title="Sobel Y"
           imageUrl={images.sobelYUrl}
+        />
+
+        <PipelineCard 
+          title="Directional Map"
+          imageUrl={images.directionUrl}
         />
 
         <PipelineCard 

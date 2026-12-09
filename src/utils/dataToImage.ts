@@ -1,0 +1,181 @@
+import type { ImageAnalysis } from "../types/imageAnalysis";
+
+export function magnitudeToImageData(
+  result: ImageAnalysis
+): ImageData {
+  const image = new ImageData(
+    result.width,
+    result.height
+  );
+
+  for (let y = 0; y < result.height; y++) {
+    for (let x = 0; x < result.width; x++) {
+      const pixel = result.pixels[y][x];
+
+      const value = Math.min(
+        255,
+        pixel.magnitude
+      );
+
+      const index =
+        (y * result.width + x) * 4;
+
+      image.data[index] = value;
+      image.data[index + 1] = value;
+      image.data[index + 2] = value;
+      image.data[index + 3] = 255;
+    }
+  }
+
+  return image;
+}
+
+export function gxToImageData(
+  result: ImageAnalysis
+): ImageData {
+  const image = new ImageData(
+    result.width,
+    result.height
+  );
+
+  for (let y = 0; y < result.height; y++) {
+    for (let x = 0; x < result.width; x++) {
+      const pixel = result.pixels[y][x];
+
+      const value = Math.min(
+        255,
+        Math.abs(pixel.gx)
+      );
+
+      const index =
+        (y * result.width + x) * 4;
+
+      image.data[index] = value;
+      image.data[index + 1] = value;
+      image.data[index + 2] = value;
+      image.data[index + 3] = 255;
+    }
+  }
+
+  return image;
+}
+
+export function gyToImageData(
+  result: ImageAnalysis
+): ImageData {
+  const image = new ImageData(
+    result.width,
+    result.height
+  );
+
+  for (let y = 0; y < result.height; y++) {
+    for (let x = 0; x < result.width; x++) {
+      const pixel = result.pixels[y][x];
+
+      const value = Math.min(
+        255,
+        Math.abs(pixel.gy)
+      );
+
+      const index =
+        (y * result.width + x) * 4;
+
+      image.data[index] = value;
+      image.data[index + 1] = value;
+      image.data[index + 2] = value;
+      image.data[index + 3] = 255;
+    }
+  }
+
+  return image;
+}
+
+function hsvToRgb(
+  h: number,
+  s: number,
+  v: number
+) {
+  const c = v * s;
+
+  const x =
+    c *
+    (
+      1 -
+      Math.abs((h / 60) % 2 - 1)
+    );
+
+  const m = v - c;
+
+  let r = 0;
+  let g = 0;
+  let b = 0;
+
+  if (h < 60) {
+    r = c;
+    g = x;
+  } else if (h < 120) {
+    r = x;
+    g = c;
+  } else if (h < 180) {
+    g = c;
+    b = x;
+  } else if (h < 240) {
+    g = x;
+    b = c;
+  } else if (h < 300) {
+    r = x;
+    b = c;
+  } else {
+    r = c;
+    b = x;
+  }
+
+  return {
+    r: Math.round((r + m) * 255),
+    g: Math.round((g + m) * 255),
+    b: Math.round((b + m) * 255),
+  };
+}
+
+export function directionToImageData(
+  result: ImageAnalysis
+): ImageData {
+  const image = new ImageData(
+    result.width,
+    result.height
+  );
+
+  for (let y = 0; y < result.height; y++) {
+    for (let x = 0; x < result.width; x++) {
+      const pixel =
+        result.pixels[y][x];
+
+      const hue =
+        (
+          (pixel.direction + Math.PI)
+          /
+          (2 * Math.PI)
+        ) * 360;
+
+      const { r, g, b } =
+        hsvToRgb(
+          hue,
+          1,
+          Math.min(
+            1,
+            pixel.magnitude / 255
+          )
+        );
+
+      const index =
+        (y * result.width + x) * 4;
+
+      image.data[index] = r;
+      image.data[index + 1] = g;
+      image.data[index + 2] = b;
+      image.data[index + 3] = 255;
+    }
+  }
+
+  return image;
+}
