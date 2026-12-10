@@ -3,32 +3,32 @@ import type { ProcessedImage } from "../types/image";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 import { loadImage, imageToCanvas, getImageData, putImageData, canvasToDataURL, } from "../utils/canvas";
 import { grayScale, computeSobel, } from "../algorithms/sobel";
-import { gxToImageData, gyToImageData, directionToImageData, magnitudeToImageData} from "../utils/dataToImage";
+import { gxToImageData, gyToImageData, directionToImageData, magnitudeToImageData } from "../utils/dataToImage";
 import { PipelineCard } from "../components/PipelineCard";
 import { Panel } from "../components/Panel";
 import { ImageSelector } from "../components/ImageSelector";
 import { PixelInspector } from "../components/PixelInspector";
-import {
-  NeighborhoodGrid
-} from "../components/NeighborhoodGrid";
+import {  NeighborhoodGrid } from "../components/NeighborhoodGrid";
+import {  SobelCalculation } from "../components/SobelCalculation";
+import {  GradientDirection } from "../components/GradientDirection";
 
 
 export function HomePage() {
 
-  const [imageInfo, setImageInfo] = useState({  name: "", width: 0,  height: 0});
+  const [imageInfo, setImageInfo] = useState({ name: "", width: 0, height: 0 });
 
   const [images, setImages] = useState<ProcessedImage | null>(null);
 
   const [ImageAnalysis, setImageAnalysis] = useState<ImageAnalysis | null>(null);
 
   const [selectedPixel, setSelectedPixel] =
-  useState({
-    x: 0,
-    y: 0,
-  });
+    useState({
+      x: 0,
+      y: 0,
+    });
 
 
-  async function handleImageUpload( event: ChangeEvent ) {
+  async function handleImageUpload(event: ChangeEvent) {
     const file = event.target.files?.[0];
 
     if (!file) {
@@ -62,7 +62,7 @@ export function HomePage() {
     putImageData(sobelCanvas, sobelData);
 
     const directionCanvas = imageToCanvas(image);
-    putImageData(directionCanvas, directionData); 
+    putImageData(directionCanvas, directionData);
 
     setImageAnalysis(result);
     setImages({
@@ -79,8 +79,8 @@ export function HomePage() {
       height: image.height,
     });
     setSelectedPixel({
-      x: Math.round(image.width/2),
-      y: Math.round(image.height/2),
+      x: Math.round(image.width / 2),
+      y: Math.round(image.height / 2),
     })
   }
 
@@ -94,7 +94,7 @@ export function HomePage() {
     });
   }
 
-  function getPixelData( x: number, y: number) {
+  function getPixelData(x: number, y: number) {
     if (!ImageAnalysis) {
       return null;
     }
@@ -137,133 +137,153 @@ export function HomePage() {
   }
 
   const neighborhood =
-  getNeighborhood(
-    selectedPixel.x,
-    selectedPixel.y
-  );
+    getNeighborhood(
+      selectedPixel.x,
+      selectedPixel.y
+    );
 
   return (
-  <main className="mx-auto p-3">
-    <header className="mb-4 text-center">
-      <h1 className="text-3xl font-bold">
-        Sobel Edge Detector
-      </h1>
+    <main className="mx-auto p-2">
+      <header className="mb-4 text-center">
+        <h1 className="text-2xl font-bold">
+          Sobel Edge Detector
+        </h1>
 
-      <p className="mt-3 text-slate-400">
-        Interactive visualization of the Sobel
-        edge detection pipeline.
-      </p>
+        <p className="mt-1 text-sm text-slate-400">
+          Interactive visualization of the Sobel
+          edge detection pipeline.
+        </p>
 
-          <div className="flex justify-center mb-2">
-      <label
-        htmlFor="image-upload"
-        className="cursor-pointer rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
-      >
-        Upload Image
-      </label>
+        <div className="flex justify-center mb-2">
+          <label
+            htmlFor="image-upload"
+            className="cursor-pointer rounded-lg bg-blue-600 px-6 py-2 font-semibold text-white transition hover:bg-blue-700"
+          >
+            Upload Image
+          </label>
 
-      <input
-        id="image-upload"
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        onChange={handleImageUpload}
-        className="hidden"
-      />
-    </div>
-    </header>
-
-
-    {images && (<>
-      <div className="grid gap-6 xl:grid-cols-12">
-        {/* Left */}
-        <div className="xl:col-span-4">
-        <Panel title="Original Image">
-          <ImageSelector
-            imageUrl={images.originalUrl}
-            imageWidth={imageInfo.width}
-            imageHeight={imageInfo.height}
-            selectedX={selectedPixel.x}
-            selectedY={selectedPixel.y}
-            onSelect={handlePixelSelection}
+          <input
+            id="image-upload"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={handleImageUpload}
+            className="hidden"
           />
-        </Panel>
+        </div>
+      </header>
+
+
+      {images && (<>
+        <div className="grid gap-3 xl:grid-cols-12">
+          {/* Left */}
+          <div className="xl:col-span-4 flex">
+            <Panel title="Original Image">
+              <ImageSelector
+                imageUrl={images.originalUrl}
+                imageWidth={imageInfo.width}
+                imageHeight={imageInfo.height}
+                selectedX={selectedPixel.x}
+                selectedY={selectedPixel.y}
+                onSelect={handlePixelSelection}
+              />
+            </Panel>
+          </div>
+
+          {/* Center */}
+          <div className="xl:col-span-4 flex">
+            <Panel title="Pixel Inspector">
+
+              <div className="space-y-4">
+
+              <div className="flex items-center justify-center gap-6">
+
+                <NeighborhoodGrid
+                  values={neighborhood}
+                />
+                
+                {currentPixel && (
+                  <GradientDirection
+                    direction={currentPixel.direction}
+                    magnitude={currentPixel.magnitude}
+                  />
+                )}
+
+
+              </div>
+
+                {currentPixel && (
+                  <SobelCalculation
+                    neighborhood={neighborhood}
+                    gx={currentPixel.gx}
+                    gy={currentPixel.gy}
+                  />
+                )}
+
+              </div>
+
+            </Panel>
+          </div>
+
+          {/* Right */}
+          <div className="xl:col-span-4 flex">
+            <Panel title="Outputs">
+
+              <div className="grid grid-cols-2 gap-4">
+
+                <PipelineCard
+                  title="Sobel X"
+                  imageUrl={images.sobelXUrl}
+                />
+
+                <PipelineCard
+                  title="Sobel Y"
+                  imageUrl={images.sobelYUrl}
+                />
+
+                <PipelineCard
+                  title="Direction"
+                  imageUrl={images.directionUrl}
+                />
+
+                <PipelineCard
+                  title="Magnitude"
+                  imageUrl={images.sobelUrl}
+                />
+
+              </div>
+
+            </Panel>
+          </div>
         </div>
 
-        {/* Center */}
-        <div className="xl:col-span-4">
-          <Panel title="3×3 Neighborhood">
+        {/* Bottom */}
+        <div className="mt-6 grid gap-3 xl:grid-cols-12">
+          <div className="xl:col-span-6 flex">
+            <Panel title="Pixel Information">
+              {currentPixel && (
+                <PixelInspector
+                  x={selectedPixel.x}
+                  y={selectedPixel.y}
+                  gray={currentPixel.gray}
+                  gx={currentPixel.gx}
+                  gy={currentPixel.gy}
+                  magnitude={currentPixel.magnitude}
+                  direction={currentPixel.direction}
+                />
+              )}
+            </Panel>
+          </div>
 
-            <div className="flex justify-center">
-
-              <NeighborhoodGrid
-                values={neighborhood}
-              />
-
-            </div>
-
-          </Panel>
+          <div className="xl:col-span-6 flex">
+            <Panel title="Controls">
+              <div className="h-32 flex items-center justify-center text-slate-500">
+                Threshold controls will appear here.
+              </div>
+            </Panel>
+          </div>
         </div>
-
-        {/* Right */}
-        <div className="xl:col-span-4">
-          <Panel title="Outputs">
-
-            <div className="grid grid-cols-2 gap-4">
-
-              <PipelineCard
-                title="Sobel X"
-                imageUrl={images.sobelXUrl}
-              />
-
-              <PipelineCard
-                title="Sobel Y"
-                imageUrl={images.sobelYUrl}
-              />
-
-              <PipelineCard
-                title="Direction"
-                imageUrl={images.directionUrl}
-              />
-
-              <PipelineCard
-                title="Magnitude"
-                imageUrl={images.sobelUrl}
-              />
-
-            </div>
-
-          </Panel>
-        </div>
-      </div>
-
-      {/* Bottom */}
-      <div className="mt-6 grid gap-6 xl:grid-cols-12">
-        <div className="xl:col-span-6">
-          <Panel title="Pixel Information">
-          {currentPixel && (
-            <PixelInspector
-              x={selectedPixel.x}
-              y={selectedPixel.y}
-              gray={currentPixel.gray}
-              gx={currentPixel.gx}
-              gy={currentPixel.gy}
-              magnitude={currentPixel.magnitude}
-              direction={currentPixel.direction}
-            />
-          )}
-          </Panel>
-        </div>
-
-        <div className="xl:col-span-6">
-          <Panel title="Controls">
-            <div className="h-32 flex items-center justify-center text-slate-500">
-              Threshold controls will appear here.
-            </div>
-          </Panel>
-        </div>
-      </div>
-    </>
-   )}
-  </main>
-  ); 
+      </>
+      )}
+    </main>
+  );
 }

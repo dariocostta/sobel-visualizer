@@ -10,10 +10,19 @@ export function NeighborhoodGrid({
 
       {values.map((row, rowIndex) =>
         row.map((value, columnIndex) => {
-
           const isCenter =
             rowIndex === 1 &&
             columnIndex === 1;
+
+          const gray = Math.max(
+            0,
+            Math.min(255, value)
+          );
+
+          const textColor =
+            gray > 140
+              ? "#000000"
+              : "#ffffff";
 
           return (
             <div
@@ -28,13 +37,14 @@ export function NeighborhoodGrid({
                 border
                 text-sm
                 font-medium
-
-                ${
-                  isCenter
-                    ? "border-yellow-400 bg-slate-700"
-                    : "border-slate-700 bg-slate-800"
-                }
+                ${isCenter
+                  ? "border-yellow-400"
+                  : "border-slate-700"}
               `}
+              style={{
+                backgroundColor: `rgb(${gray}, ${gray}, ${gray})`,
+                color: textColor,
+              }}
             >
               {value}
             </div>

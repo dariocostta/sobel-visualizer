@@ -92,6 +92,7 @@ export function ImageSelector({
         src={imageUrl}
         alt="Original"
         draggable={false}
+        onDragStart={(e) => e.preventDefault()}
         className="w-full rounded-lg select-none"
       />
 

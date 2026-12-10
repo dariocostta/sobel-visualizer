@@ -56,13 +56,22 @@ export function directionToRgb(
       (2 * Math.PI))
     * 360;
 
+  let value = 0;
+
+  if (magnitude > 0) {   // This magnitude Threshold should be in the controls.
+    value =
+      0.2 +
+      0.8 *
+      Math.min(
+        1,
+        magnitude / 255
+      );
+  }
+
   return hsvToRgb(
     hue,
     1,
-    Math.min(
-      1,
-      magnitude / 255
-    )
+    value
   );
 }
 
