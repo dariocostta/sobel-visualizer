@@ -1,16 +1,11 @@
 type PipelineCardProps = {
   title: string;
   imageUrl: string;
-
-  onMouseMove?: (
-    event: React.MouseEvent<HTMLImageElement>
-  ) => void;
 };
 
 export function PipelineCard({
   title,
-  imageUrl,
-  onMouseMove,
+  imageUrl
 }: PipelineCardProps){
   return (
     <section   className="
@@ -28,7 +23,6 @@ export function PipelineCard({
       <img
         src={imageUrl}
         alt={title}
-        onMouseMove={onMouseMove}
         className="w-full rounded-lg"
       />
     </section>

@@ -1,5 +1,71 @@
 import type { ImageAnalysis } from "../types/imageAnalysis";
 
+export function hsvToRgb(
+  h: number,
+  s: number,
+  v: number
+) {
+  const c = v * s;
+
+  const x =
+    c *
+    (
+      1 -
+      Math.abs((h / 60) % 2 - 1)
+    );
+
+  const m = v - c;
+
+  let r = 0;
+  let g = 0;
+  let b = 0;
+
+  if (h < 60) {
+    r = c;
+    g = x;
+  } else if (h < 120) {
+    r = x;
+    g = c;
+  } else if (h < 180) {
+    g = c;
+    b = x;
+  } else if (h < 240) {
+    g = x;
+    b = c;
+  } else if (h < 300) {
+    r = x;
+    b = c;
+  } else {
+    r = c;
+    b = x;
+  }
+
+  return {
+    r: Math.round((r + m) * 255),
+    g: Math.round((g + m) * 255),
+    b: Math.round((b + m) * 255),
+  };
+}
+
+export function directionToRgb(
+  direction: number,
+  magnitude: number
+) {
+  const hue =
+    ((direction + Math.PI) /
+      (2 * Math.PI))
+    * 360;
+
+  return hsvToRgb(
+    hue,
+    1,
+    Math.min(
+      1,
+      magnitude / 255
+    )
+  );
+}
+
 export function magnitudeToImageData(
   result: ImageAnalysis
 ): ImageData {
@@ -90,52 +156,6 @@ export function gyToImageData(
   return image;
 }
 
-function hsvToRgb(
-  h: number,
-  s: number,
-  v: number
-) {
-  const c = v * s;
-
-  const x =
-    c *
-    (
-      1 -
-      Math.abs((h / 60) % 2 - 1)
-    );
-
-  const m = v - c;
-
-  let r = 0;
-  let g = 0;
-  let b = 0;
-
-  if (h < 60) {
-    r = c;
-    g = x;
-  } else if (h < 120) {
-    r = x;
-    g = c;
-  } else if (h < 180) {
-    g = c;
-    b = x;
-  } else if (h < 240) {
-    g = x;
-    b = c;
-  } else if (h < 300) {
-    r = x;
-    b = c;
-  } else {
-    r = c;
-    b = x;
-  }
-
-  return {
-    r: Math.round((r + m) * 255),
-    g: Math.round((g + m) * 255),
-    b: Math.round((b + m) * 255),
-  };
-}
 
 export function directionToImageData(
   result: ImageAnalysis
@@ -150,21 +170,10 @@ export function directionToImageData(
       const pixel =
         result.pixels[y][x];
 
-      const hue =
-        (
-          (pixel.direction + Math.PI)
-          /
-          (2 * Math.PI)
-        ) * 360;
-
       const { r, g, b } =
-        hsvToRgb(
-          hue,
-          1,
-          Math.min(
-            1,
-            pixel.magnitude / 255
-          )
+        directionToRgb(
+          pixel.direction,
+          pixel.magnitude
         );
 
       const index =

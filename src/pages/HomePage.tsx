@@ -7,6 +7,10 @@ import { gxToImageData, gyToImageData, directionToImageData, magnitudeToImageDat
 import { PipelineCard } from "../components/PipelineCard";
 import { Panel } from "../components/Panel";
 import { ImageSelector } from "../components/ImageSelector";
+import { PixelInspector } from "../components/PixelInspector";
+import {
+  NeighborhoodGrid
+} from "../components/NeighborhoodGrid";
 
 
 export function HomePage() {
@@ -104,10 +108,44 @@ export function HomePage() {
       selectedPixel.y
     );
 
+  function getNeighborhood(
+    x: number,
+    y: number
+  ) {
+    if (!ImageAnalysis) {
+      return [];
+    }
+
+    const values: number[][] = [];
+
+    for (let py = y - 1; py <= y + 1; py++) {
+      const row: number[] = [];
+
+      for (let px = x - 1; px <= x + 1; px++) {
+        const value =
+          ImageAnalysis.pixels[py]?.[px]?.gray ?? 0;
+
+        row.push(
+          Math.round(value)
+        );
+      }
+
+      values.push(row);
+    }
+
+    return values;
+  }
+
+  const neighborhood =
+  getNeighborhood(
+    selectedPixel.x,
+    selectedPixel.y
+  );
+
   return (
-  <main className="mx-auto p-6">
-    <header className="mb-10 text-center">
-      <h1 className="text-5xl font-bold">
+  <main className="mx-auto p-3">
+    <header className="mb-4 text-center">
+      <h1 className="text-3xl font-bold">
         Sobel Edge Detector
       </h1>
 
@@ -153,79 +191,16 @@ export function HomePage() {
 
         {/* Center */}
         <div className="xl:col-span-4">
-          <Panel title="Analysis Pipeline">
-            <div className="space-y-3 text-sm">
+          <Panel title="3×3 Neighborhood">
 
-              <div className="flex items-center gap-2">
-                <span className="text-green-400">✓</span>
-                <span>RGB Image</span>
-              </div>
+            <div className="flex justify-center">
 
-              <div className="text-center text-slate-500">
-                ↓
-              </div>
+              <NeighborhoodGrid
+                values={neighborhood}
+              />
 
-              <div className="flex items-center gap-2">
-                <span className="text-green-400">✓</span>
-                <span>Grayscale Conversion</span>
-              </div>
-
-              <div className="text-center text-slate-500">
-                ↓
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-green-400">✓</span>
-                <span>Gx Convolution</span>
-              </div>
-
-              <div className="text-center text-slate-500">
-                ↓
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-green-400">✓</span>
-                <span>Gy Convolution</span>
-              </div>
-
-              <div className="text-center text-slate-500">
-                ↓
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-green-400">✓</span>
-                <span>Direction Analysis</span>
-              </div>
-
-              <div className="text-center text-slate-500">
-                ↓
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-green-400">✓</span>
-                <span>Magnitude Computation</span>
-              </div>
-
-              <hr className="border-slate-700 my-4" />
-
-              <h3 className="font-semibold text-slate-300">
-                Coming Next
-              </h3>
-
-              <div className="space-y-2 text-slate-500">
-
-                <div>□ Pixel Inspector</div>
-
-                <div>□ 3×3 Neighborhood</div>
-
-                <div>□ Live Sobel Calculation</div>
-
-                <div>□ Direction Compass</div>
-
-                <div>□ Threshold Explorer</div>
-
-              </div>
             </div>
+
           </Panel>
         </div>
 
@@ -260,52 +235,22 @@ export function HomePage() {
           </Panel>
         </div>
       </div>
+
+      {/* Bottom */}
       <div className="mt-6 grid gap-6 xl:grid-cols-12">
         <div className="xl:col-span-6">
           <Panel title="Pixel Information">
-            <div className="grid grid-cols-2 gap-4 text-sm">
-
-              <div>
-                X: {selectedPixel.x}
-              </div>
-
-              <div>
-                Y: {selectedPixel.y}
-              </div>
-
-              <div>
-                Gray: {currentPixel?.gray.toFixed(0)}
-              </div>
-
-              <div>
-                Magnitude:
-                {currentPixel?.magnitude.toFixed(2)}
-              </div>
-
-              <div>
-                Gx:
-                {currentPixel?.gx.toFixed(2)}
-              </div>
-
-              <div>
-                Gy:
-                {currentPixel?.gy.toFixed(2)}
-              </div>
-
-              <div className="col-span-2">
-                Direction:
-                {" "}
-                {(
-                  (currentPixel?.direction ?? 0)
-                  * 180
-                  /
-                  Math.PI
-                ).toFixed(1)}
-                °
-              </div>
-
-            </div>
-
+          {currentPixel && (
+            <PixelInspector
+              x={selectedPixel.x}
+              y={selectedPixel.y}
+              gray={currentPixel.gray}
+              gx={currentPixel.gx}
+              gy={currentPixel.gy}
+              magnitude={currentPixel.magnitude}
+              direction={currentPixel.direction}
+            />
+          )}
           </Panel>
         </div>
 
