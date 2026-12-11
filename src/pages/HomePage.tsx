@@ -1,7 +1,7 @@
 import { type ChangeEvent, useState } from "react";
 import type { ProcessedImage } from "../types/image";
 import type { ImageAnalysis } from "../types/imageAnalysis";
-import { loadImage, imageToCanvas, getImageData, putImageData, canvasToDataURL, } from "../utils/canvas";
+import { loadImage, getImageData, putImageData, canvasToObjectURL, } from "../utils/canvas";
 import { grayScale, computeSobel, } from "../algorithms/sobel";
 import { gxToImageData, gyToImageData, directionToImageData, magnitudeToImageData } from "../utils/dataToImage";
 import { PipelineCard } from "../components/PipelineCard";
@@ -37,7 +37,16 @@ export function HomePage() {
 
     const image = await loadImage(file);
 
-    const canvas = imageToCanvas(image);
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+      throw new Error("Could not create canvas context.");
+    }
+
+    context.drawImage(image, 0, 0);
 
     const imageData = getImageData(canvas);
 
@@ -49,35 +58,50 @@ export function HomePage() {
     const sobelData = magnitudeToImageData(result);
     const directionData = directionToImageData(result);
 
-    const grayCanvas = imageToCanvas(image);
-    putImageData(grayCanvas, grayData);
+    const outputCanvas = document.createElement("canvas");
+    outputCanvas.width = image.width;
+    outputCanvas.height = image.height;
 
-    const gxCanvas = imageToCanvas(image);
-    putImageData(gxCanvas, gxData);
+    putImageData(outputCanvas, grayData);
+    const grayUrl = await canvasToObjectURL(outputCanvas);
 
-    const gyCanvas = imageToCanvas(image);
-    putImageData(gyCanvas, gyData);
+    putImageData(outputCanvas, gxData);
+    const sobelXUrl = await canvasToObjectURL(outputCanvas);
 
-    const sobelCanvas = imageToCanvas(image);
-    putImageData(sobelCanvas, sobelData);
+    putImageData(outputCanvas, gyData);
+    const sobelYUrl = await canvasToObjectURL(outputCanvas);
 
-    const directionCanvas = imageToCanvas(image);
-    putImageData(directionCanvas, directionData);
+    putImageData(outputCanvas, sobelData);
+    const sobelUrl = await canvasToObjectURL(outputCanvas);
+
+    putImageData(outputCanvas, directionData);
+    const directionUrl = await canvasToObjectURL(outputCanvas);
 
     setImageAnalysis(result);
+
+    if (images) {
+      URL.revokeObjectURL(images.grayUrl);
+      URL.revokeObjectURL(images.sobelXUrl);
+      URL.revokeObjectURL(images.sobelYUrl);
+      URL.revokeObjectURL(images.sobelUrl);
+      URL.revokeObjectURL(images.directionUrl);
+    }
+
     setImages({
       originalUrl: image.src,
-      grayUrl: canvasToDataURL(grayCanvas),
-      sobelXUrl: canvasToDataURL(gxCanvas),
-      sobelYUrl: canvasToDataURL(gyCanvas),
-      sobelUrl: canvasToDataURL(sobelCanvas),
-      directionUrl: canvasToDataURL(directionCanvas)
+      grayUrl,
+      sobelXUrl,
+      sobelYUrl,
+      sobelUrl,
+      directionUrl,
     });
+
     setImageInfo({
       name: file.name,
       width: image.width,
       height: image.height,
     });
+
     setSelectedPixel({
       x: Math.round(image.width / 2),
       y: Math.round(image.height / 2),

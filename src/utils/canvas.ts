@@ -9,23 +9,6 @@ export function loadImage(file: File): Promise<HTMLImageElement> {
   });
 }
 
-export function imageToCanvas(image: HTMLImageElement): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-
-  canvas.width = image.width;
-  canvas.height = image.height;
-
-  const context = canvas.getContext("2d");
-
-  if (!context) {
-    throw new Error("Could not create canvas context.");
-  }
-
-  context.drawImage(image, 0, 0);
-
-  return canvas;
-}
-
 export function getImageData(canvas: HTMLCanvasElement): ImageData {
   const context = canvas.getContext("2d");
 
@@ -51,8 +34,22 @@ export function putImageData(canvas: HTMLCanvasElement, imageData: ImageData) {
   context.putImageData(imageData, 0, 0);
 }
 
-export function canvasToDataURL(canvas: HTMLCanvasElement): string {
-  return canvas.toDataURL("image/png");
+export function canvasToObjectURL(
+  canvas: HTMLCanvasElement
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error("Failed to create blob"));
+          return;
+        }
+
+        resolve(URL.createObjectURL(blob));
+      },
+      "image/png"
+    );
+  });
 }
 
 export function getPixelIndex(x: number, y: number, width: number) {

@@ -87,7 +87,7 @@ export function magnitudeToImageData(
     for (let x = 0; x < result.width; x++) {
       const pixel = result.pixels[y][x];
 
-      const value = Math.min(
+      const value = Math.min(     //  <-- <-- WRONG should normalize based on the max magnitude, not cap at 255
         255,
         pixel.magnitude
       );
@@ -117,7 +117,7 @@ export function gxToImageData(
     for (let x = 0; x < result.width; x++) {
       const pixel = result.pixels[y][x];
 
-      const value = Math.min(
+      const value = Math.min(    //  <-- <-- WRONG should normalize based on the max gy, not cap at 255
         255,
         Math.abs(pixel.gx)
       );
@@ -147,7 +147,7 @@ export function gyToImageData(
     for (let x = 0; x < result.width; x++) {
       const pixel = result.pixels[y][x];
 
-      const value = Math.min(
+      const value = Math.min(   //  <-- <-- WRONG should normalize based on the max gy, not cap at 255
         255,
         Math.abs(pixel.gy)
       );
