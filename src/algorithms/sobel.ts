@@ -57,7 +57,10 @@ export function computeSobel(
         })
       )
   );
-
+  
+  let maxMagnitude = 0;
+  let maxGx = 0;
+  let maxGy = 0;
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
       let gx = 0;
@@ -87,10 +90,13 @@ export function computeSobel(
         gx * gx + gy * gy
       );
 
-      const direction = Math.atan2(
-        gy,
-        gx
-      );
+      const direction = Math.atan2( gy, gx );
+
+      maxMagnitude = Math.max( maxMagnitude, magnitude );
+
+      maxGx = Math.max( maxGx, gx );
+
+      maxGy = Math.max( maxGy, gy );
 
       pixels[y][x] = {
         gray : src[getPixelIndex(x, y, width)],
@@ -105,6 +111,9 @@ export function computeSobel(
   return {
     width,
     height,
+    maxMagnitude,
+    maxGx,
+    maxGy,
     pixels,
   };
 }

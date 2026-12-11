@@ -15,7 +15,7 @@ export function GradientDirection({
   const rgb =
     directionToRgb(
       direction,
-      magnitude
+      magnitude == 0 ? 0 : 200
     );
 
   const color = `rgb(

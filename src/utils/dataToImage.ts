@@ -49,7 +49,8 @@ export function hsvToRgb(
 
 export function directionToRgb(
   direction: number,
-  magnitude: number
+  magnitude: number = 200,
+  maxMagnitude: number = 255
 ) {
   const hue =
     ((direction + Math.PI) /
@@ -58,13 +59,11 @@ export function directionToRgb(
 
   let value = 0;
 
-  if (magnitude > 0) {   // This magnitude Threshold should be in the controls.
+  if (magnitude > 0) {
     value =
-      0.2 +
-      0.8 *
       Math.min(
         1,
-        magnitude / 255
+        magnitude / maxMagnitude
       );
   }
 
@@ -76,7 +75,10 @@ export function directionToRgb(
 }
 
 export function magnitudeToImageData(
-  result: ImageAnalysis
+  result: ImageAnalysis,
+  cropBottom: number,
+  topMax: number,
+  isBinary: boolean
 ): ImageData {
   const image = new ImageData(
     result.width,
@@ -87,10 +89,30 @@ export function magnitudeToImageData(
     for (let x = 0; x < result.width; x++) {
       const pixel = result.pixels[y][x];
 
-      const value = Math.min(     //  <-- <-- WRONG should normalize based on the max magnitude, not cap at 255
-        255,
-        pixel.magnitude
-      );
+      let value;
+      if (isBinary) {
+        value =
+          pixel.magnitude >= cropBottom
+            ? 255
+            : 0;
+      }
+      else {
+        if (pixel.magnitude <= cropBottom) {
+          value = 0;
+        }
+        else {
+          value =
+            ((pixel.magnitude - cropBottom) /
+            (topMax - cropBottom))
+            * 255;
+
+          value = Math.max(
+            0,
+            Math.min(255, value)
+          );
+        }
+      }
+
 
       const index =
         (y * result.width + x) * 4;
@@ -106,7 +128,10 @@ export function magnitudeToImageData(
 }
 
 export function gxToImageData(
-  result: ImageAnalysis
+  result: ImageAnalysis,
+  cropBottom: number,
+  topMax: number,
+  isBinary: boolean
 ): ImageData {
   const image = new ImageData(
     result.width,
@@ -117,10 +142,32 @@ export function gxToImageData(
     for (let x = 0; x < result.width; x++) {
       const pixel = result.pixels[y][x];
 
-      const value = Math.min(    //  <-- <-- WRONG should normalize based on the max gy, not cap at 255
-        255,
-        Math.abs(pixel.gx)
-      );
+      const gx = Math.abs(pixel.gx);
+
+      let value;
+
+      if (isBinary) {
+        value =
+          gx >= cropBottom
+            ? 255
+            : 0;
+      }
+      else {
+        if (gx <= cropBottom) {
+          value = 0;
+        }
+        else {
+          value =
+            ((gx - cropBottom) /
+            (topMax - cropBottom))
+            * 255;
+
+          value = Math.max(
+            0,
+            Math.min(255, value)
+          );
+        }
+      }
 
       const index =
         (y * result.width + x) * 4;
@@ -136,7 +183,10 @@ export function gxToImageData(
 }
 
 export function gyToImageData(
-  result: ImageAnalysis
+  result: ImageAnalysis,
+  cropBottom: number,
+  topMax: number,
+  isBinary: boolean
 ): ImageData {
   const image = new ImageData(
     result.width,
@@ -147,10 +197,32 @@ export function gyToImageData(
     for (let x = 0; x < result.width; x++) {
       const pixel = result.pixels[y][x];
 
-      const value = Math.min(   //  <-- <-- WRONG should normalize based on the max gy, not cap at 255
-        255,
-        Math.abs(pixel.gy)
-      );
+      const gy = Math.abs(pixel.gy);
+
+      let value;
+
+      if (isBinary) {
+        value =
+          gy >= cropBottom
+            ? 255
+            : 0;
+      }
+      else {
+        if (gy <= cropBottom) {
+          value = 0;
+        }
+        else {
+          value =
+            ((gy - cropBottom) /
+            (topMax - cropBottom))
+            * 255;
+
+          value = Math.max(
+            0,
+            Math.min(255, value)
+          );
+        }
+      }
 
       const index =
         (y * result.width + x) * 4;
@@ -173,7 +245,6 @@ export function directionToImageData(
     result.width,
     result.height
   );
-
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
       const pixel =
@@ -182,7 +253,8 @@ export function directionToImageData(
       const { r, g, b } =
         directionToRgb(
           pixel.direction,
-          pixel.magnitude
+          pixel.magnitude,
+          result.maxMagnitude
         );
 
       const index =

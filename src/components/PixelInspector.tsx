@@ -28,8 +28,7 @@ export function PixelInspector({
 
   const directionColor =
   directionToRgb(
-    direction,
-    magnitude
+    direction
   );
 
   const cssColor = `rgb(

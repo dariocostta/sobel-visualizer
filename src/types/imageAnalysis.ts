@@ -11,6 +11,8 @@ export interface PixelData {
 export interface ImageAnalysis {
   width: number;
   height: number;
-
+  maxMagnitude: number;
+  maxGx: number;  
+  maxGy: number;  
   pixels: PixelData[][];
 }

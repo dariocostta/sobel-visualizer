@@ -11,21 +11,19 @@ import { PixelInspector } from "../components/PixelInspector";
 import {  NeighborhoodGrid } from "../components/NeighborhoodGrid";
 import {  SobelCalculation } from "../components/SobelCalculation";
 import {  GradientDirection } from "../components/GradientDirection";
+import { RangeSlider } from "../components/RangeSlider";
 
 
 export function HomePage() {
 
   const [imageInfo, setImageInfo] = useState({ name: "", width: 0, height: 0 });
-
   const [images, setImages] = useState<ProcessedImage | null>(null);
-
   const [ImageAnalysis, setImageAnalysis] = useState<ImageAnalysis | null>(null);
+  const [selectedPixel, setSelectedPixel] = useState({ x: 0, y: 0, });
 
-  const [selectedPixel, setSelectedPixel] =
-    useState({
-      x: 0,
-      y: 0,
-    });
+  const [cropBottom, setCropBottom] = useState(5);
+  const [topMax, setTopMax] = useState(255);
+  const [isBinary, setIsBinary] = useState(false);
 
 
   async function handleImageUpload(event: ChangeEvent) {
@@ -53,9 +51,9 @@ export function HomePage() {
 
     const grayData = grayScale(imageData);
     const result = computeSobel(grayData);
-    const gxData = gxToImageData(result);
-    const gyData = gyToImageData(result);
-    const sobelData = magnitudeToImageData(result);
+    const gxData = gxToImageData(result, 0, 255, false);
+    const gyData = gyToImageData(result, 0, 255, false);
+    const sobelData = magnitudeToImageData(result, cropBottom, topMax, isBinary);
     const directionData = directionToImageData(result);
 
     const outputCanvas = document.createElement("canvas");
@@ -77,8 +75,6 @@ export function HomePage() {
     putImageData(outputCanvas, directionData);
     const directionUrl = await canvasToObjectURL(outputCanvas);
 
-    setImageAnalysis(result);
-
     if (images) {
       URL.revokeObjectURL(images.grayUrl);
       URL.revokeObjectURL(images.sobelXUrl);
@@ -86,6 +82,8 @@ export function HomePage() {
       URL.revokeObjectURL(images.sobelUrl);
       URL.revokeObjectURL(images.directionUrl);
     }
+
+    setImageAnalysis(result);
 
     setImages({
       originalUrl: image.src,
@@ -106,31 +104,12 @@ export function HomePage() {
       x: Math.round(image.width / 2),
       y: Math.round(image.height / 2),
     })
+
+    setCropBottom(5);
+    setTopMax(255);
   }
 
-  function handlePixelSelection(
-    x: number,
-    y: number
-  ) {
-    setSelectedPixel({
-      x,
-      y,
-    });
-  }
-
-  function getPixelData(x: number, y: number) {
-    if (!ImageAnalysis) {
-      return null;
-    }
-
-    return ImageAnalysis.pixels[y][x];
-  }
-
-  const currentPixel =
-    getPixelData(
-      selectedPixel.x,
-      selectedPixel.y
-    );
+  const currentPixel = ImageAnalysis ? ImageAnalysis.pixels[selectedPixel.y][selectedPixel.x] : null;
 
   function getNeighborhood(
     x: number,
@@ -208,7 +187,7 @@ export function HomePage() {
                 imageHeight={imageInfo.height}
                 selectedX={selectedPixel.x}
                 selectedY={selectedPixel.y}
-                onSelect={handlePixelSelection}
+                onSelect={(x: number, y: number) => setSelectedPixel({ x, y,})}
               />
             </Panel>
           </div>
@@ -300,9 +279,34 @@ export function HomePage() {
 
           <div className="xl:col-span-6 flex">
             <Panel title="Controls">
-              <div className="h-32 flex items-center justify-center text-slate-500">
-                Threshold controls will appear here.
+
+              <div className="space-y-4">
+
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={isBinary}
+                    onChange={(e) =>
+                      setIsBinary(e.target.checked)
+                    }
+                  />
+                  Binarization
+                </label>
+
+                {ImageAnalysis && (
+                  <RangeSlider
+                    min={0}
+                    max={Math.ceil(ImageAnalysis.maxMagnitude)}
+                    lowerValue={cropBottom}
+                    upperValue={topMax}
+                    isBinary={isBinary}
+                    onLowerChange={setCropBottom}
+                    onUpperChange={setTopMax}
+                  />
+                )}
+
               </div>
+
             </Panel>
           </div>
         </div>
