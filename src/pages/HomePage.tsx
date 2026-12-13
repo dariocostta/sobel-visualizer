@@ -1,4 +1,4 @@
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, useEffect, useState } from "react";
 import type { ProcessedImage } from "../types/image";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 import { loadImage, getImageData, putImageData, canvasToObjectURL, } from "../utils/canvas";
@@ -8,9 +8,9 @@ import { PipelineCard } from "../components/PipelineCard";
 import { Panel } from "../components/Panel";
 import { ImageSelector } from "../components/ImageSelector";
 import { PixelInspector } from "../components/PixelInspector";
-import {  NeighborhoodGrid } from "../components/NeighborhoodGrid";
-import {  SobelCalculation } from "../components/SobelCalculation";
-import {  GradientDirection } from "../components/GradientDirection";
+import { NeighborhoodGrid } from "../components/NeighborhoodGrid";
+import { SobelCalculation } from "../components/SobelCalculation";
+import { GradientDirection } from "../components/GradientDirection";
 import { RangeSlider } from "../components/RangeSlider";
 
 
@@ -18,20 +18,58 @@ export function HomePage() {
 
   const [imageInfo, setImageInfo] = useState({ name: "", width: 0, height: 0 });
   const [images, setImages] = useState<ProcessedImage | null>(null);
-  const [ImageAnalysis, setImageAnalysis] = useState<ImageAnalysis | null>(null);
+  const [imageAnalysis, setImageAnalysis] = useState<ImageAnalysis | null>(null);
   const [selectedPixel, setSelectedPixel] = useState({ x: 0, y: 0, });
 
-  const [cropBottom, setCropBottom] = useState(5);
+  const [cropBottom, setCropBottom] = useState(20);
   const [topMax, setTopMax] = useState(255);
-  const [isBinary, setIsBinary] = useState(false);
 
+  const [discardAboveTop, setDiscardAboveTop] = useState(false);
+
+  async function rebuildOutputs( result: ImageAnalysis, originalUrl: string) {
+    const gxData = gxToImageData(result, cropBottom, topMax, discardAboveTop);
+    const gyData = gyToImageData(result, cropBottom, topMax, discardAboveTop);
+    const magnitudeData = magnitudeToImageData(result, cropBottom, topMax, discardAboveTop);
+    const directionData = directionToImageData(result, cropBottom, topMax, discardAboveTop);
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = result.width;
+    canvas.height = result.height;
+
+    if (images) {
+      URL.revokeObjectURL(images.sobelXUrl);
+      URL.revokeObjectURL(images.sobelYUrl);
+      URL.revokeObjectURL(images.sobelUrl);
+      URL.revokeObjectURL(images.directionUrl);
+    }
+
+    putImageData(canvas, gxData);
+    const sobelXUrl = await canvasToObjectURL(canvas);
+
+    putImageData(canvas, gyData);
+    const sobelYUrl = await canvasToObjectURL(canvas);
+
+    putImageData(canvas, magnitudeData);
+    const sobelUrl = await canvasToObjectURL(canvas);
+
+    putImageData(canvas, directionData);
+    const directionUrl = await canvasToObjectURL(canvas);
+
+    setImages((current) => ({
+      originalUrl,
+      grayUrl: current?.grayUrl ?? "",
+      sobelXUrl,
+      sobelYUrl,
+      sobelUrl,
+      directionUrl,
+    }));
+  }
 
   async function handleImageUpload(event: ChangeEvent) {
     const file = event.target.files?.[0];
 
-    if (!file) {
-      return
-    }
+    if (!file) { return }
 
     const image = await loadImage(file);
 
@@ -51,10 +89,10 @@ export function HomePage() {
 
     const grayData = grayScale(imageData);
     const result = computeSobel(grayData);
-    const gxData = gxToImageData(result, 0, 255, false);
-    const gyData = gyToImageData(result, 0, 255, false);
-    const sobelData = magnitudeToImageData(result, cropBottom, topMax, isBinary);
-    const directionData = directionToImageData(result);
+    const gxData = gxToImageData(result, cropBottom, topMax, false);
+    const gyData = gyToImageData(result, cropBottom, topMax, false);
+    const sobelData = magnitudeToImageData(result, cropBottom, topMax, discardAboveTop);
+    const directionData = directionToImageData(result, cropBottom, topMax, false);
 
     const outputCanvas = document.createElement("canvas");
     outputCanvas.width = image.width;
@@ -108,14 +146,28 @@ export function HomePage() {
     setCropBottom(5);
     setTopMax(255);
   }
+  useEffect(() => {
+    if (!imageAnalysis || !images) {
+      return;
+    }
 
-  const currentPixel = ImageAnalysis ? ImageAnalysis.pixels[selectedPixel.y][selectedPixel.x] : null;
+    rebuildOutputs(
+      imageAnalysis,
+      images.originalUrl
+    );
+  }, [
+      cropBottom,
+      topMax,
+      discardAboveTop,
+    ]);
+
+  const currentPixel = imageAnalysis ? imageAnalysis.pixels[selectedPixel.y][selectedPixel.x] : null;
 
   function getNeighborhood(
     x: number,
     y: number
   ) {
-    if (!ImageAnalysis) {
+    if (!imageAnalysis) {
       return [];
     }
 
@@ -126,7 +178,7 @@ export function HomePage() {
 
       for (let px = x - 1; px <= x + 1; px++) {
         const value =
-          ImageAnalysis.pixels[py]?.[px]?.gray ?? 0;
+          imageAnalysis.pixels[py]?.[px]?.gray ?? 0;
 
         row.push(
           Math.round(value)
@@ -204,7 +256,7 @@ export function HomePage() {
                   values={neighborhood}
                 />
                 
-                {currentPixel && (
+                  {currentPixel && (
                   <GradientDirection
                     direction={currentPixel.direction}
                     magnitude={currentPixel.magnitude}
@@ -279,34 +331,45 @@ export function HomePage() {
 
           <div className="xl:col-span-6 flex">
             <Panel title="Controls">
-
               <div className="space-y-4">
+                <div className="flex items-center gap-4">
+                  {imageAnalysis && (
+                    <div className="flex-1">
+                      <RangeSlider
+                        min={0}
+                        max={Math.ceil(
+                          imageAnalysis.maxMagnitude
+                        )}
+                        lowerValue={cropBottom}
+                        upperValue={topMax}
+                        onLowerChange={setCropBottom}
+                        onUpperChange={setTopMax}
+                      />
+                    </div>
+                  )}
 
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={isBinary}
-                    onChange={(e) =>
-                      setIsBinary(e.target.checked)
-                    }
-                  />
-                  Binarization
-                </label>
+                  <div className="flex flex-col items-center">
+                    <span className="mb-1 text-xs text-slate-400">
+                      Cut Above
+                    </span>
 
-                {ImageAnalysis && (
-                  <RangeSlider
-                    min={0}
-                    max={Math.ceil(ImageAnalysis.maxMagnitude)}
-                    lowerValue={cropBottom}
-                    upperValue={topMax}
-                    isBinary={isBinary}
-                    onLowerChange={setCropBottom}
-                    onUpperChange={setTopMax}
-                  />
-                )}
-
+                    <input
+                      type="checkbox"
+                      checked={discardAboveTop}
+                      onChange={(e) =>
+                        setDiscardAboveTop(
+                          e.target.checked
+                        )
+                      }
+                      className="
+                      h-5
+                      w-5
+                      accent-blue-500
+                      "
+                    />
+                  </div>
+                </div>
               </div>
-
             </Panel>
           </div>
         </div>

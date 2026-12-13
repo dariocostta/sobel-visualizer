@@ -3,7 +3,6 @@ type RangeSliderProps = {
   max: number;
   lowerValue: number;
   upperValue: number;
-  isBinary: boolean;
   onLowerChange: (value: number) => void;
   onUpperChange: (value: number) => void;
 };
@@ -13,7 +12,6 @@ export function RangeSlider({
   max,
   lowerValue,
   upperValue,
-  isBinary,
   onLowerChange,
   onUpperChange,
 }: RangeSliderProps) {
@@ -33,19 +31,20 @@ export function RangeSlider({
       <input
         type="range"
         min={min}
-        max={
-          isBinary
-            ? max
-            : upperValue - 1
-        }
+        max={upperValue -1 }
         value={lowerValue}
         onChange={(e) =>
-          onLowerChange(Number(e.target.value))
+          onLowerChange(
+            Math.min(
+              Number(e.target.value),
+              upperValue - 1
+            )
+          )
         }
         className="w-full accent-cyan-500"
       />
 
-      {!isBinary && (
+      {(
         <>
           <div className="flex items-center justify-between">
             <span className="text-xs text-green-400">
