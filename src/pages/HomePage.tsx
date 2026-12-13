@@ -37,13 +37,6 @@ export function HomePage() {
     canvas.width = result.width;
     canvas.height = result.height;
 
-    if (images) {
-      URL.revokeObjectURL(images.sobelXUrl);
-      URL.revokeObjectURL(images.sobelYUrl);
-      URL.revokeObjectURL(images.sobelUrl);
-      URL.revokeObjectURL(images.directionUrl);
-    }
-
     putImageData(canvas, grayData);
     const grayUrl = await canvasToObjectURL(canvas);
 
@@ -109,22 +102,6 @@ export function HomePage() {
     setTopMax(255);
   }
 
-  useEffect(() => {
-    if (!imageAnalysis || !images) {
-      return;
-    }
-
-    buildOutputs(
-      imageAnalysis,
-      images.originalUrl
-    );
-  }, [
-      cropBottom,
-      topMax,
-      discardAboveTop,
-    ]);
-
-  const currentPixel = imageAnalysis ? imageAnalysis.pixels[selectedPixel.y][selectedPixel.x] : null;
 
   function getNeighborhood(
     x: number,
@@ -154,11 +131,36 @@ export function HomePage() {
     return values;
   }
 
+  useEffect(() => {
+    return () => {
+      if (!images) {
+        return;
+      }
+
+      URL.revokeObjectURL(images.grayUrl);
+      URL.revokeObjectURL(images.sobelXUrl);
+      URL.revokeObjectURL(images.sobelYUrl);
+      URL.revokeObjectURL(images.sobelUrl);
+      URL.revokeObjectURL(images.directionUrl);
+    };
+  }, [images]);
+
+  useEffect(() => {
+    return () => {
+      if (images) {
+        URL.revokeObjectURL(images.originalUrl);
+      }
+    };
+  }, [images?.originalUrl]);
+
+
   const neighborhood =
     getNeighborhood(
       selectedPixel.x,
       selectedPixel.y
     );
+
+  const currentPixel = imageAnalysis ? imageAnalysis.pixels[selectedPixel.y][selectedPixel.x] : null;
 
   return (
     <main className="mx-auto p-2">
@@ -310,6 +312,32 @@ export function HomePage() {
                           onChange={(e) => setDiscardAboveTop(e.target.checked)}
                           className=" h-5 w-5 accent-blue-500 "
                         />
+                        <div className="flex justify-center pt-2">
+                          <button
+                            onClick={() => {
+                              if (!imageAnalysis || !images) {
+                                return;
+                              }
+
+                              buildOutputs(
+                                imageAnalysis,
+                                images.originalUrl
+                              );
+                            }}
+                            className="
+                            rounded-lg
+                            bg-blue-600
+                            px-6
+                            py-2
+                            font-semibold
+                            text-white
+                            transition
+                            hover:bg-blue-700
+                            "
+                          >
+                            Apply
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
