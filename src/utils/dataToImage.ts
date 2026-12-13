@@ -93,6 +93,32 @@ export function directionToRgb(
     value
   );
 }
+export function grayToImageData(
+  result: ImageAnalysis
+): ImageData {
+  const image = new ImageData(
+    result.width,
+    result.height
+  );
+
+  for (let y = 0; y < result.height; y++) {
+    for (let x = 0; x < result.width; x++) {
+      const gray = Math.round(
+        result.pixels[y][x].gray
+      );
+
+      const index =
+        (y * result.width + x) * 4;
+
+      image.data[index] = gray;
+      image.data[index + 1] = gray;
+      image.data[index + 2] = gray;
+      image.data[index + 3] = 255;
+    }
+  }
+
+  return image;
+}
 
 export function magnitudeToImageData(
   result: ImageAnalysis,

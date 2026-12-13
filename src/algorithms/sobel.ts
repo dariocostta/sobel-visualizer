@@ -13,35 +13,13 @@ const GY_KERNEL = [
   [1, 2, 1],
 ];
 
-export function grayScale(imageData: ImageData): ImageData {
-  const result = new ImageData(
-    imageData.width,
-    imageData.height
-  );
-
-  const src = imageData.data;
-  const dst = result.data;
-
-  for (let i = 0; i < src.length; i += 4) {
-    const gray =
-      (src[i] + src[i + 1] + src[i + 2]) / 3;
-
-    dst[i] = gray;
-    dst[i + 1] = gray;
-    dst[i + 2] = gray;
-    dst[i + 3] = src[i + 3];
-  }
-
-  return result;
-}
-
 export function computeSobel(
-  grayImage: ImageData
-): ImageAnalysis {
-  const width = grayImage.width;
-  const height = grayImage.height;
-
-  const src = grayImage.data;
+  imageData: ImageData
+): ImageAnalysis{
+  
+  const width = imageData.width;
+  const height = imageData.height;
+  const src = imageData.data;
 
   const pixels = Array.from(
     { length: height },
@@ -49,6 +27,10 @@ export function computeSobel(
       Array.from(
         { length: width },
         () => ({
+          r: 0,
+          g: 0,
+          b: 0,
+
           gray: 0,
           gx: 0,
           gy: 0,
@@ -74,7 +56,11 @@ export function computeSobel(
             width
           );
 
-          const intensity = src[index];
+          const r = src[index];
+          const g = src[index + 1];
+          const b = src[index + 2];
+
+          const intensity = Math.round((r + g + b) / 3);
 
           gx +=
             intensity *
@@ -93,13 +79,19 @@ export function computeSobel(
       const direction = Math.atan2( gy, gx );
 
       maxMagnitude = Math.max( maxMagnitude, magnitude );
-
       maxGx = Math.max( maxGx, gx );
-
       maxGy = Math.max( maxGy, gy );
 
+      const pixelIndex = getPixelIndex(x, y, width);
+      const r = src[pixelIndex];
+      const g = src[pixelIndex + 1];
+      const b = src[pixelIndex + 2];
+
       pixels[y][x] = {
-        gray : src[getPixelIndex(x, y, width)],
+        r,
+        g,
+        b,
+        gray: Math.round((r + g + b) / 3),
         gx,
         gy,
         magnitude,
@@ -109,11 +101,15 @@ export function computeSobel(
   }
 
   return {
+    fileName: "",
+
     width,
     height,
+
     maxMagnitude,
     maxGx,
     maxGy,
+
     pixels,
   };
 }
