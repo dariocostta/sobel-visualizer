@@ -4,6 +4,7 @@ import type { ImageAnalysis } from "../types/imageAnalysis";
 import { loadImage, getImageData, putImageData, canvasToObjectURL, } from "../utils/canvas";
 import { computeSobel, } from "../algorithms/sobel";
 import { grayToImageData, gxToImageData, gyToImageData, directionToImageData, magnitudeToImageData } from "../utils/dataToImage";
+import { getNeighborhood, } from "../utils/imageAnalysis";
 import { PipelineCard } from "../components/PipelineCard";
 import { Panel } from "../components/Panel";
 import { ImageSelector } from "../components/ImageSelector";
@@ -16,7 +17,8 @@ import { RangeSlider } from "../components/RangeSlider";
 
 export function HomePage() {
 
-  const [images, setImages] = useState<ProcessedImage | null>(null);
+  const [originalUrl, setOriginalUrl] = useState("");
+  const [processedImages, setProcessedImages] = useState<ProcessedImage | null>(null);
   const [imageAnalysis, setImageAnalysis] = useState<ImageAnalysis | null>(null);
   
   const [selectedPixel, setSelectedPixel] = useState({ x: 0, y: 0, });
@@ -24,7 +26,7 @@ export function HomePage() {
   const [topMax, setTopMax] = useState(255);
   const [discardAboveTop, setDiscardAboveTop] = useState(false);
 
-  async function buildOutputs( result: ImageAnalysis, originalUrl: string) {
+  async function buildOutputs( result: ImageAnalysis) {
 
     const grayData = grayToImageData(result);
     const gxData = gxToImageData(result, cropBottom, topMax, discardAboveTop);
@@ -52,8 +54,7 @@ export function HomePage() {
     putImageData(canvas, directionData);
     const directionUrl = await canvasToObjectURL(canvas);
 
-    setImages(() => ({
-      originalUrl,
+    setProcessedImages(() => ({
       grayUrl,
       sobelXUrl,
       sobelYUrl,
@@ -86,13 +87,6 @@ export function HomePage() {
     const result = computeSobel(imageData);
     result.fileName = file.name;
 
-    setImageAnalysis(result);
-
-    await buildOutputs(
-      result,
-      image.src
-    );
-
     setSelectedPixel({
       x: Math.round(image.width / 2),
       y: Math.round(image.height / 2),
@@ -100,65 +94,47 @@ export function HomePage() {
 
     setCropBottom(5);
     setTopMax(255);
-  }
 
+    setOriginalUrl(image.src);
 
-  function getNeighborhood(
-    x: number,
-    y: number
-  ) {
-    if (!imageAnalysis) {
-      return [];
-    }
-
-    const values: number[][] = [];
-
-    for (let py = y - 1; py <= y + 1; py++) {
-      const row: number[] = [];
-
-      for (let px = x - 1; px <= x + 1; px++) {
-        const value =
-          imageAnalysis.pixels[py]?.[px]?.gray ?? 0;
-
-        row.push(
-          Math.round(value)
-        );
-      }
-
-      values.push(row);
-    }
-
-    return values;
+    setImageAnalysis(result);
+    
+    await buildOutputs(
+      result
+    );
   }
 
   useEffect(() => {
+
     return () => {
-      if (!images) {
+      if (!processedImages) {
         return;
       }
 
-      URL.revokeObjectURL(images.grayUrl);
-      URL.revokeObjectURL(images.sobelXUrl);
-      URL.revokeObjectURL(images.sobelYUrl);
-      URL.revokeObjectURL(images.sobelUrl);
-      URL.revokeObjectURL(images.directionUrl);
+      URL.revokeObjectURL(processedImages.grayUrl);
+      URL.revokeObjectURL(processedImages.sobelXUrl);
+      URL.revokeObjectURL(processedImages.sobelYUrl);
+      URL.revokeObjectURL(processedImages.sobelUrl);
+      URL.revokeObjectURL(processedImages.directionUrl);
     };
-  }, [images]);
+  }, [processedImages]);
 
   useEffect(() => {
+    
     return () => {
-      if (images) {
-        URL.revokeObjectURL(images.originalUrl);
+      if (originalUrl) {
+        URL.revokeObjectURL(originalUrl);
       }
     };
-  }, [images?.originalUrl]);
+  }, [originalUrl]);
 
 
-  const neighborhood =
+  const neighborhood = imageAnalysis ?
     getNeighborhood(
+      imageAnalysis,
       selectedPixel.x,
       selectedPixel.y
-    );
+    ) : [];
 
   const currentPixel = imageAnalysis ? imageAnalysis.pixels[selectedPixel.y][selectedPixel.x] : null;
 
@@ -189,7 +165,7 @@ export function HomePage() {
         </div>
       </header>
 
-      {images && (
+      { ( originalUrl && processedImages  )&& (
         <>
           <div className="grid gap-3 xl:grid-cols-12">
             {/* Left */}
@@ -199,7 +175,7 @@ export function HomePage() {
                 {imageAnalysis && (
                   <ImageSelector
                     analysis={imageAnalysis}
-                    imageUrl={images.originalUrl}
+                    imageUrl={originalUrl}
                     imageWidth={imageAnalysis.width}
                     imageHeight={imageAnalysis.height}
                     selectedX={selectedPixel.x}
@@ -263,22 +239,22 @@ export function HomePage() {
 
                   <PipelineCard
                     title="Sobel X"
-                    imageUrl={images.sobelXUrl}
+                    imageUrl={processedImages.sobelXUrl}
                   />
 
                   <PipelineCard
                     title="Sobel Y"
-                    imageUrl={images.sobelYUrl}
+                    imageUrl={processedImages.sobelYUrl}
                   />
 
                   <PipelineCard
                     title="Direction"
-                    imageUrl={images.directionUrl}
+                    imageUrl={processedImages.directionUrl}
                   />
 
                   <PipelineCard
                     title="Magnitude"
-                    imageUrl={images.sobelUrl}
+                    imageUrl={processedImages.sobelUrl}
                   />
 
                 </div>
@@ -315,13 +291,12 @@ export function HomePage() {
                         <div className="flex justify-center pt-2">
                           <button
                             onClick={() => {
-                              if (!imageAnalysis || !images) {
+                              if (!imageAnalysis || !processedImages) {
                                 return;
                               }
 
                               buildOutputs(
-                                imageAnalysis,
-                                images.originalUrl
+                                imageAnalysis
                               );
                             }}
                             className="

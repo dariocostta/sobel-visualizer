@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 
 type ImageSelectorProps = {
@@ -26,6 +26,9 @@ export function ImageSelector({
   onSelect
 }: ImageSelectorProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const [showZoom, setShowZoom] = useState(false);
+
+  const hideTimeoutRef = useRef<number | null>(null);
 
   const left =
     (selectedX / imageWidth) * 100;
@@ -33,18 +36,35 @@ export function ImageSelector({
   const top =
     (selectedY / imageHeight) * 100;
 
+  const popupOnLeft = left > 75;
+
+  function startDragging() {
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+      hideTimeoutRef.current = null;
+    }
+
+    setShowZoom(true);
+    setIsDragging(true);
+  }
+
+  function stopDragging() {
+    setIsDragging(false);
+
+    hideTimeoutRef.current = window.setTimeout(() => {
+      setShowZoom(false);
+      hideTimeoutRef.current = null;
+    }, 1500);
+  }
 
   function updateSelection(
     event: React.MouseEvent<HTMLDivElement>
   ) {
-    const rect =
-      event.currentTarget.getBoundingClientRect();
+    const rect = event.currentTarget.getBoundingClientRect();
 
-    const relativeX =
-      event.clientX - rect.left;
+    const relativeX = event.clientX - rect.left;
 
-    const relativeY =
-      event.clientY - rect.top;
+    const relativeY = event.clientY - rect.top;
 
     const x = Math.floor(
       (relativeX / rect.width) *
@@ -70,9 +90,9 @@ export function ImageSelector({
 
   return (
     <div
-        className="relative cursor-crosshair"
+        className="relative cursor-crosshair overflow-visible"
         onMouseDown={(event) => {
-          setIsDragging(true);
+          startDragging();
           updateSelection(event);
         }}
         onMouseMove={(event) => {
@@ -82,12 +102,8 @@ export function ImageSelector({
 
           updateSelection(event);
         }}
-        onMouseUp={() => {
-          setIsDragging(false);
-        }}
-        onMouseLeave={() => {
-          setIsDragging(false);
-        }}
+        onMouseUp={stopDragging}
+        onMouseLeave={stopDragging}
     >
 
       <img
@@ -130,36 +146,55 @@ export function ImageSelector({
         </div>
       </div>
       <div
-        className="
-        absolute
-        pointer-events-none
-        z-50
-        rounded-lg
-        border
-        border-slate-600
-        bg-slate-900/95
-        p-2
-        shadow-xl
-        "
+        className={`
+              absolute
+              pointer-events-none
+              z-50
+              rounded-lg
+              border
+              border-slate-600
+              bg-slate-900/95
+              p-2
+              shadow-xl
+              w-max
+              min-w-max
+              whitespace-nowrap
+              transition-[opacity,transform]
+              duration-300
+              ease-in-out
+              ${ showZoom ? "opacity-100 scale-100" : "opacity-0 scale-85" }
+          `}
         style={{
-          left: `${left + 4}%`,
+          left: popupOnLeft
+            ? `${left - 24}%`
+            : `${left + 4}%`,
           top: `${top + 4}%`,
         }}
       >
-        <div className="text-xs text-slate-300 mb-1">
-          ({selectedX}, {selectedY})
+        <div className="mb-2 flex items-center justify-center gap-2 rounded text-xs font-bold">
+          <span className="text-blue-400">
+           {selectedX}
+          </span>
+
+          <span className="text-slate-600">
+            |
+          </span>
+
+          <span className="text-purple-400">
+            {selectedY}
+          </span>
         </div>
 
-        <div className="grid grid-cols-3">
-          {[-1,0,1].map(dy =>
-            [-1,0,1].map(dx => {
+        <div className="grid grid-cols-5">
+          {[-2,-1,0,1,2].map(dy =>
+            [-2,-1,0,1,2].map(dx => {
               const pixel =
                 analysis.pixels[selectedY + dy]?.[selectedX + dx];
 
               if (!pixel) {
                 return (
                   <div
-                    className="w-8 h-8 bg-black"
+                    className="w-5 h-5 bg-black"
                     key={`${dx}-${dy}`}
                   />
                 );
@@ -168,7 +203,7 @@ export function ImageSelector({
               return (
                 <div
                   key={`${dx}-${dy}`}
-                  className={` w-8 h-8 ${dx === 0 && dy === 0 ? "border-2 border-yellow-400" : ""} `}
+                  className={` w-5 h-5 ${dx === 0 && dy === 0 ? "border border-yellow-400" : ""} `}
                   style={{ backgroundColor: `rgb( ${pixel.r}, ${pixel.g}, ${pixel.b})`,
                   }}
                 />
