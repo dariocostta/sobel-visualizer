@@ -1,7 +1,11 @@
+import { directionToRgb } from "../utils/dataToImage";
+
 type SobelCalculationProps = {
   neighborhood: number[][];
   gx: number;
   gy: number;
+  magnitude: number;
+  direction: number;
 };
 
 const GX_KERNEL = [
@@ -100,29 +104,156 @@ function MatrixCalculation({
   );
 }
 
+function MagnitudeCalculation({
+  gx,
+  gy,
+  magnitude,
+}: {
+  gx: number;
+  gy: number;
+  magnitude: number;
+}) {
+  return (
+    <div className="rounded-lg border border-green-500/30 bg-slate-950 p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <span className="font-semibold text-green-400">
+          Final Magnitude
+        </span>
+
+        <span className="rounded border border-green-500 px-2 py-1 font-bold text-green-400">
+          {magnitude.toFixed(1)}
+        </span>
+      </div>
+
+      <div className="space-y-2 text-sm">
+        <div>
+          Magnitude = √(Gx² + Gy²)
+        </div>
+
+        <div className="font-mono text-slate-300">
+          √({gx.toFixed(0)}² + {gy.toFixed(0)}²)
+        </div>
+
+        <div className="font-bold text-green-400">
+          = {magnitude.toFixed(4)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DirectionCalculation({
+  gx,
+  gy,
+  direction,
+  magnitude,
+}: {
+  gx: number;
+  gy: number;
+  direction: number;
+  magnitude: number;
+}) {
+  const degrees =
+    (direction * 180) / Math.PI;
+
+  const rgb = directionToRgb(
+    direction,
+    magnitude === 0 ? 0 : 180
+  );
+
+  const color = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+
+  return (
+    <div
+      className="rounded-lg bg-slate-950 p-4"
+      style={{
+        border: `1px solid ${color}`,
+      }}
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <span
+          className="font-semibold"
+          style={{ color }}
+        >
+          Direction
+        </span>
+
+        <span
+          className="rounded border px-2 py-1 font-bold"
+          style={{
+            color,
+            borderColor: color,
+          }}
+        >
+          {degrees.toFixed(1)}°
+        </span>
+      </div>
+
+      <div className="space-y-2 text-sm">
+        <div>
+          Direction = atan2(Gy, Gx)
+        </div>
+
+        <div className="font-mono text-slate-300">
+          atan2(
+          {gy.toFixed(0)},
+          {" "}
+          {gx.toFixed(0)})
+        </div>
+
+        <div
+          className="font-bold"
+          style={{ color }}
+        >
+          = {degrees.toFixed(4)}°
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SobelCalculation({
   neighborhood,
   gx,
   gy,
+  magnitude,
+  direction
 }: SobelCalculationProps) {
   return (
     <div className="space-y-4">
 
-      <MatrixCalculation
-        title="Sobel X"
-        kernel={GX_KERNEL}
-        neighborhood={neighborhood}
-        result={gx}
-        color="#60A5FA"
-      />
+      <div className="grid grid-cols-2 gap-4">
+        <MatrixCalculation
+          title="Sobel X (Gx)"
+          kernel={GX_KERNEL}
+          neighborhood={neighborhood}
+          result={gx}
+          color="#60A5FA"
+        />
 
-      <MatrixCalculation
-        title="Sobel Y"
-        kernel={GY_KERNEL}
-        neighborhood={neighborhood}
-        result={gy}
-        color="#C084FC"
-      />
+        <MatrixCalculation
+          title="Sobel Y (Gy)"
+          kernel={GY_KERNEL}
+          neighborhood={neighborhood}
+          result={gy}
+          color="#C084FC"
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <MagnitudeCalculation
+          gx={gx}
+          gy={gy}
+          magnitude={magnitude}
+        />
+
+        <DirectionCalculation
+          gx={gx}
+          gy={gy}
+          direction={direction}
+          magnitude={magnitude}
+        />
+      </div>
 
     </div>
   );

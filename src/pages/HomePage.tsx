@@ -1,4 +1,4 @@
-import defaultImage from "../assets/default-iguana.jpg";
+import defaultImage from "../assets/default.jpg";
 import { type ChangeEvent, useEffect, useState } from "react";
 import type { ProcessedImage } from "../types/image";
 import type { ImageAnalysis } from "../types/imageAnalysis";
@@ -274,15 +274,14 @@ export function HomePage() {
             <div className="xl:col-span-4 flex">
               <Panel title="Pixel Information">
                 {currentPixel && (
-                  <PixelInspector
-                    x={selectedPixel.x}
-                    y={selectedPixel.y}
-                    gray={currentPixel.gray}
-                    gx={currentPixel.gx}
-                    gy={currentPixel.gy}
-                    magnitude={currentPixel.magnitude}
-                    direction={currentPixel.direction}
-                  />
+                    <PixelInspector
+                      x={selectedPixel.x}
+                      y={selectedPixel.y}
+                      r={currentPixel.r}
+                      g={currentPixel.g}
+                      b={currentPixel.b}
+                      gray={currentPixel.gray}
+                    />
                 )}
               </Panel>
             </div>
@@ -297,7 +296,7 @@ export function HomePage() {
               }
             >
               <CollapsiblePanel
-                title="Pixel Inspector"
+                title="Sobel Edge Analysis"
                 collapsed={isInspectorCollapsed}
                 onToggle={() =>
                   setIsInspectorCollapsed(
@@ -306,13 +305,22 @@ export function HomePage() {
                 }
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-center gap-6">
-                    <NeighborhoodGrid values={neighborhood} />
+                  <div className="grid grid-cols-2 gap-6 w-full">
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="text-xs text-slate-400">
+                        Grayscale Neighborhood
+                      </div>
 
-                    {currentPixel && (
+                      <NeighborhoodGrid values={neighborhood} />
+                    </div>
+
+                    {currentPixel && imageAnalysis && (
                       <GradientDirection
                         direction={currentPixel.direction}
                         magnitude={currentPixel.magnitude}
+                        maxMagnitude={imageAnalysis.maxMagnitude}
+                        gx={currentPixel.gx}
+                        gy={currentPixel.gy}
                       />
                     )}
                   </div>
@@ -322,6 +330,8 @@ export function HomePage() {
                       neighborhood={neighborhood}
                       gx={currentPixel.gx}
                       gy={currentPixel.gy}
+                      magnitude={currentPixel.magnitude}
+                      direction={currentPixel.direction}
                     />
                   )}
                 </div>

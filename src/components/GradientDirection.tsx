@@ -3,32 +3,43 @@ import { directionToRgb } from "../utils/dataToImage";
 type GradientDirectionProps = {
   direction: number;
   magnitude: number;
+  maxMagnitude: number;
 };
 
 export function GradientDirection({
   direction,
   magnitude,
+  maxMagnitude,
 }: GradientDirectionProps) {
-  const degrees =
-    (direction * 180) / Math.PI;
+  const degrees = (direction * 180) / Math.PI;
 
-  const rgb =
-    directionToRgb(
-      direction,
-      magnitude == 0 ? 0 : 200
+  const rgb = directionToRgb(
+    direction,
+    magnitude === 0 ? 0 : 200
+  );
+
+  const color = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+
+  const ratio =
+    maxMagnitude > 0
+      ? magnitude / maxMagnitude
+      : 0;
+
+  let arrowSize = 40;
+
+  if (ratio > 0.3) {
+    const normalized = Math.min(
+      1,
+      (ratio - 0.3) / 0.4
     );
 
-  const color = `rgb(
-    ${rgb.r},
-    ${rgb.g},
-    ${rgb.b}
-  )`;
+    arrowSize = 40 + normalized * 50;
+  }
 
   return (
-    <div className="flex flex-col items-center gap-2">
-
+    <div className="flex flex-col items-center gap-4">
       <div className="text-xs text-slate-400">
-        Gradient Direction
+        Edge Direction
       </div>
 
       <div
@@ -47,12 +58,14 @@ export function GradientDirection({
         }}
       >
         <svg
-          width="40"
-          height="40"
+          width={arrowSize}
+          height={arrowSize}
           viewBox="0 0 20 20"
           style={{
             color,
             transform: `rotate(${degrees}deg)`,
+            transition:
+              "width 200ms ease,height 200ms ease",
           }}
         >
           <path
@@ -72,7 +85,6 @@ export function GradientDirection({
       >
         {degrees.toFixed(1)}°
       </div>
-
     </div>
   );
 }

@@ -43,15 +43,18 @@ export function CollapsiblePanel({
   return (
     <section
       className="
-        rounded-xl
-        border
-        border-slate-800
-        bg-slate-900
-        p-3
+      flex
+      flex-col
+      w-full
+      rounded-xl
+      border
+      border-slate-800
+      bg-slate-900
+      p-3
       "
     >
-      <div className="mb-4 flex justify-between">
-        <h2 className="text-xl font-bold">
+      <div className="mb-4 flex items-center justify-between shrink-0">
+        <h2 className="items-center text-xl font-bold">
           {title}
         </h2>
 
@@ -64,11 +67,12 @@ export function CollapsiblePanel({
             px-2
           "
         >
-          →
+          ←
         </button>
       </div>
-
-      {children}
+      <div className="flex-1">
+        {children}
+      </div>
     </section>
   );
 }
