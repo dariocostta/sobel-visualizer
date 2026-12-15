@@ -1,4 +1,3 @@
-import type { ImageAnalysis } from "../types/imageAnalysis";
 
 export function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

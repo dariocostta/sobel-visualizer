@@ -1,3 +1,4 @@
+import defaultImage from "../assets/default-iguana.jpg";
 import { type ChangeEvent, useEffect, useState } from "react";
 import type { ProcessedImage } from "../types/image";
 import type { ImageAnalysis } from "../types/imageAnalysis";
@@ -6,7 +7,9 @@ import { computeSobel, } from "../algorithms/sobel";
 import { grayToImageData, gxToImageData, gyToImageData, directionToImageData, magnitudeToImageData } from "../utils/dataToImage";
 import { getNeighborhood, } from "../utils/imageAnalysis";
 import { PipelineCard } from "../components/PipelineCard";
-import { Panel } from "../components/Panel";
+import { Panel } from "../components/panels/Panel";
+import { CollapsiblePanel } from "../components/panels/CollapsiblePanel";
+import { LoadingOverlay } from "../components/panels/LoadingOverlay";
 import { ImageSelector } from "../components/ImageSelector";
 import { PixelInspector } from "../components/PixelInspector";
 import { NeighborhoodGrid } from "../components/NeighborhoodGrid";
@@ -26,82 +29,124 @@ export function HomePage() {
   const [topMax, setTopMax] = useState(255);
   const [discardAboveTop, setDiscardAboveTop] = useState(false);
 
+  const [isLoadingImage, setIsLoadingImage] = useState(false);
+  const [isBuildingOutputs, setIsBuildingOutputs] = useState(false);
+  const [isInspectorCollapsed, setIsInspectorCollapsed] = useState(false);
+
   async function buildOutputs( result: ImageAnalysis) {
+    setIsBuildingOutputs(true);
 
-    const grayData = grayToImageData(result);
-    const gxData = gxToImageData(result, cropBottom, topMax, discardAboveTop);
-    const gyData = gyToImageData(result, cropBottom, topMax, discardAboveTop);
-    const magnitudeData = magnitudeToImageData(result, cropBottom, topMax, discardAboveTop);
-    const directionData = directionToImageData(result, cropBottom, topMax, discardAboveTop);
+    try {
+      const grayData = grayToImageData(result);
+      const gxData = gxToImageData(result, cropBottom, topMax, discardAboveTop);
+      const gyData = gyToImageData(result, cropBottom, topMax, discardAboveTop);
+      const magnitudeData = magnitudeToImageData(result, cropBottom, topMax, discardAboveTop);
+      const directionData = directionToImageData(result, cropBottom, topMax, discardAboveTop);
 
-    const canvas = document.createElement("canvas");
+      const canvas = document.createElement("canvas");
 
-    canvas.width = result.width;
-    canvas.height = result.height;
+      canvas.width = result.width;
+      canvas.height = result.height;
 
-    putImageData(canvas, grayData);
-    const grayUrl = await canvasToObjectURL(canvas);
+      putImageData(canvas, grayData);
+      const grayUrl = await canvasToObjectURL(canvas);
 
-    putImageData(canvas, gxData);
-    const sobelXUrl = await canvasToObjectURL(canvas);
+      putImageData(canvas, gxData);
+      const sobelXUrl = await canvasToObjectURL(canvas);
 
-    putImageData(canvas, gyData);
-    const sobelYUrl = await canvasToObjectURL(canvas);
+      putImageData(canvas, gyData);
+      const sobelYUrl = await canvasToObjectURL(canvas);
 
-    putImageData(canvas, magnitudeData);
-    const sobelUrl = await canvasToObjectURL(canvas);
+      putImageData(canvas, magnitudeData);
+      const sobelUrl = await canvasToObjectURL(canvas);
 
-    putImageData(canvas, directionData);
-    const directionUrl = await canvasToObjectURL(canvas);
+      putImageData(canvas, directionData);
+      const directionUrl = await canvasToObjectURL(canvas);
 
-    setProcessedImages(() => ({
-      grayUrl,
-      sobelXUrl,
-      sobelYUrl,
-      sobelUrl,
-      directionUrl,
-    }));
+      setProcessedImages(() => ({
+        grayUrl,
+        sobelXUrl,
+        sobelYUrl,
+        sobelUrl,
+        directionUrl,
+      }));
+    } finally {
+      setIsBuildingOutputs(false);
+    }
   }
 
-
-  async function handleImageUpload(event: ChangeEvent) {
-    const file = event.target.files?.[0];
-
-    if (!file) { return }
-
-    const image = await loadImage(file);
-
+  async function processImage(
+    image: HTMLImageElement,
+    sourceUrl: string,
+    fileName: string
+  ) {
     const canvas = document.createElement("canvas");
+
     canvas.width = image.width;
     canvas.height = image.height;
+
     const context = canvas.getContext("2d");
 
     if (!context) {
-      throw new Error("Could not create canvas context.");
+      throw new Error(
+        "Could not create canvas context."
+      );
     }
 
-    context.drawImage(image, 0, 0);
+    context.drawImage(
+      image,
+      0,
+      0
+    );
 
-    const imageData = getImageData(canvas);
+    const imageData =
+    getImageData(canvas);
 
-    const result = computeSobel(imageData);
-    result.fileName = file.name;
+    const result =
+    computeSobel(imageData);
+
+    result.fileName = fileName;
 
     setSelectedPixel({
       x: Math.round(image.width / 2),
       y: Math.round(image.height / 2),
-    })
+    });
 
     setCropBottom(5);
+
     setTopMax(255);
 
-    setOriginalUrl(image.src);
+    setOriginalUrl(sourceUrl);
 
     setImageAnalysis(result);
-    
-    await buildOutputs(
-      result
-    );
+
+    await buildOutputs(result);
+  }
+
+  async function handleImageUpload(
+    event: ChangeEvent<HTMLInputElement>
+  ) {
+    const file =
+      event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    setIsLoadingImage(true);
+
+    try {
+      const image =
+        await loadImage(file);
+
+      await processImage(
+        image,
+        image.src,
+        file.name
+      );
+    } finally {
+      setIsLoadingImage(false);
+    }
   }
 
   useEffect(() => {
@@ -128,6 +173,39 @@ export function HomePage() {
     };
   }, [originalUrl]);
 
+  useEffect(() => {
+    async function loadDefaultImage() {
+      setIsLoadingImage(true);
+
+      try {
+        const image =
+          new Image();
+
+        image.src =
+          defaultImage;
+
+        await new Promise<void>(
+          (resolve, reject) => {
+            image.onload = () =>
+              resolve();
+
+            image.onerror =
+              reject;
+          }
+        );
+
+        await processImage(
+          image,
+          defaultImage,
+          "Default Image"
+        );
+      } finally {
+        setIsLoadingImage(false);
+      }
+    }
+
+    loadDefaultImage();
+  }, []);
 
   const neighborhood = imageAnalysis ?
     getNeighborhood(
@@ -140,39 +218,44 @@ export function HomePage() {
 
   return (
     <main className="mx-auto p-2">
-      <header className="mb-4 text-center">
-        <h1 className="text-2xl font-bold">Sobel Edge Detector</h1>
 
-        <p className="mt-1 text-sm text-slate-400">
-          Interactive visualization of the Sobel edge detection pipeline.
-        </p>
-
-        <div className="flex justify-center mb-2">
-          <label
-            htmlFor="image-upload"
-            className="cursor-pointer rounded-lg bg-blue-600 px-6 py-2 font-semibold text-white transition hover:bg-blue-700"
-          >
-            Upload Image
-          </label>
-
-          <input
-            id="image-upload"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={handleImageUpload}
-            className="hidden"
-          />
-        </div>
-      </header>
-
-      { ( originalUrl && processedImages  )&& (
+      {(
         <>
           <div className="grid gap-3 xl:grid-cols-12">
             {/* Left */}
             <div className="grid gap-0.5 xl:grid-cols-4 xl:col-span-4">
             <div className="xl:col-span-4 flex">
-              <Panel title="Original Image">
-                {imageAnalysis && (
+              <Panel
+                  title="Original Image"
+                  action={
+                    <>
+                      <label
+                        htmlFor="image-upload"
+                        className="
+                        cursor-pointer
+                        rounded-lg
+                        bg-blue-600
+                        px-4
+                        py-2
+                        text-sm
+                        font-semibold
+                        "
+                      >
+                        Upload
+                      </label>
+
+                      <input
+                        id="image-upload"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                    </>
+                  }
+                >
+                  {imageAnalysis && (
+                  <LoadingOverlay active={isLoadingImage}>
                   <ImageSelector
                     analysis={imageAnalysis}
                     imageUrl={originalUrl}
@@ -184,6 +267,7 @@ export function HomePage() {
                       setSelectedPixel({ x, y })
                     }
                   />
+                  </LoadingOverlay>
                 )}
               </Panel>
               </div>
@@ -205,8 +289,22 @@ export function HomePage() {
             </div>
 
             {/* Center */}
-            <div className="xl:col-span-4 flex">
-              <Panel title="Pixel Inspector">
+            <div
+              className={
+                isInspectorCollapsed
+                  ? "xl:col-span-1 flex"
+                  : "xl:col-span-4 flex"
+              }
+            >
+              <CollapsiblePanel
+                title="Pixel Inspector"
+                collapsed={isInspectorCollapsed}
+                onToggle={() =>
+                  setIsInspectorCollapsed(
+                    !isInspectorCollapsed
+                  )
+                }
+              >
                 <div className="space-y-4">
                   <div className="flex items-center justify-center gap-6">
                     <NeighborhoodGrid values={neighborhood} />
@@ -227,38 +325,46 @@ export function HomePage() {
                     />
                   )}
                 </div>
-              </Panel>
+              </CollapsiblePanel>
             </div>
 
             {/* Right */}
-            <div className="grid gap-0.5 grid-cols-1 xl:col-span-4">
+            <div
+              className={
+                isInspectorCollapsed
+                  ? "grid gap-0.5 grid-cols-1 xl:col-span-7"
+                  : "grid gap-0.5 grid-cols-1 xl:col-span-4"
+              }
+            >
               <div>
-              <Panel title="Outputs">
+                <Panel title="Outputs">
+                  <LoadingOverlay active={isBuildingOutputs}>
+                    {processedImages &&(
+                    <div className="grid grid-cols-2 gap-4">
 
-                <div className="grid grid-cols-2 gap-4">
+                      <PipelineCard
+                        title="Sobel X"
+                        imageUrl={processedImages.sobelXUrl}
+                      />
 
-                  <PipelineCard
-                    title="Sobel X"
-                    imageUrl={processedImages.sobelXUrl}
-                  />
+                      <PipelineCard
+                        title="Sobel Y"
+                        imageUrl={processedImages.sobelYUrl}
+                      />
 
-                  <PipelineCard
-                    title="Sobel Y"
-                    imageUrl={processedImages.sobelYUrl}
-                  />
+                      <PipelineCard
+                        title="Direction"
+                        imageUrl={processedImages.directionUrl}
+                      />
 
-                  <PipelineCard
-                    title="Direction"
-                    imageUrl={processedImages.directionUrl}
-                  />
+                      <PipelineCard
+                        title="Magnitude"
+                        imageUrl={processedImages.sobelUrl}
+                      />
 
-                  <PipelineCard
-                    title="Magnitude"
-                    imageUrl={processedImages.sobelUrl}
-                  />
-
-                </div>
-              </Panel>
+                    </div>)}
+                  </LoadingOverlay>
+                </Panel>
               </div>
               <div>
                 <Panel title="Controls">
