@@ -161,31 +161,56 @@ function DirectionCalculation({
     magnitude === 0 ? 0 : 180
   );
 
-  const color = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+  const color = magnitude === 0 ? `rgb(${80}, ${80}, ${80})` : `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`  ;
+
+  const hasDirection = magnitude !== 0;
 
   return (
     <div
-      className="rounded-lg bg-slate-950 p-4"
+      className="
+        rounded-lg
+        bg-slate-950
+        p-4
+        transition-colors
+        duration-300
+        ease-in-out
+      "
       style={{
         border: `1px solid ${color}`,
       }}
     >
       <div className="mb-3 flex items-center justify-between">
         <span
-          className="font-semibold"
+          className="
+            font-semibold
+            transition-colors
+            duration-300
+            ease-in-out
+          "
           style={{ color }}
         >
           Direction
         </span>
 
         <span
-          className="rounded border px-2 py-1 font-bold"
+          className="
+            rounded
+            border
+            px-2
+            py-1
+            font-bold
+            transition-colors
+            duration-300
+            ease-in-out
+          "
           style={{
             color,
             borderColor: color,
           }}
         >
-          {degrees.toFixed(1)}°
+          {hasDirection
+            ? `${degrees.toFixed(1)}°`
+            : "--"}
         </span>
       </div>
 
@@ -202,10 +227,17 @@ function DirectionCalculation({
         </div>
 
         <div
-          className="font-bold"
+          className="
+            font-bold
+            transition-colors
+            duration-300
+            ease-in-out
+          "
           style={{ color }}
         >
-          = {degrees.toFixed(4)}°
+          {hasDirection
+            ? `= ${degrees.toFixed(4)}°`
+            : "= No direction"}
         </div>
       </div>
     </div>

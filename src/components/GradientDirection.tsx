@@ -64,8 +64,12 @@ export function GradientDirection({
           style={{
             color,
             transform: `rotate(${degrees}deg)`,
-            transition:
-              "width 200ms ease,height 200ms ease",
+            transition: `
+              transform 200ms ease-in-out,
+              color 200ms ease-in-out,
+              width 200ms ease,
+              height 200ms ease
+            `,
           }}
         >
           <path
@@ -80,7 +84,7 @@ export function GradientDirection({
       </div>
 
       <div
-        className="font-bold"
+        className="font-bold transition-colors duration-300 ease-in-out"
         style={{ color }}
       >
         {degrees.toFixed(1)}°

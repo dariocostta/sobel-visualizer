@@ -221,9 +221,13 @@ export function HomePage() {
 
       {(
         <>
-          <div className="grid gap-3 xl:grid-cols-12">
+          <div className={`grid gap-3 xl:transition-[grid-template-columns] xl:duration-300 xl:ease-in-out ${
+              isInspectorCollapsed
+                ? "xl:grid-cols-[minmax(0,8fr)_minmax(0,1fr)_minmax(0,14fr)]"
+                : "xl:grid-cols-[minmax(0,8fr)_minmax(0,8fr)_minmax(0,8fr)]"
+            }`}>
             {/* Left */}
-            <div className="grid gap-0.5 xl:grid-cols-4 xl:col-span-4">
+            <div className="grid min-w-0 gap-0.5 xl:grid-cols-4">
             <div className="xl:col-span-4 flex">
               <Panel
                   title="Original Image"
@@ -289,11 +293,7 @@ export function HomePage() {
 
             {/* Center */}
             <div
-              className={
-                isInspectorCollapsed
-                  ? "xl:col-span-1 flex"
-                  : "xl:col-span-4 flex"
-              }
+              className="flex min-w-0"
             >
               <CollapsiblePanel
                 title="Sobel Edge Analysis"
@@ -338,11 +338,7 @@ export function HomePage() {
 
             {/* Right */}
             <div
-              className={
-                isInspectorCollapsed
-                  ? "flex flex-col gap-0.5 xl:col-span-7"
-                  : "flex flex-col gap-0.5 xl:col-span-4"
-              }
+              className="flex min-w-0 flex-col gap-0.5"
             >
               <div>
                 <Panel title="Outputs">

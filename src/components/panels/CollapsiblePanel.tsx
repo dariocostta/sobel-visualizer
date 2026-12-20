@@ -34,6 +34,7 @@ export function CollapsiblePanel({
           py-4
           text-slate-300
           transition-colors
+          duration-300
           hover:border-blue-500/50
           hover:bg-slate-800
         "

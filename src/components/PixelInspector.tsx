@@ -57,7 +57,7 @@ function Channel({
         "
       >
         <div
-          className="h-full rounded-full transition-[width] duration-200"
+          className="h-full rounded-full transition-[width] duration-300"
           style={{
             width: `${percentage}%`,
             backgroundColor: color,
@@ -121,8 +121,8 @@ export function PixelInspector({
             </span>
           </div>
         </div>
-      <div
-        className="
+        <div
+          className="
           min-w-0
           rounded-lg
           border
@@ -131,32 +131,32 @@ export function PixelInspector({
           p-3
           col-span-3
                   "
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-xs text-slate-400">
-            Grayscale
-          </span>
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs text-slate-400">
+              Grayscale
+            </span>
 
-          <span className="font-mono text-sm font-bold text-cyan-400">
-            {grayscale}
-          </span>
-        </div>
+            <span className="font-mono text-sm font-bold text-cyan-400">
+              {grayscale}
+            </span>
+          </div>
 
-        <div
-          className="
+          <div
+            className="
             relative
             h-5
             rounded-md
             border
             border-slate-700
           "
-          style={{
-            background:
-              "linear-gradient(to right, #000000, #ffffff)",
-          }}
-        >
-          <div
-            className="
+            style={{
+              background:
+                "linear-gradient(to right, #000000, #ffffff)",
+            }}
+          >
+            <div
+              className="
               absolute
               -top-1
               h-7
@@ -167,149 +167,152 @@ export function PixelInspector({
               border-cyan-200
               bg-cyan-400
               shadow-[0_0_8px_rgba(34,211,238,0.8)]
+              transition-[left]
+              duration-300
+              ease-in-out
             "
-            style={{
-              left: `${grayPercentage}%`,
-            }}
-          />
-        </div>
+              style={{
+                left: `${grayPercentage}%`,
+              }}
+            />
+          </div>
 
-        <div className="mt-2 flex justify-between font-mono text-xs text-slate-500">
-          <span>0</span>
-          <span>128</span>
-          <span>255</span>
+          <div className="mt-2 flex justify-between font-mono text-xs text-slate-500">
+            <span>0</span>
+            <span>128</span>
+            <span>255</span>
+          </div>
         </div>
-      </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-      {/* RGB channels */}
-      <div
-        className="
-          min-w-0
-          rounded-lg
-          border
-          border-slate-700
-          bg-slate-950
-          p-3
-        "
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <span className="text-xs text-slate-400">
-            RGB
-          </span>
-
-          <span className="font-mono text-xs text-slate-500">
-            0–255
-          </span>
-        </div>
-
-        <div className="space-y-3">
-          <Channel
-            label="R"
-            value={r}
-            color="#f87171"
-          />
-
-          <Channel
-            label="G"
-            value={g}
-            color="#4ade80"
-          />
-
-          <Channel
-            label="B"
-            value={b}
-            color="#60a5fa"
-          />
-        </div>
-      </div>
-
-      {/* Visual conversion */}
-      <div
-        className="
-          min-w-0
-          rounded-lg
-          border
-          border-slate-700
-          bg-slate-950
-          p-3
-        "
-      >
-        <div className="mb-4 text-xs text-slate-400">
-          RGB → Grayscale
-        </div>
-
+        {/* RGB channels */}
         <div
           className="
+          min-w-0
+          rounded-lg
+          border
+          border-slate-700
+          bg-slate-950
+          p-3
+        "
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <span className="text-xs text-slate-400">
+              RGB
+            </span>
+
+            <span className="font-mono text-xs text-slate-500">
+              0–255
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <Channel
+              label="R"
+              value={r}
+              color="#f87171"
+            />
+
+            <Channel
+              label="G"
+              value={g}
+              color="#4ade80"
+            />
+
+            <Channel
+              label="B"
+              value={b}
+              color="#60a5fa"
+            />
+          </div>
+        </div>
+
+        {/* Visual conversion */}
+        <div
+          className="
+          min-w-0
+          rounded-lg
+          border
+          border-slate-700
+          bg-slate-950
+          p-3
+        "
+        >
+          <div className="mb-4 text-xs text-slate-400">
+            RGB → Grayscale
+          </div>
+
+          <div
+            className="
             flex
             flex-wrap
             items-center
             justify-center
             gap-3
           "
-        >
-          {/* RGB input */}
-          <div className="flex flex-col items-center gap-2">
-            <div
-              className="
+          >
+            {/* RGB input */}
+            <div className="flex flex-col items-center gap-2">
+              <div
+                className="
                 h-14
                 w-14
                 rounded-lg
                 border
                 border-slate-600
               "
-              style={{
-                backgroundColor: `rgb(${r}, ${g}, ${b})`,
-              }}
-            />
+                style={{
+                  backgroundColor: `rgb(${r}, ${g}, ${b})`,
+                }}
+              />
 
-            <span className="text-xs text-slate-400">
-              RGB
-            </span>
-          </div>
-
-          {/* Conversion */}
-          <div className="flex flex-col items-center gap-1">
-            <div className="font-mono text-xs text-slate-300">
-              R + G + B
+              <span className="text-xs text-slate-400">
+                RGB
+              </span>
             </div>
 
-            <div className="h-px w-full bg-slate-500" />
+            {/* Conversion */}
+            <div className="flex flex-col items-center gap-1">
+              <div className="font-mono text-xs text-slate-300">
+                R + G + B
+              </div>
 
-            <div className="font-mono text-xs text-slate-300">
-              3
+              <div className="h-px w-full bg-slate-500" />
+
+              <div className="font-mono text-xs text-slate-300">
+                3
+              </div>
+
+              <div className="text-xl text-cyan-400">
+                →
+              </div>
             </div>
 
-            <div className="text-xl text-cyan-400">
-              →
-            </div>
-          </div>
-
-          {/* Grayscale output */}
-          <div className="flex flex-col items-center gap-2">
-            <div
-              className="
+            {/* Grayscale output */}
+            <div className="flex flex-col items-center gap-2">
+              <div
+                className="
                 h-14
                 w-14
                 rounded-lg
                 border
                 border-slate-600
               "
-              style={{
-                backgroundColor: `rgb(${grayscale}, ${grayscale}, ${grayscale})`,
-              }}
-            />
+                style={{
+                  backgroundColor: `rgb(${grayscale}, ${grayscale}, ${grayscale})`,
+                }}
+              />
 
-            <span className="font-mono text-xs font-bold text-cyan-400">
-              {grayscale}
-            </span>
+              <span className="font-mono text-xs font-bold text-cyan-400">
+                {grayscale}
+              </span>
+            </div>
           </div>
-        </div>
 
-        {/* Numerical calculation */}
-        <div
-          className="
+          {/* Numerical calculation */}
+          <div
+            className="
             mt-4
             rounded-md
             border
@@ -320,39 +323,39 @@ export function PixelInspector({
             font-mono
             text-xs
           "
-        >
-          <span className="text-slate-400">
-            {"("}
-          </span>
-          <span className="text-red-400">
-            {r}
-          </span>
+          >
+            <span className="text-slate-400">
+              {"("}
+            </span>
+            <span className="text-red-400">
+              {r}
+            </span>
 
-          <span className="text-slate-400">
-            {" + "}
-          </span>
+            <span className="text-slate-400">
+              {" + "}
+            </span>
 
-          <span className="text-green-400">
-            {g}
-          </span>
+            <span className="text-green-400">
+              {g}
+            </span>
 
-          <span className="text-slate-400">
-            {" + "}
-          </span>
+            <span className="text-slate-400">
+              {" + "}
+            </span>
 
-          <span className="text-blue-400">
-            {b}
-          </span>
+            <span className="text-blue-400">
+              {b}
+            </span>
 
-          <span className="text-slate-400">
-            {") / 3 = "}
-          </span>
+            <span className="text-slate-400">
+              {") / 3 = "}
+            </span>
 
-          <span className="font-bold text-cyan-400">
-            {grayscale}
-          </span>
+            <span className="font-bold text-cyan-400">
+              {grayscale}
+            </span>
+          </div>
         </div>
-      </div>
       </div>
     </div>
   );

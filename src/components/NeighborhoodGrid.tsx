@@ -37,6 +37,9 @@ export function NeighborhoodGrid({
                 border
                 text-sm
                 font-medium
+                transition-[background]
+                duration-300
+                ease-in-out
                 ${isCenter
                   ? "border-yellow-400"
                   : "border-slate-700"}
