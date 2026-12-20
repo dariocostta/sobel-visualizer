@@ -51,6 +51,7 @@ export function ImageSelector({
   function stopDragging() {
     setIsDragging(false);
 
+    if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
     hideTimeoutRef.current = window.setTimeout(() => {
       setShowZoom(false);
       hideTimeoutRef.current = null;
@@ -58,7 +59,7 @@ export function ImageSelector({
   }
 
   function updateSelection(
-    event: React.MouseEvent<HTMLDivElement>
+    event: React.PointerEvent<HTMLDivElement>
   ) {
     const rect = event.currentTarget.getBoundingClientRect();
 
@@ -90,20 +91,21 @@ export function ImageSelector({
 
   return (
     <div
-        className="relative cursor-crosshair overflow-visible"
-        onMouseDown={(event) => {
+        className="relative cursor-crosshair overflow-visible touch-none"
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
           startDragging();
           updateSelection(event);
         }}
-        onMouseMove={(event) => {
+        onPointerMove={(event) => {
           if (!isDragging) {
             return;
           }
 
           updateSelection(event);
         }}
-        onMouseUp={stopDragging}
-        onMouseLeave={stopDragging}
+        onPointerUp={stopDragging}
+        onPointerCancel={stopDragging}
     >
 
       <img

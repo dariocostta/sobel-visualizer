@@ -305,7 +305,7 @@ export function HomePage() {
                 }
               >
                 <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-6 w-full">
+                  <div className="flex flex-row flex-wrap items-start justify-around gap-4 w-full">
                     <div className="flex flex-col items-center gap-2">
                       <div className="text-xs text-slate-400">
                         Grayscale Neighborhood
@@ -319,8 +319,6 @@ export function HomePage() {
                         direction={currentPixel.direction}
                         magnitude={currentPixel.magnitude}
                         maxMagnitude={imageAnalysis.maxMagnitude}
-                        gx={currentPixel.gx}
-                        gy={currentPixel.gy}
                       />
                     )}
                   </div>
@@ -342,8 +340,8 @@ export function HomePage() {
             <div
               className={
                 isInspectorCollapsed
-                  ? "grid gap-0.5 grid-cols-1 xl:col-span-7"
-                  : "grid gap-0.5 grid-cols-1 xl:col-span-4"
+                  ? "flex flex-col gap-0.5 xl:col-span-7"
+                  : "flex flex-col gap-0.5 xl:col-span-4"
               }
             >
               <div>
