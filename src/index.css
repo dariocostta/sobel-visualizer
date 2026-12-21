@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@keyframes central-panel-enter {
+  from {
+    opacity: 0.35;
+    transform: translateX(-24px);
+  }
+
+  .central-panel-enter {
+    animation: central-panel-enter 300ms ease-out;
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 body {
   font-family: system-ui, sans-serif;
 }

@@ -5,6 +5,7 @@ import { getNeighborhood } from "../utils/imageAnalysis";
 import { OriginalImagePanel } from "../components/layout/OriginalImagePanel";
 import { SobelExplanationPanel } from "../components/layout/SobelExplanationPanel";
 import { OutputsPanel } from "../components/layout/OutputsPanel";
+import { GuidedLearning } from "../components/GuidedLearning";
 
 export function HomePage() {
   const visualizer =
@@ -12,6 +13,21 @@ export function HomePage() {
 
   const [isInspectorCollapsed, setIsInspectorCollapsed] =
     useState(false);
+  const [guidedStep, setGuidedStep] =
+    useState<number | null>(null);
+
+  const stage =
+    guidedStep === 0
+      ? "grayscale"
+      : guidedStep === 1
+        ? "kernels"
+        : guidedStep === 2
+          ? "convolution"
+          : guidedStep === 3
+            ? "magnitude"
+            : guidedStep === 4
+              ? "threshold"
+              : null;
 
   const neighborhood =
     visualizer.analysis
@@ -34,7 +50,7 @@ export function HomePage() {
       )}
 
       <div
-        className={`grid h-[calc(100vh-1rem)] gap-3 overflow-hidden transition-[grid-template-columns] duration-300 ease-in-out ${
+        className={`grid min-h-0 grid-cols-1 gap-3 overflow-visible transition-[grid-template-columns] duration-300 ease-in-out xl:h-[calc(100vh-1rem)] xl:overflow-hidden xl:overflow-y-hidden ${
           isInspectorCollapsed
             ? "xl:grid-cols-[minmax(0,8fr)_minmax(0,1fr)_minmax(0,15fr)]"
             : "xl:grid-cols-[minmax(0,8fr)_minmax(0,6fr)_minmax(0,10fr)]"
@@ -52,6 +68,19 @@ export function HomePage() {
           onCropPositionChange={visualizer.changeCropPosition}
           onCropPositionCommit={visualizer.commitCropPosition}
           onUpload={visualizer.loadUploadedFile}
+          grayscaleUrl={
+            visualizer.processed?.grayUrl
+          }
+          showGrayscaleComparison={
+            stage === "grayscale"
+          }
+          guidedActive={
+            guidedStep !== null
+          }
+          onStartGuidedLearning={() => {
+            setIsInspectorCollapsed(false);
+            setGuidedStep(0);
+          }}
         />
 
         <SobelExplanationPanel
@@ -62,17 +91,33 @@ export function HomePage() {
           onToggle={() =>
             setIsInspectorCollapsed((value) => !value)
           }
+          stage={stage}
         />
 
         <OutputsPanel
           analysis={visualizer.analysis}
+          originalUrl={visualizer.originalUrl}
           processed={visualizer.processed}
           settings={visualizer.settings}
           setSettings={visualizer.setSettings}
           isLoadingOutputs={visualizer.isBuildingOutputs}
           onApply={visualizer.applySettings}
+          stage={stage}
         />
       </div>
+
+      {guidedStep !== null && (
+        <GuidedLearning
+          step={guidedStep}
+          onStepChange={(step) => {
+            setIsInspectorCollapsed(false);
+            setGuidedStep(step);
+          }}
+          onClose={() =>
+            setGuidedStep(null)
+          }
+        />
+      )}
     </main>
   );
 }

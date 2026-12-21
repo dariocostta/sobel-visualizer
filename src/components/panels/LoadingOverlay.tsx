@@ -12,8 +12,8 @@ export function LoadingOverlay({
       <div
         className={
           active
-            ? "blur-sm opacity-40 pointer-events-none"
-            : ""
+            ? "h-full min-h-0 blur-sm opacity-40 pointer-events-none"
+            : "h-full min-h-0"
         }
       >
         {children}

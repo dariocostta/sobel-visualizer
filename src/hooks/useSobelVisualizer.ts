@@ -1,4 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ProcessedImage } from "../types/image";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 import { computeSobel } from "../algorithms/sobel";
@@ -77,6 +82,9 @@ export function useSobelVisualizer(
   const originalUrlRef =
     useRef("");
 
+  const processedRef =
+    useRef<ProcessedImage | null>(null);
+
   const mountedRef =
     useRef(true);
 
@@ -92,38 +100,43 @@ export function useSobelVisualizer(
   const cropTimerRef =
     useRef<number | null>(null);
 
-  function rememberUrl(url: string) {
+  const rememberUrl =
+    useCallback((url: string) => {
     activeUrlsRef.current.add(url);
-  }
+    }, []);
 
-  function revokeUrl(url: string) {
+  const revokeUrl =
+    useCallback((url: string) => {
     if (!activeUrlsRef.current.has(url)) {
       return;
     }
 
     URL.revokeObjectURL(url);
     activeUrlsRef.current.delete(url);
-  }
+    }, []);
 
-  function revokeCurrentAssets() {
+  const revokeCurrentAssets =
+    useCallback(() => {
     if (originalUrlRef.current) {
       revokeUrl(originalUrlRef.current);
       originalUrlRef.current = "";
     }
 
-    if (processed) {
-      revokeUrl(processed.grayUrl);
-      revokeUrl(processed.sobelXUrl);
-      revokeUrl(processed.sobelYUrl);
-      revokeUrl(processed.sobelUrl);
-      revokeUrl(processed.directionUrl);
+    if (processedRef.current) {
+      revokeUrl(processedRef.current.grayUrl);
+      revokeUrl(processedRef.current.sobelXUrl);
+      revokeUrl(processedRef.current.sobelYUrl);
+      revokeUrl(processedRef.current.sobelUrl);
+      revokeUrl(processedRef.current.directionUrl);
+      processedRef.current = null;
     }
-  }
+    }, [revokeUrl]);
 
-  async function buildProcessedImages(
-    result: ImageAnalysis,
-    currentSettings: OutputSettings
-  ): Promise<ProcessedImage> {
+  const buildProcessedImages =
+    useCallback(async function buildProcessedImages(
+      result: ImageAnalysis,
+      currentSettings: OutputSettings
+    ): Promise<ProcessedImage> {
     const canvas =
       document.createElement("canvas");
 
@@ -212,14 +225,15 @@ export function useSobelVisualizer(
 
       throw error;
     }
-  }
+    }, []);
 
-  async function prepareImage(
-    image: HTMLImageElement,
-    fileName: string,
-    position: number,
-    currentSettings: OutputSettings
-  ) {
+  const prepareImage =
+    useCallback(async function prepareImage(
+      image: HTMLImageElement,
+      fileName: string,
+      position: number,
+      currentSettings: OutputSettings
+    ) {
     const prepared =
       prepareCroppedCanvas(
         image,
@@ -266,13 +280,14 @@ export function useSobelVisualizer(
       cropAvailable:
         prepared.cropAvailable,
     };
-  }
+    }, [buildProcessedImages]);
 
-  function commitPreparedImage(
-    prepared: Awaited<
-      ReturnType<typeof prepareImage>
-    >
-  ) {
+  const commitPreparedImage =
+    useCallback(function commitPreparedImage(
+      prepared: Awaited<
+        ReturnType<typeof prepareImage>
+      >
+    ) {
     revokeCurrentAssets();
 
     const urls = [
@@ -299,6 +314,9 @@ export function useSobelVisualizer(
       prepared.nextProcessed
     );
 
+    processedRef.current =
+      prepared.nextProcessed;
+
     setAnalysis(
       prepared.result
     );
@@ -319,13 +337,17 @@ export function useSobelVisualizer(
     setCropAvailable(
       prepared.cropAvailable
     );
-  }
+    }, [
+      revokeCurrentAssets,
+      rememberUrl,
+    ]);
 
-  async function loadSource(
-    image: HTMLImageElement,
-    fileName: string,
-    position = 0.5
-  ) {
+  const loadSource =
+    useCallback(async function loadSource(
+      image: HTMLImageElement,
+      fileName: string,
+      position = 0.5
+    ) {
     sourceImageRef.current =
       image;
 
@@ -368,12 +390,23 @@ export function useSobelVisualizer(
         setIsLoadingImage(false);
       }
     }
-  }
+    }, [
+      commitPreparedImage,
+      prepareImage,
+    ]);
 
   useEffect(() => {
     mountedRef.current = true;
 
     let cancelled = false;
+    const cropTimer =
+      cropTimerRef;
+    const previewRequest =
+      previewRequestRef;
+    const cropRequest =
+      cropRequestRef;
+    const activeUrls =
+      activeUrlsRef;
 
     async function loadDefaultImage() {
       try {
@@ -406,23 +439,23 @@ export function useSobelVisualizer(
       cancelled = true;
       mountedRef.current = false;
 
-      if (cropTimerRef.current !== null) {
+      if (cropTimer.current !== null) {
         window.clearTimeout(
-          cropTimerRef.current
+          cropTimer.current
         );
       }
 
-      previewRequestRef.current++;
-      cropRequestRef.current++;
+      previewRequest.current++;
+      cropRequest.current++;
 
-      for (const url of activeUrlsRef.current) {
+      for (const url of activeUrls.current) {
         URL.revokeObjectURL(url);
       }
 
-      activeUrlsRef.current.clear();
+      activeUrls.current.clear();
       originalUrlRef.current = "";
     };
-  }, [defaultImageUrl]);
+  }, [defaultImageUrl, loadSource]);
 
   async function loadUploadedFile(
     file: File

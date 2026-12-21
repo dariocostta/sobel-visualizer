@@ -5,6 +5,7 @@ type PixelInspectorProps = {
   r: number;
   g: number;
   b: number;
+  highlighted?: boolean;
 };
 
 type ChannelProps = {
@@ -79,6 +80,7 @@ export function PixelInspector({
   r,
   g,
   b,
+  highlighted = false,
 }: PixelInspectorProps) {
   const grayscale = Math.max(
     0,
@@ -230,14 +232,15 @@ export function PixelInspector({
 
         {/* Visual conversion */}
         <div
-          className="
+          className={`
           min-w-0
           rounded-lg
           border
           border-slate-700
           bg-slate-950
           p-3
-        "
+          ${highlighted ? "ring-2 ring-cyan-400/80 ring-offset-2 ring-offset-slate-950" : ""}
+        `}
         >
           <div className="mb-4 text-xs text-slate-400">
             RGB → Grayscale

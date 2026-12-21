@@ -142,10 +142,10 @@ export function prepareCroppedCanvas(
   const sourceHeight =
     image.naturalHeight;
 
-  const targetRatio = 2;
+  const targetRatio = 1.50;
   const sourceRatio =
     sourceWidth / sourceHeight;
-  const ratioTolerance = 0.25;
+  const ratioTolerance = 0.10;
   const isCloseToTargetRatio =
     Math.abs(
       sourceRatio - targetRatio

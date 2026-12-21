@@ -16,8 +16,8 @@ export function RangeSlider({
   onUpperChange,
 }: RangeSliderProps) {
   return (
-    <div className="space-y-4">
-      <div className="group space-y-1.5">
+    <div className="space-y-1">
+      <div className="group space-y-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             <span className="text-sm font-semibold text-cyan-300">
@@ -52,7 +52,7 @@ export function RangeSlider({
         />
       </div>
 
-      <div className="group space-y-1.5">
+      <div className="group space-y-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             <span className="text-sm font-semibold text-green-300">

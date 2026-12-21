@@ -2,16 +2,20 @@ type PanelProps = {
   title: string;
   children: React.ReactNode;
   action?: React.ReactNode;
+  compact?: boolean;
+  highlighted?: boolean;
 };
 
 export function Panel({
   title,
   children,
   action,
+  compact = false,
+  highlighted = false,
 }: PanelProps) {
   return (
     <section
-      className="
+      className={`
         flex
         h-full
         min-h-0
@@ -22,12 +26,13 @@ export function Panel({
         border
         border-slate-800
         bg-slate-900
-        p-3
+        ${compact ? "p-2" : "p-3"}
+        ${highlighted ? "ring-2 ring-blue-400 ring-offset-2 ring-offset-slate-950" : ""}
         overflow-hidden
-      "
+      `}
     >
-      <div className="mb-4 flex shrink-0 items-center justify-between">
-        <h2 className="text-xl font-bold">
+      <div className={`${compact ? "mb-1" : "mb-4"} flex shrink-0 items-center justify-between`}>
+        <h2 className={`${compact ? "text-lg" : "text-xl"} font-bold`}>
           {title}
         </h2>
 

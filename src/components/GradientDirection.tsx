@@ -53,7 +53,7 @@ export function GradientDirection({
         Gradient Direction
       </div>
 
-      <div className="flex h-[90px] w-[90px] items-center justify-center rounded-full border border-slate-700 bg-slate-950">
+      <div className="flex h-22.5 w-22.5 items-center justify-center rounded-full border border-slate-700 bg-slate-950">
         <svg
           width={arrowSize}
           height={arrowSize}
@@ -83,11 +83,11 @@ export function GradientDirection({
 
       <div className="text-center">
         <div
-          className="font-bold"
+          className="font-bold transition-[color] duration-300"
           style={{ color }}
         >
           {magnitude === 0
-            ? "No edge"
+            ? "--"
             : `${degrees.toFixed(1)}°`}
         </div>
 

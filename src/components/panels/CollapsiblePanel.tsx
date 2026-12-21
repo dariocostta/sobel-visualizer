@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 type CollapsiblePanelProps = {
   title: string;
   collapsed: boolean;
@@ -11,6 +13,36 @@ export function CollapsiblePanel({
   onToggle,
   children,
 }: CollapsiblePanelProps) {
+  const [showContent, setShowContent] =
+    useState(false);
+
+  useEffect(() => {
+    if (collapsed) {
+      const resetTimer =
+        window.setTimeout(() => {
+          setShowContent(false);
+        }, 0);
+
+      return () =>
+        window.clearTimeout(resetTimer);
+    }
+
+    const resetTimer =
+      window.setTimeout(() => {
+        setShowContent(false);
+      }, 0);
+
+    const revealTimer =
+      window.setTimeout(() => {
+        setShowContent(true);
+      }, 300);
+
+    return () => {
+      window.clearTimeout(resetTimer);
+      window.clearTimeout(revealTimer);
+    };
+  }, [collapsed]);
+
   if (collapsed) {
     return (
       <button
@@ -20,8 +52,10 @@ export function CollapsiblePanel({
         aria-expanded={false}
         className="
           flex
-          h-full
-          min-h-32
+          h-14
+          min-h-14
+          xl:h-full
+          xl:min-h-32
           w-full
           flex-1
           items-center
@@ -32,7 +66,8 @@ export function CollapsiblePanel({
           border-slate-800
           bg-slate-900
           px-2
-          py-4
+          py-2
+          xl:py-4
           text-slate-300
           transition-colors
           duration-300
@@ -45,8 +80,8 @@ export function CollapsiblePanel({
             whitespace-nowrap
             text-sm
             font-bold
-            [writing-mode:vertical-rl]
-            rotate-180
+            xl:[writing-mode:vertical-rl]
+            xl:rotate-180
           "
         >
           {title}
@@ -71,6 +106,7 @@ export function CollapsiblePanel({
         border-slate-800
         bg-slate-900
         p-3
+        central-panel-enter
       "
     >
       <div className="mb-4 flex shrink-0 items-center justify-between gap-3">
@@ -98,7 +134,7 @@ export function CollapsiblePanel({
       </div>
 
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-        {children}
+        {showContent ? children : null}
       </div>
     </section>
   );

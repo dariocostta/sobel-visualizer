@@ -44,6 +44,20 @@ export function ImageSelector({
   const hideTimeoutRef =
     useRef<number | null>(null);
 
+  const selectionAreaRef =
+    useRef<HTMLDivElement | null>(null);
+
+  const imageRef =
+    useRef<HTMLImageElement | null>(null);
+
+  const [renderedRect, setRenderedRect] =
+    useState({
+      left: 0,
+      top: 0,
+      width: 0,
+      height: 0,
+    });
+
   useEffect(
     () => () => {
       if (hideTimeoutRef.current) {
@@ -54,6 +68,108 @@ export function ImageSelector({
     },
     []
   );
+
+  useEffect(() => {
+    const selectionArea =
+      selectionAreaRef.current;
+    const image =
+      imageRef.current;
+
+    if (!selectionArea || !image) {
+      return;
+    }
+
+    function updateRenderedRect() {
+      if (!selectionArea || !image) {
+        return;
+      }
+
+      const areaRect =
+        selectionArea.getBoundingClientRect();
+      const imageRect =
+        image.getBoundingClientRect();
+
+      const imageRatio =
+        image.naturalWidth /
+        image.naturalHeight;
+
+      if (
+        !Number.isFinite(imageRatio) ||
+        imageRatio <= 0
+      ) {
+        return;
+      }
+
+      const elementRatio =
+        imageRect.width /
+        imageRect.height;
+
+      let renderedWidth =
+        imageRect.width;
+      let renderedHeight =
+        imageRect.height;
+      let letterboxLeft = 0;
+      let letterboxTop = 0;
+
+      if (
+        elementRatio >
+        imageRatio
+      ) {
+        renderedWidth =
+          imageRect.height *
+          imageRatio;
+        letterboxLeft =
+          (imageRect.width -
+            renderedWidth) /
+          2;
+      } else {
+        renderedHeight =
+          imageRect.width /
+          imageRatio;
+        letterboxTop =
+          (imageRect.height -
+            renderedHeight) /
+          2;
+      }
+
+      setRenderedRect({
+        left:
+          imageRect.left -
+          areaRect.left +
+          letterboxLeft,
+        top:
+          imageRect.top -
+          areaRect.top +
+          letterboxTop,
+        width: renderedWidth,
+        height: renderedHeight,
+      });
+    }
+
+    updateRenderedRect();
+
+    const resizeObserver =
+      new ResizeObserver(
+        updateRenderedRect
+      );
+
+    resizeObserver.observe(
+      selectionArea
+    );
+    resizeObserver.observe(image);
+    image.addEventListener(
+      "load",
+      updateRenderedRect
+    );
+
+    return () => {
+      resizeObserver.disconnect();
+      image.removeEventListener(
+        "load",
+        updateRenderedRect
+      );
+    };
+  }, [imageUrl]);
 
   const left =
     (selectedX / imageWidth) * 100;
@@ -98,16 +214,69 @@ export function ImageSelector({
       return;
     }
 
-    const rect =
+    const imageRect =
       image.getBoundingClientRect();
+    const areaRect =
+      event.currentTarget.getBoundingClientRect();
+
+    const imageRatio =
+      image.naturalWidth /
+      image.naturalHeight;
+
+    if (
+      !Number.isFinite(imageRatio) ||
+      imageRatio <= 0
+    ) {
+      return;
+    }
+
+    const elementRatio =
+      imageRect.width /
+      imageRect.height;
+
+    let renderedWidth =
+      imageRect.width;
+    let renderedHeight =
+      imageRect.height;
+    let renderedLeft =
+      imageRect.left -
+      areaRect.left;
+    let renderedTop =
+      imageRect.top -
+      areaRect.top;
+
+    if (
+      elementRatio >
+      imageRatio
+    ) {
+      renderedWidth =
+        imageRect.height *
+        imageRatio;
+      renderedLeft +=
+        (imageRect.width -
+          renderedWidth) /
+        2;
+    } else {
+      renderedHeight =
+        imageRect.width /
+        imageRatio;
+      renderedTop +=
+        (imageRect.height -
+          renderedHeight) /
+        2;
+    }
 
     const relativeX =
-      (event.clientX - rect.left) /
-      rect.width;
+      (event.clientX -
+        areaRect.left -
+        renderedLeft) /
+      renderedWidth;
 
     const relativeY =
-      (event.clientY - rect.top) /
-      rect.height;
+      (event.clientY -
+        areaRect.top -
+        renderedTop) /
+      renderedHeight;
 
     const x =
       Math.floor(
@@ -132,9 +301,29 @@ export function ImageSelector({
   }
 
   return (
-    <div>
+    <div className="flex h-full min-h-0 flex-col">
       <div
-        className="relative min-w-0 cursor-crosshair overflow-visible touch-none"
+        ref={selectionAreaRef}
+        role="application"
+        tabIndex={0}
+        aria-label={`Original image pixel selector. Selected pixel ${selectedX}, ${selectedY}. Use arrow keys to move.`}
+        className="relative min-h-0 min-w-0 flex-1 cursor-crosshair overflow-hidden touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+        onKeyDown={(event) => {
+          let x = selectedX;
+          let y = selectedY;
+
+          if (event.key === "ArrowLeft") x -= 1;
+          else if (event.key === "ArrowRight") x += 1;
+          else if (event.key === "ArrowUp") y -= 1;
+          else if (event.key === "ArrowDown") y += 1;
+          else return;
+
+          event.preventDefault();
+          onSelect(
+            Math.max(0, Math.min(imageWidth - 1, x)),
+            Math.max(0, Math.min(imageHeight - 1, y))
+          );
+        }}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(
             event.pointerId
@@ -152,20 +341,27 @@ export function ImageSelector({
         onPointerCancel={stopDragging}
       >
         <img
+          ref={imageRef}
           src={imageUrl}
           alt="Original image"
           draggable={false}
           onDragStart={(event) =>
            event.preventDefault()
           }
-          className="block h-auto w-full rounded-lg object-contain select-none"
+          className="block h-full w-full rounded-lg object-contain select-none"
         />
 
         <div
           className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
           style={{
-            left: `${left}%`,
-            top: `${top}%`,
+            left:
+              renderedRect.width > 0
+                ? `${renderedRect.left + (left / 100) * renderedRect.width}px`
+                : `${left}%`,
+            top:
+              renderedRect.height > 0
+                ? `${renderedRect.top + (top / 100) * renderedRect.height}px`
+                : `${top}%`,
           }}
         >
           <div className="relative h-10 w-10">
@@ -186,9 +382,16 @@ export function ImageSelector({
           }`}
           style={{
             left: popupOnLeft
-              ? `${left - 24}%`
-              : `${left + 4}%`,
-            top: `${top + 4}%`,
+              ? renderedRect.width > 0
+                ? `calc(${renderedRect.left + (left / 100) * renderedRect.width}px - 24%)`
+                : `${left - 24}%`
+              : renderedRect.width > 0
+                ? `calc(${renderedRect.left + (left / 100) * renderedRect.width}px + 4%)`
+                : `${left + 4}%`,
+            top:
+              renderedRect.height > 0
+                ? `${renderedRect.top + ((top + 4) / 100) * renderedRect.height}px`
+                : `${top + 4}%`,
           }}
         >
           <div className="mb-2 flex items-center justify-center gap-2 text-xs font-bold">
@@ -243,7 +446,7 @@ export function ImageSelector({
       </div>
 
       {cropAvailable && (
-        <div className="mt-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2">
+        <div className="mt-1 shrink-0 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1">
           <div className="mb-1 flex items-center justify-between text-[11px] text-slate-400">
             <span>
               {cropAxis === "x"
