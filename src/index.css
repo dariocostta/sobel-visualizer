@@ -3,3 +3,32 @@
 body {
   font-family: system-ui, sans-serif;
 }
+
+.tactile-button,
+.tactile-button:visited {
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+  transform: scale(1);
+}
+
+.tactile-button:hover {
+  transform: scale(1.02);
+}
+
+.tactile-button:active {
+  transform: scale(0.98);
+}
+
+.tactile-button:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+input[type="range"] {
+  cursor: pointer;
+}

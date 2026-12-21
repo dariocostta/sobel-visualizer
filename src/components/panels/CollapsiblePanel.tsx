@@ -20,6 +20,7 @@ export function CollapsiblePanel({
         aria-expanded={false}
         className="
           flex
+          h-full
           min-h-32
           w-full
           flex-1
@@ -58,11 +59,13 @@ export function CollapsiblePanel({
     <section
       className="
         flex
+        h-full
         min-h-0
         min-w-0
         w-full
         flex-1
         flex-col
+        overflow-hidden
         rounded-xl
         border
         border-slate-800
@@ -94,7 +97,7 @@ export function CollapsiblePanel({
         </button>
       </div>
 
-      <div className="min-h-0 min-w-0 flex-1">
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         {children}
       </div>
     </section>

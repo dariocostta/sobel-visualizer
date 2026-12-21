@@ -13,6 +13,9 @@ export function Panel({
     <section
       className="
         flex
+        h-full
+        min-h-0
+        min-w-0
         flex-col
         w-full
         rounded-xl
@@ -20,9 +23,10 @@ export function Panel({
         border-slate-800
         bg-slate-900
         p-3
+        overflow-hidden
       "
     >
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex shrink-0 items-center justify-between">
         <h2 className="text-xl font-bold">
           {title}
         </h2>
@@ -30,7 +34,9 @@ export function Panel({
         {action}
       </div>
 
-      {children}
+      <div className="h-full min-h-0 flex-1">
+        {children}
+      </div>
     </section>
   );
 }

@@ -8,7 +8,7 @@ export function LoadingOverlay({
   children,
 }: LoadingOverlayProps) {
   return (
-    <div className="relative">
+    <div className="relative h-full min-h-0">
       <div
         className={
           active

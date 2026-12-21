@@ -11,59 +11,57 @@ export function GradientDirection({
   magnitude,
   maxMagnitude,
 }: GradientDirectionProps) {
-  const degrees = (direction * 180) / Math.PI;
+  const degrees =
+    (direction * 180) /
+    Math.PI;
 
-  const rgb = directionToRgb(
-    direction,
-    magnitude === 0 ? 0 : 200
-  );
+  const rgb =
+    directionToRgb(
+      direction,
+      magnitude === 0
+        ? 0
+        : 200
+    );
 
-  const color = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+  const color =
+    `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
 
   const ratio =
     maxMagnitude > 0
-      ? magnitude / maxMagnitude
+      ? magnitude /
+        maxMagnitude
       : 0;
 
   let arrowSize = 40;
 
   if (ratio > 0.3) {
-    const normalized = Math.min(
-      1,
-      (ratio - 0.3) / 0.4
-    );
+    const normalized =
+      Math.min(
+        1,
+        (ratio - 0.3) /
+          0.4
+      );
 
-    arrowSize = 40 + normalized * 50;
+    arrowSize =
+      40 +
+      normalized * 50;
   }
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="text-xs text-slate-400">
-        Edge Direction
+      <div className="text-xs font-semibold text-slate-300">
+        Gradient Direction
       </div>
 
-      <div
-        className="
-          flex
-          items-center
-          justify-center
-          rounded-full
-          border
-          border-slate-700
-          bg-slate-950
-        "
-        style={{
-          width: 90,
-          height: 90,
-        }}
-      >
+      <div className="flex h-[90px] w-[90px] items-center justify-center rounded-full border border-slate-700 bg-slate-950">
         <svg
           width={arrowSize}
           height={arrowSize}
           viewBox="0 0 20 20"
           style={{
             color,
-            transform: `rotate(${degrees}deg)`,
+            transform:
+              `rotate(${degrees}deg)`,
             transition: `
               transform 200ms ease-in-out,
               color 200ms ease-in-out,
@@ -83,11 +81,19 @@ export function GradientDirection({
         </svg>
       </div>
 
-      <div
-        className="font-bold transition-colors duration-300 ease-in-out"
-        style={{ color }}
-      >
-        {degrees.toFixed(1)}°
+      <div className="text-center">
+        <div
+          className="font-bold"
+          style={{ color }}
+        >
+          {magnitude === 0
+            ? "No edge"
+            : `${degrees.toFixed(1)}°`}
+        </div>
+
+        <div className="text-xs text-slate-400">
+          Direction of strongest change
+        </div>
       </div>
     </div>
   );
