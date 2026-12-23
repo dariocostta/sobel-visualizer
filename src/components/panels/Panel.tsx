@@ -4,6 +4,7 @@ type PanelProps = {
   action?: React.ReactNode;
   compact?: boolean;
   highlighted?: boolean;
+  allowOverflow?: boolean;
 };
 
 export function Panel({
@@ -12,6 +13,7 @@ export function Panel({
   action,
   compact = false,
   highlighted = false,
+  allowOverflow = false,
 }: PanelProps) {
   return (
     <section
@@ -28,7 +30,7 @@ export function Panel({
         bg-slate-900
         ${compact ? "p-2" : "p-3"}
         ${highlighted ? "ring-2 ring-blue-400 ring-offset-2 ring-offset-slate-950" : ""}
-        overflow-hidden
+        ${allowOverflow ? "overflow-hidden xl:overflow-visible" : "overflow-hidden"}
       `}
     >
       <div className={`${compact ? "mb-1" : "mb-4"} flex shrink-0 items-center justify-between`}>

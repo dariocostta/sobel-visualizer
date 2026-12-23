@@ -32,22 +32,34 @@ export function SobelExplanationPanel({
     ];
 
   return (
-    <div className={`flex h-155 min-h-0 min-w-0 overflow-y-hidden sm:h-175 xl:h-full ${stage && stage !== "grayscale" && stage !== "threshold" ? "rounded-xl ring-2 ring-blue-400/70 ring-inset" : ""}`}>
+    <div
+      className={`relative z-0 isolate flex min-h-0 w-full min-w-0 max-w-full overflow-visible xl:overflow-hidden ${
+        collapsed
+          ? "h-14 min-h-14 sm:h-16"
+          : "h-auto"
+      } xl:h-full ${
+        stage &&
+        stage !== "grayscale" &&
+        stage !== "threshold"
+          ? "rounded-xl ring-2 ring-blue-400/70 ring-inset"
+          : ""
+      }`}
+    >
       <CollapsiblePanel
         title="Sobel Explained"
         collapsed={collapsed}
         onToggle={onToggle}
       >
-        <div className="space-y-4">
-          <p className="text-sm leading-relaxed text-slate-400">
+        <div className="space-y-2 sm:space-y-4">
+          <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
             For each pixel, the Sobel
-            operator compares neighboring
+            operator uses neighboring
             brightness values to measure
             horizontal and vertical change.
           </p>
 
           {neighborhood.length > 0 && (
-            <div className="flex flex-row flex-wrap items-start justify-around gap-4">
+            <div className="flex flex-col items-center justify-center gap-4 min-[700px]:flex-row min-[700px]:flex-wrap min-[700px]:justify-around min-[700px]:items-start min-[1280px]:flex-col min-[1280px]:items-center min-[1280px]:justify-center min-[1480px]:flex-row min-[1480px]:flex-wrap min-[1480px]:justify-around min-[1480px]:items-start">
               <div
                 id="grayscale-neighborhood"
                 className={`flex flex-col items-center gap-2 rounded-lg ${

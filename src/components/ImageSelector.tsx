@@ -5,6 +5,8 @@ import {
 } from "react";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 import type { CropAxis } from "../hooks/useSobelVisualizer";
+import type { DisplayCrop } from "../utils/canvas";
+import { getDisplayObjectPosition } from "../utils/canvas";
 
 type ImageSelectorProps = {
   imageUrl: string;
@@ -16,8 +18,8 @@ type ImageSelectorProps = {
   cropAvailable: boolean;
   cropAxis: CropAxis | null;
   cropPosition: number;
+  displayCrop: DisplayCrop;
   onCropPositionChange: (position: number) => void;
-  onCropPositionCommit: (position: number) => void;
   onSelect: (x: number, y: number) => void;
 };
 
@@ -31,8 +33,8 @@ export function ImageSelector({
   cropAvailable,
   cropAxis,
   cropPosition,
+  displayCrop,
   onCropPositionChange,
-  onCropPositionCommit,
   onSelect,
 }: ImageSelectorProps) {
   const [isDragging, setIsDragging] =
@@ -47,16 +49,13 @@ export function ImageSelector({
   const selectionAreaRef =
     useRef<HTMLDivElement | null>(null);
 
-  const imageRef =
-    useRef<HTMLImageElement | null>(null);
+  const selectorContainerRef =
+    useRef<HTMLDivElement | null>(null);
 
-  const [renderedRect, setRenderedRect] =
-    useState({
-      left: 0,
-      top: 0,
-      width: 0,
-      height: 0,
-    });
+  const [selectorSize, setSelectorSize] =
+    useState({ width: 0, height: 0 });
+  const coverPosition =
+    getDisplayObjectPosition(displayCrop);
 
   useEffect(
     () => () => {
@@ -70,115 +69,44 @@ export function ImageSelector({
   );
 
   useEffect(() => {
-    const selectionArea =
-      selectionAreaRef.current;
-    const image =
-      imageRef.current;
+    const container =
+      selectorContainerRef.current;
 
-    if (!selectionArea || !image) {
+    if (!container) {
       return;
     }
 
-    function updateRenderedRect() {
-      if (!selectionArea || !image) {
+    function updateSelectorSize() {
+      if (!container) {
         return;
       }
 
-      const areaRect =
-        selectionArea.getBoundingClientRect();
-      const imageRect =
-        image.getBoundingClientRect();
+      const rect =
+        container.getBoundingClientRect();
+      const scale =
+        Math.min(
+          rect.width / 1.5,
+          rect.height
+        );
 
-      const imageRatio =
-        image.naturalWidth /
-        image.naturalHeight;
-
-      if (
-        !Number.isFinite(imageRatio) ||
-        imageRatio <= 0
-      ) {
-        return;
+      if (scale > 0) {
+        setSelectorSize({
+          width: scale * 1.5,
+          height: scale,
+        });
       }
-
-      const elementRatio =
-        imageRect.width /
-        imageRect.height;
-
-      let renderedWidth =
-        imageRect.width;
-      let renderedHeight =
-        imageRect.height;
-      let letterboxLeft = 0;
-      let letterboxTop = 0;
-
-      if (
-        elementRatio >
-        imageRatio
-      ) {
-        renderedWidth =
-          imageRect.height *
-          imageRatio;
-        letterboxLeft =
-          (imageRect.width -
-            renderedWidth) /
-          2;
-      } else {
-        renderedHeight =
-          imageRect.width /
-          imageRatio;
-        letterboxTop =
-          (imageRect.height -
-            renderedHeight) /
-          2;
-      }
-
-      setRenderedRect({
-        left:
-          imageRect.left -
-          areaRect.left +
-          letterboxLeft,
-        top:
-          imageRect.top -
-          areaRect.top +
-          letterboxTop,
-        width: renderedWidth,
-        height: renderedHeight,
-      });
     }
 
-    updateRenderedRect();
+    updateSelectorSize();
 
     const resizeObserver =
-      new ResizeObserver(
-        updateRenderedRect
-      );
+      new ResizeObserver(updateSelectorSize);
 
-    resizeObserver.observe(
-      selectionArea
-    );
-    resizeObserver.observe(image);
-    image.addEventListener(
-      "load",
-      updateRenderedRect
-    );
+    resizeObserver.observe(container);
 
-    return () => {
+    return () =>
       resizeObserver.disconnect();
-      image.removeEventListener(
-        "load",
-        updateRenderedRect
-      );
-    };
-  }, [imageUrl]);
-
-  const left =
-    (selectedX / imageWidth) * 100;
-
-  const top =
-    (selectedY / imageHeight) * 100;
-
-  const popupOnLeft =
-    left > 75;
+  }, []);
 
   function startDragging() {
     if (hideTimeoutRef.current) {
@@ -207,85 +135,62 @@ export function ImageSelector({
   function updateSelection(
     event: React.PointerEvent<HTMLDivElement>
   ) {
-    const image =
-      event.currentTarget.querySelector("img");
-
-    if (!image) {
-      return;
-    }
-
-    const imageRect =
-      image.getBoundingClientRect();
     const areaRect =
       event.currentTarget.getBoundingClientRect();
+    const scale =
+      Math.max(
+        areaRect.width / imageWidth,
+        areaRect.height / imageHeight
+      );
+    const renderedWidth =
+      imageWidth * scale;
+    const renderedHeight =
+      imageHeight * scale;
+    const positionX =
+      coverPosition.x;
+    const positionY =
+      coverPosition.y;
+    const offsetX =
+      (areaRect.width - renderedWidth) *
+      positionX;
+    const offsetY =
+      (areaRect.height - renderedHeight) *
+      positionY;
 
-    const imageRatio =
-      image.naturalWidth /
-      image.naturalHeight;
-
-    if (
-      !Number.isFinite(imageRatio) ||
-      imageRatio <= 0
-    ) {
-      return;
-    }
-
-    const elementRatio =
-      imageRect.width /
-      imageRect.height;
-
-    let renderedWidth =
-      imageRect.width;
-    let renderedHeight =
-      imageRect.height;
-    let renderedLeft =
-      imageRect.left -
-      areaRect.left;
-    let renderedTop =
-      imageRect.top -
-      areaRect.top;
-
-    if (
-      elementRatio >
-      imageRatio
-    ) {
-      renderedWidth =
-        imageRect.height *
-        imageRatio;
-      renderedLeft +=
-        (imageRect.width -
-          renderedWidth) /
-        2;
-    } else {
-      renderedHeight =
-        imageRect.width /
-        imageRatio;
-      renderedTop +=
-        (imageRect.height -
-          renderedHeight) /
-        2;
-    }
-
-    const relativeX =
-      (event.clientX -
-        areaRect.left -
-        renderedLeft) /
+    const sourceX =
+      ((event.clientX - areaRect.left) -
+        offsetX) /
       renderedWidth;
-
-    const relativeY =
-      (event.clientY -
-        areaRect.top -
-        renderedTop) /
+    const sourceY =
+      ((event.clientY - areaRect.top) -
+        offsetY) /
       renderedHeight;
+
+    const cropLeft =
+      displayCrop.left;
+    const cropTop =
+      displayCrop.top;
+    const cropRight =
+      displayCrop.left +
+      displayCrop.width;
+    const cropBottom =
+      displayCrop.top +
+      displayCrop.height;
+    const clampedSourceX =
+      Math.max(cropLeft, Math.min(cropRight, sourceX));
+    const clampedSourceY =
+      Math.max(cropTop, Math.min(cropBottom, sourceY));
 
     const x =
       Math.floor(
-        relativeX * imageWidth
+        clampedSourceX *
+        imageWidth
       );
 
     const y =
       Math.floor(
-        relativeY * imageHeight
+        clampedSourceY *
+        imageHeight
       );
 
     onSelect(
@@ -300,14 +205,81 @@ export function ImageSelector({
     );
   }
 
+  const markerScale =
+    selectorSize.width > 0
+      ? Math.max(
+          selectorSize.width / imageWidth,
+          selectorSize.height / imageHeight
+        )
+      : 0;
+  const markerRenderedWidth =
+    imageWidth * markerScale;
+  const markerRenderedHeight =
+    imageHeight * markerScale;
+  const markerPositionX =
+    coverPosition.x;
+  const markerPositionY =
+    coverPosition.y;
+  const markerOffsetX =
+    (selectorSize.width -
+      markerRenderedWidth) *
+    markerPositionX;
+  const markerOffsetY =
+    (selectorSize.height -
+      markerRenderedHeight) *
+    markerPositionY;
+  const markerLeft =
+    markerScale > 0
+      ? Math.max(
+          0,
+          Math.min(
+            100,
+            ((markerOffsetX +
+              (selectedX / imageWidth) *
+                markerRenderedWidth) /
+              selectorSize.width) *
+              100
+          )
+        )
+      : 50;
+  const markerTop =
+    markerScale > 0
+      ? Math.max(
+          0,
+          Math.min(
+            100,
+            ((markerOffsetY +
+              (selectedY / imageHeight) *
+                markerRenderedHeight) /
+              selectorSize.height) *
+              100
+          )
+        )
+      : 50;
+
   return (
     <div className="flex h-full min-h-0 flex-col">
+      <div
+        ref={selectorContainerRef}
+        className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center"
+      >
       <div
         ref={selectionAreaRef}
         role="application"
         tabIndex={0}
         aria-label={`Original image pixel selector. Selected pixel ${selectedX}, ${selectedY}. Use arrow keys to move.`}
-        className="relative min-h-0 min-w-0 flex-1 cursor-crosshair overflow-hidden touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+        className="relative shrink-0 cursor-crosshair overflow-visible touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+        style={
+          selectorSize.width > 0
+            ? {
+                width: `${selectorSize.width}px`,
+                height: `${selectorSize.height}px`,
+              }
+            : {
+                width: "100%",
+                aspectRatio: "3 / 2",
+              }
+        }
         onKeyDown={(event) => {
           let x = selectedX;
           let y = selectedY;
@@ -318,10 +290,39 @@ export function ImageSelector({
           else if (event.key === "ArrowDown") y += 1;
           else return;
 
+          const cropLeft =
+            Math.floor(
+              displayCrop.left *
+              imageWidth
+            );
+          const cropRight =
+            Math.max(
+              cropLeft,
+              Math.ceil(
+                (displayCrop.left +
+                  displayCrop.width) *
+                  imageWidth
+              ) - 1
+            );
+          const cropTop =
+            Math.floor(
+              displayCrop.top *
+              imageHeight
+            );
+          const cropBottom =
+            Math.max(
+              cropTop,
+              Math.ceil(
+                (displayCrop.top +
+                  displayCrop.height) *
+                  imageHeight
+              ) - 1
+            );
+
           event.preventDefault();
           onSelect(
-            Math.max(0, Math.min(imageWidth - 1, x)),
-            Math.max(0, Math.min(imageHeight - 1, y))
+            Math.max(cropLeft, Math.min(cropRight, x)),
+            Math.max(cropTop, Math.min(cropBottom, y))
           );
         }}
         onPointerDown={(event) => {
@@ -341,7 +342,6 @@ export function ImageSelector({
         onPointerCancel={stopDragging}
       >
         <img
-          ref={imageRef}
           src={imageUrl}
           alt="Original image"
           draggable={false}
@@ -349,19 +349,18 @@ export function ImageSelector({
            event.preventDefault()
           }
           className="block h-full w-full rounded-lg object-contain select-none"
+          style={{
+            objectFit: "cover",
+            objectPosition:
+              `${coverPosition.x * 100}% ${coverPosition.y * 100}%`,
+          }}
         />
 
         <div
           className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
           style={{
-            left:
-              renderedRect.width > 0
-                ? `${renderedRect.left + (left / 100) * renderedRect.width}px`
-                : `${left}%`,
-            top:
-              renderedRect.height > 0
-                ? `${renderedRect.top + (top / 100) * renderedRect.height}px`
-                : `${top}%`,
+            left: `${markerLeft}%`,
+            top: `${markerTop}%`,
           }}
         >
           <div className="relative h-10 w-10">
@@ -381,17 +380,10 @@ export function ImageSelector({
               : "scale-85 opacity-0"
           }`}
           style={{
-            left: popupOnLeft
-              ? renderedRect.width > 0
-                ? `calc(${renderedRect.left + (left / 100) * renderedRect.width}px - 24%)`
-                : `${left - 24}%`
-              : renderedRect.width > 0
-                ? `calc(${renderedRect.left + (left / 100) * renderedRect.width}px + 4%)`
-                : `${left + 4}%`,
-            top:
-              renderedRect.height > 0
-                ? `${renderedRect.top + ((top + 4) / 100) * renderedRect.height}px`
-                : `${top + 4}%`,
+            left: markerLeft > 75
+              ? `${markerLeft - 24}%`
+              : `${markerLeft + 4}%`,
+            top: `${markerTop + 4}%`,
           }}
         >
           <div className="mb-2 flex items-center justify-center gap-2 text-xs font-bold">
@@ -444,6 +436,7 @@ export function ImageSelector({
           </div>
         </div>
       </div>
+      </div>
 
       {cropAvailable && (
         <div className="mt-1 shrink-0 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1">
@@ -483,10 +476,10 @@ export function ImageSelector({
               )
             }
             onPointerUp={() =>
-              onCropPositionCommit(cropPosition)
+              onCropPositionChange(cropPosition)
             }
             onPointerCancel={() =>
-              onCropPositionCommit(cropPosition)
+              onCropPositionChange(cropPosition)
             }
             onKeyUp={(event) => {
               if (
@@ -497,7 +490,7 @@ export function ImageSelector({
                 event.key === "PageUp" ||
                 event.key === "PageDown"
               ) {
-                onCropPositionCommit(cropPosition);
+                onCropPositionChange(cropPosition);
               }
             }}
             className="w-full accent-blue-500"

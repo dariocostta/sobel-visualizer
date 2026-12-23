@@ -20,7 +20,7 @@ function magnitudeToPixelValue(
   return Math.max( 0, Math.min(255, scaled));
 }
 
-export function hsvToRgb(
+function hsvToRgb(
   h: number,
   s: number,
   v: number

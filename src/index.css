@@ -1,19 +1,16 @@
 @import "tailwindcss";
 
-@keyframes central-panel-enter {
+@keyframes central-panel-fade {
   from {
-    opacity: 0.35;
-    transform: translateX(-24px);
+    opacity: 0;
   }
-
-  .central-panel-enter {
-    animation: central-panel-enter 300ms ease-out;
-  }
-
   to {
     opacity: 1;
-    transform: translateX(0);
   }
+}
+
+.central-panel-fade {
+  animation: central-panel-fade 300ms ease-out;
 }
 
 body {

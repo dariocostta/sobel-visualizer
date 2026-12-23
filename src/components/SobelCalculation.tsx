@@ -36,7 +36,7 @@ function MatrixCalculation({
   color: string;
 }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5 sm:space-y-2">
       <div className="flex items-center justify-between">
         <span
           className="font-semibold transition-[color] duration-300"
@@ -78,7 +78,7 @@ function MatrixCalculation({
                 return (
                   <div
                     key={`${rowIndex}-${columnIndex}`}
-                    className="rounded border border-slate-800 bg-slate-950 px-1 py-2 text-center text-xs"
+                    className="rounded border border-slate-800 bg-slate-950 px-1 py-1 text-center text-[10px] sm:py-2 sm:text-xs"
                   >
                     <span
                       className="font-semibold"
@@ -120,7 +120,7 @@ function MagnitudeCalculation({
   magnitude: number;
 }) {
   return (
-    <div className="rounded-lg border border-green-500/30 bg-slate-950 p-4">
+    <div className="rounded-lg border border-green-500/30 bg-slate-950 p-2 sm:p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-green-400">
@@ -191,7 +191,7 @@ function DirectionCalculation({
 
   return (
     <div
-      className="rounded-lg bg-slate-950 p-4 transition-[border-color,color] duration-300"
+      className="rounded-lg bg-slate-950 p-2 transition-[border-color,color] duration-300 sm:p-4"
       style={{
         border:
           `1px solid ${color}`,
@@ -253,10 +253,10 @@ export function SobelCalculation({
   stage,
 }: SobelCalculationProps) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 sm:space-y-4">
       <h3
         id="sobel-kernel-title"
-        className={`text-sm font-bold text-slate-200 ${
+        className={`border-b border-slate-800 pb-2 text-center text-sm font-bold tracking-wide text-slate-200 ${
           stage === "kernels"
             ? "rounded-md bg-blue-500/15 px-2 py-1 text-blue-300"
             : ""
@@ -265,7 +265,7 @@ export function SobelCalculation({
         Applying the Sobel Kernels
       </h3>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2">
         <div
           id="horizontal-convolution"
           className={stage === "convolution" || stage === "kernels" ? "rounded-lg ring-2 ring-blue-400/60" : ""}
@@ -293,7 +293,7 @@ export function SobelCalculation({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2">
         <div
           id="magnitude-calculation"
           className={stage === "magnitude" ? "rounded-lg ring-2 ring-green-400/70" : ""}

@@ -29,8 +29,10 @@ function Channel({
       <div
         className="
           flex
-          h-8
-          w-8
+          h-6
+          w-6
+          sm:h-8
+          sm:w-8
           shrink-0
           items-center
           justify-center
@@ -91,9 +93,9 @@ export function PixelInspector({
     (grayscale / 255) * 100;
 
   return (
-    <div className="min-w-0 space-y-3">
+    <div className="min-w-0 space-y-1.5 sm:space-y-3">
       {/* Position and grayscale */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-4 gap-2 sm:gap-3">
         <div
           className="
             min-w-0
@@ -101,15 +103,16 @@ export function PixelInspector({
             border
             border-slate-700
             bg-slate-950
-            p-3
+            p-2
+            sm:p-3
             col-span-1
           "
         >
-          <div className="mb-2 text-xs text-slate-400">
+          <div className="mb-1 text-[10px] text-slate-400 sm:mb-2 sm:text-xs">
             Position
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-lg font-bold">
+          <div className="flex flex-wrap items-center justify-center gap-1 font-mono text-sm font-bold sm:gap-2 sm:text-lg">
             <span className="text-blue-400">
               {x}
             </span>
@@ -130,11 +133,12 @@ export function PixelInspector({
           border
           border-slate-700
           bg-slate-950
-          p-3
+          p-2
+          sm:p-3
           col-span-3
                   "
         >
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-1.5 flex items-center justify-between sm:mb-3">
             <span className="text-xs text-slate-400">
               Grayscale
             </span>
@@ -147,7 +151,8 @@ export function PixelInspector({
           <div
             className="
             relative
-            h-5
+            h-4
+            sm:h-5
             rounded-md
             border
             border-slate-700
@@ -161,7 +166,8 @@ export function PixelInspector({
               className="
               absolute
               -top-1
-              h-7
+              h-5
+              sm:h-7
               w-1
               -translate-x-1/2
               rounded-full
@@ -179,7 +185,7 @@ export function PixelInspector({
             />
           </div>
 
-          <div className="mt-2 flex justify-between font-mono text-xs text-slate-500">
+          <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500 sm:mt-2 sm:text-xs">
             <span>0</span>
             <span>128</span>
             <span>255</span>
@@ -187,7 +193,7 @@ export function PixelInspector({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {/* RGB channels */}
         <div
           className="
@@ -196,10 +202,11 @@ export function PixelInspector({
           border
           border-slate-700
           bg-slate-950
-          p-3
+          p-2
+          sm:p-3
         "
         >
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-2 flex items-center justify-between sm:mb-4">
             <span className="text-xs text-slate-400">
               RGB
             </span>
@@ -209,7 +216,7 @@ export function PixelInspector({
             </span>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-1.5 sm:space-y-3">
             <Channel
               label="R"
               value={r}

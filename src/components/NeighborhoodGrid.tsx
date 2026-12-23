@@ -29,8 +29,10 @@ export function NeighborhoodGrid({
               key={`${rowIndex}-${columnIndex}`}
               className={`
                 flex
-                h-12
-                w-12
+                h-8
+                w-8
+                sm:h-12
+                sm:w-12
                 items-center
                 justify-center
                 rounded

@@ -4,430 +4,187 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ProcessedImage } from "../types/image";
 import type { ImageAnalysis } from "../types/imageAnalysis";
-import { computeSobel } from "../algorithms/sobel";
 import {
-  canvasToObjectURL,
-  getImageData,
+  getDisplayCrop,
   loadImageFile,
   loadImageFromUrl,
-  prepareCroppedCanvas,
-  putImageData,
 } from "../utils/canvas";
+import type { DisplayCrop } from "../utils/canvas";
 import {
-  directionToImageData,
-  grayToImageData,
-  gxToImageData,
-  gyToImageData,
-  magnitudeToImageData,
-} from "../utils/dataToImage";
+  buildProcessedImages,
+  INITIAL_OUTPUT_SETTINGS,
+  prepareVisualImage,
+  type OutputSettings,
+  type PreparedVisualImage,
+} from "../utils/imageProcessing";
+import { useImageAssetRegistry } from "./useImageAssetRegistry";
 
 export type CropAxis = "x" | "y";
-
-export type OutputSettings = {
-  lowerThreshold: number;
-  upperThreshold: number;
-  discardAboveUpper: boolean;
-};
-
-const INITIAL_SETTINGS: OutputSettings = {
-  lowerThreshold: 5,
-  upperThreshold: 255,
-  discardAboveUpper: false,
-};
+export type { OutputSettings } from "../utils/imageProcessing";
 
 export function useSobelVisualizer(
   defaultImageUrl: string
 ) {
+  const {
+    originalUrl,
+    processed,
+    replaceAll,
+    replaceProcessed,
+    revokeStaleUrls,
+  } =
+    useImageAssetRegistry();
+
   const [analysis, setAnalysis] =
     useState<ImageAnalysis | null>(null);
-
-  const [processed, setProcessed] =
-    useState<ProcessedImage | null>(null);
-
-  const [originalUrl, setOriginalUrl] =
-    useState("");
-
   const [selectedPixel, setSelectedPixel] =
     useState({ x: 0, y: 0 });
-
   const [settings, setSettings] =
-    useState<OutputSettings>(INITIAL_SETTINGS);
-
+    useState<OutputSettings>(
+      INITIAL_OUTPUT_SETTINGS
+    );
   const [cropPosition, setCropPosition] =
     useState(0.5);
-
   const [cropAxis, setCropAxis] =
     useState<CropAxis | null>(null);
-
   const [cropAvailable, setCropAvailable] =
     useState(false);
-
+  const [displayCrop, setDisplayCrop] =
+    useState<DisplayCrop>({
+      left: 0,
+      top: 0,
+      width: 1,
+      height: 1,
+    });
   const [isLoadingImage, setIsLoadingImage] =
     useState(true);
-
   const [isBuildingOutputs, setIsBuildingOutputs] =
     useState(false);
-
   const [error, setError] =
     useState<string | null>(null);
 
   const sourceImageRef =
     useRef<HTMLImageElement | null>(null);
-
-  const activeUrlsRef =
-    useRef(new Set<string>());
-
-  const originalUrlRef =
-    useRef("");
-
-  const processedRef =
-    useRef<ProcessedImage | null>(null);
-
   const mountedRef =
     useRef(true);
-
+  const sourceRequestRef =
+    useRef(0);
   const outputRequestRef =
     useRef(0);
 
-  const previewRequestRef =
-    useRef(0);
-
-  const cropRequestRef =
-    useRef(0);
-
-  const cropTimerRef =
-    useRef<number | null>(null);
-
-  const rememberUrl =
-    useCallback((url: string) => {
-    activeUrlsRef.current.add(url);
-    }, []);
-
-  const revokeUrl =
-    useCallback((url: string) => {
-    if (!activeUrlsRef.current.has(url)) {
-      return;
-    }
-
-    URL.revokeObjectURL(url);
-    activeUrlsRef.current.delete(url);
-    }, []);
-
-  const revokeCurrentAssets =
-    useCallback(() => {
-    if (originalUrlRef.current) {
-      revokeUrl(originalUrlRef.current);
-      originalUrlRef.current = "";
-    }
-
-    if (processedRef.current) {
-      revokeUrl(processedRef.current.grayUrl);
-      revokeUrl(processedRef.current.sobelXUrl);
-      revokeUrl(processedRef.current.sobelYUrl);
-      revokeUrl(processedRef.current.sobelUrl);
-      revokeUrl(processedRef.current.directionUrl);
-      processedRef.current = null;
-    }
-    }, [revokeUrl]);
-
-  const buildProcessedImages =
-    useCallback(async function buildProcessedImages(
-      result: ImageAnalysis,
-      currentSettings: OutputSettings
-    ): Promise<ProcessedImage> {
-    const canvas =
-      document.createElement("canvas");
-
-    canvas.width = result.width;
-    canvas.height = result.height;
-
-    const createdUrls: string[] = [];
-
-    try {
-      putImageData(
-        canvas,
-        grayToImageData(result)
-      );
-
-      createdUrls.push(
-        await canvasToObjectURL(canvas)
-      );
-
-      putImageData(
-        canvas,
-        gxToImageData(
-          result,
-          currentSettings.lowerThreshold,
-          currentSettings.upperThreshold,
-          currentSettings.discardAboveUpper
-        )
-      );
-
-      createdUrls.push(
-        await canvasToObjectURL(canvas)
-      );
-
-      putImageData(
-        canvas,
-        gyToImageData(
-          result,
-          currentSettings.lowerThreshold,
-          currentSettings.upperThreshold,
-          currentSettings.discardAboveUpper
-        )
-      );
-
-      createdUrls.push(
-        await canvasToObjectURL(canvas)
-      );
-
-      putImageData(
-        canvas,
-        magnitudeToImageData(
-          result,
-          currentSettings.lowerThreshold,
-          currentSettings.upperThreshold,
-          currentSettings.discardAboveUpper
-        )
-      );
-
-      createdUrls.push(
-        await canvasToObjectURL(canvas)
-      );
-
-      putImageData(
-        canvas,
-        directionToImageData(
-          result,
-          currentSettings.lowerThreshold,
-          currentSettings.upperThreshold,
-          currentSettings.discardAboveUpper
-        )
-      );
-
-      createdUrls.push(
-        await canvasToObjectURL(canvas)
-      );
-
-      return {
-        grayUrl: createdUrls[0],
-        sobelXUrl: createdUrls[1],
-        sobelYUrl: createdUrls[2],
-        sobelUrl: createdUrls[3],
-        directionUrl: createdUrls[4],
-      };
-    } catch (error) {
-      for (const url of createdUrls) {
-        URL.revokeObjectURL(url);
-      }
-
-      throw error;
-    }
-    }, []);
-
-  const prepareImage =
-    useCallback(async function prepareImage(
-      image: HTMLImageElement,
-      fileName: string,
-      position: number,
-      currentSettings: OutputSettings
-    ) {
-    const prepared =
-      prepareCroppedCanvas(
-        image,
-        position
-      );
-
-    const result =
-      computeSobel(
-        getImageData(
-          prepared.canvas
-        )
-      );
-
-    result.fileName = fileName;
-
-    const nextOriginalUrl =
-      await canvasToObjectURL(
-        prepared.canvas
-      );
-
-    let nextProcessed:
-      ProcessedImage;
-
-    try {
-      nextProcessed =
-        await buildProcessedImages(
-          result,
-          currentSettings
-        );
-    } catch (error) {
-      URL.revokeObjectURL(
-        nextOriginalUrl
-      );
-
-      throw error;
-    }
-
-    return {
-      result,
-      nextOriginalUrl,
-      nextProcessed,
-      cropAxis:
-        prepared.cropAxis,
-      cropAvailable:
-        prepared.cropAvailable,
-    };
-    }, [buildProcessedImages]);
-
   const commitPreparedImage =
-    useCallback(function commitPreparedImage(
-      prepared: Awaited<
-        ReturnType<typeof prepareImage>
-      >
-    ) {
-    revokeCurrentAssets();
-
-    const urls = [
-      prepared.nextOriginalUrl,
-      prepared.nextProcessed.grayUrl,
-      prepared.nextProcessed.sobelXUrl,
-      prepared.nextProcessed.sobelYUrl,
-      prepared.nextProcessed.sobelUrl,
-      prepared.nextProcessed.directionUrl,
-    ];
-
-    for (const url of urls) {
-      rememberUrl(url);
-    }
-
-    originalUrlRef.current =
-      prepared.nextOriginalUrl;
-
-    setOriginalUrl(
-      prepared.nextOriginalUrl
-    );
-
-    setProcessed(
-      prepared.nextProcessed
-    );
-
-    processedRef.current =
-      prepared.nextProcessed;
-
-    setAnalysis(
-      prepared.result
-    );
-
-    setSelectedPixel({
-      x: Math.round(
-        prepared.result.width / 2
-      ),
-      y: Math.round(
-        prepared.result.height / 2
-      ),
-    });
-
-    setCropAxis(
-      prepared.cropAxis
-    );
-
-    setCropAvailable(
-      prepared.cropAvailable
-    );
-    }, [
-      revokeCurrentAssets,
-      rememberUrl,
-    ]);
+    useCallback((prepared: PreparedVisualImage) => {
+      replaceAll(prepared);
+      setAnalysis(prepared.result);
+      setSelectedPixel({
+        x: Math.round(prepared.result.width / 2),
+        y: Math.round(prepared.result.height / 2),
+      });
+      setCropAxis(prepared.cropAxis);
+      setCropAvailable(prepared.cropAvailable);
+      setDisplayCrop(prepared.displayCrop);
+    }, [replaceAll]);
 
   const loadSource =
-    useCallback(async function loadSource(
+    useCallback(async (
       image: HTMLImageElement,
-      fileName: string,
-      position = 0.5
-    ) {
-    sourceImageRef.current =
-      image;
+      position: number,
+      requestId: number
+    ) => {
+      if (
+        requestId !==
+        sourceRequestRef.current
+      ) {
+        return;
+      }
 
-    setCropPosition(position);
-    setSettings(INITIAL_SETTINGS);
-    setError(null);
+      sourceImageRef.current = image;
+      setCropPosition(position);
+      setSettings(INITIAL_OUTPUT_SETTINGS);
+      setError(null);
 
-    try {
-      const prepared =
-        await prepareImage(
-          image,
-          fileName,
-          position,
-          INITIAL_SETTINGS
-        );
+      try {
+        const prepared =
+          await prepareVisualImage(
+            image,
+            position,
+            INITIAL_OUTPUT_SETTINGS
+          );
 
-      if (mountedRef.current) {
-        commitPreparedImage(
-          prepared
-        );
-      } else {
-        URL.revokeObjectURL(
-          prepared.nextOriginalUrl
-        );
-
-        for (const url of Object.values(
-          prepared.nextProcessed
-        )) {
-          URL.revokeObjectURL(url);
+        if (
+          mountedRef.current &&
+          requestId ===
+          sourceRequestRef.current
+        ) {
+          commitPreparedImage(prepared);
+        } else {
+          revokeStaleUrls([
+            prepared.nextOriginalUrl,
+            ...Object.values(
+              prepared.nextProcessed
+            ),
+          ]);
+        }
+      } catch {
+        if (
+          mountedRef.current &&
+          requestId ===
+          sourceRequestRef.current
+        ) {
+          setError(
+            "Could not process this image."
+          );
+        }
+      } finally {
+        if (
+          mountedRef.current &&
+          requestId ===
+          sourceRequestRef.current
+        ) {
+          setIsLoadingImage(false);
         }
       }
-    } catch {
-      if (mountedRef.current) {
-        setError(
-          "Could not process this image."
-        );
-      }
-    } finally {
-      if (mountedRef.current) {
-        setIsLoadingImage(false);
-      }
-    }
     }, [
       commitPreparedImage,
-      prepareImage,
+      revokeStaleUrls,
     ]);
 
   useEffect(() => {
     mountedRef.current = true;
-
     let cancelled = false;
-    const cropTimer =
-      cropTimerRef;
-    const previewRequest =
-      previewRequestRef;
-    const cropRequest =
-      cropRequestRef;
-    const activeUrls =
-      activeUrlsRef;
+    const sourceRequests =
+      sourceRequestRef;
 
     async function loadDefaultImage() {
+      const requestId =
+        ++sourceRequestRef.current;
+
       try {
         const image =
           await loadImageFromUrl(
             defaultImageUrl
           );
 
-        if (!cancelled) {
+        if (
+          !cancelled &&
+          requestId ===
+          sourceRequestRef.current
+        ) {
           await loadSource(
             image,
-            "Default Image",
-            0.5
+            0.5,
+            requestId
           );
         }
       } catch {
-        if (!cancelled) {
+        if (
+          !cancelled &&
+          requestId ===
+          sourceRequestRef.current
+        ) {
           setError(
             "Could not load the default image."
           );
-
           setIsLoadingImage(false);
         }
       }
@@ -438,28 +195,16 @@ export function useSobelVisualizer(
     return () => {
       cancelled = true;
       mountedRef.current = false;
-
-      if (cropTimer.current !== null) {
-        window.clearTimeout(
-          cropTimer.current
-        );
-      }
-
-      previewRequest.current++;
-      cropRequest.current++;
-
-      for (const url of activeUrls.current) {
-        URL.revokeObjectURL(url);
-      }
-
-      activeUrls.current.clear();
-      originalUrlRef.current = "";
+      sourceRequests.current++;
     };
   }, [defaultImageUrl, loadSource]);
 
   async function loadUploadedFile(
     file: File
   ) {
+    const requestId =
+      ++sourceRequestRef.current;
+
     setError(null);
     setIsLoadingImage(true);
 
@@ -469,108 +214,44 @@ export function useSobelVisualizer(
 
       await loadSource(
         result.image,
-        file.name,
-        0.5
+        0.5,
+        requestId
       );
     } catch {
-      setError(
-        "Could not load the uploaded image."
-      );
-
-      setIsLoadingImage(false);
+      if (
+        mountedRef.current &&
+        requestId ===
+        sourceRequestRef.current
+      ) {
+        setError(
+          "Could not load the uploaded image."
+        );
+        setIsLoadingImage(false);
+      }
     }
   }
 
-  async function changeCropPosition(
+  function changeCropPosition(
     position: number
   ) {
     const image =
       sourceImageRef.current;
-
     if (!image) {
       return;
     }
 
     const safePosition =
-      Math.max(0, Math.min(1, position));
-
+      Math.max(
+        0,
+        Math.min(1, position)
+      );
     setCropPosition(safePosition);
-
-    const previewRequest =
-      ++previewRequestRef.current;
-
-    const preparedPreview =
-      prepareCroppedCanvas(image, safePosition);
-
-    const previewUrl =
-      await canvasToObjectURL(preparedPreview.canvas);
-
-    if (
-      !mountedRef.current ||
-      previewRequest !== previewRequestRef.current
-    ) {
-      URL.revokeObjectURL(previewUrl);
-      return;
-    }
-
-    if (originalUrlRef.current) {
-      revokeUrl(originalUrlRef.current);
-    }
-
-    rememberUrl(previewUrl);
-    originalUrlRef.current = previewUrl;
-    setOriginalUrl(previewUrl);
-  }
-
-  async function commitCropPosition(position: number) {
-    const image = sourceImageRef.current;
-
-    if (!image) {
-      return;
-    }
-
-    const safePosition =
-      Math.max(0, Math.min(1, position));
-
-    const cropRequest =
-      ++cropRequestRef.current;
-
-    setCropPosition(safePosition);
-    setIsLoadingImage(true);
-    setError(null);
-
-    try {
-      const prepared =
-        await prepareImage(
-          image,
-          analysis?.fileName || "Image",
-          safePosition,
-          settings
-        );
-
-      if (
-        !mountedRef.current ||
-        cropRequest !== cropRequestRef.current
-      ) {
-        URL.revokeObjectURL(prepared.nextOriginalUrl);
-
-        for (const url of Object.values(prepared.nextProcessed)) {
-          URL.revokeObjectURL(url);
-        }
-
-        return;
-      }
-
-      commitPreparedImage(prepared);
-    } catch {
-      if (mountedRef.current) {
-        setError("Could not update the image crop.");
-      }
-    } finally {
-      if (mountedRef.current) {
-        setIsLoadingImage(false);
-      }
-    }
+    setDisplayCrop(
+      getDisplayCrop(
+        image,
+        safePosition
+      )
+    );
   }
 
   async function applySettings(
@@ -582,15 +263,11 @@ export function useSobelVisualizer(
 
     const requestId =
       ++outputRequestRef.current;
+    const sourceId =
+      sourceRequestRef.current;
 
-    setSettings(
-      nextSettings
-    );
-
-    setIsBuildingOutputs(
-      true
-    );
-
+    setSettings(nextSettings);
+    setIsBuildingOutputs(true);
     setError(null);
 
     try {
@@ -603,50 +280,29 @@ export function useSobelVisualizer(
       if (
         !mountedRef.current ||
         requestId !==
-          outputRequestRef.current
+        outputRequestRef.current ||
+        sourceId !==
+        sourceRequestRef.current
       ) {
-        for (const url of Object.values(
-          nextProcessed
-        )) {
-          URL.revokeObjectURL(url);
-        }
-
+        revokeStaleUrls(
+          Object.values(
+            nextProcessed
+          )
+        );
         return;
       }
 
-      if (processed) {
-        revokeUrl(
-          processed.grayUrl
-        );
-
-        revokeUrl(
-          processed.sobelXUrl
-        );
-
-        revokeUrl(
-          processed.sobelYUrl
-        );
-
-        revokeUrl(
-          processed.sobelUrl
-        );
-
-        revokeUrl(
-          processed.directionUrl
-        );
-      }
-
-      for (const url of Object.values(
-        nextProcessed
-      )) {
-        rememberUrl(url);
-      }
-
-      setProcessed(
+      replaceProcessed(
         nextProcessed
       );
     } catch {
-      if (mountedRef.current) {
+      if (
+        mountedRef.current &&
+        requestId ===
+        outputRequestRef.current &&
+        sourceId ===
+        sourceRequestRef.current
+      ) {
         setError(
           "Could not apply the output settings."
         );
@@ -655,11 +311,11 @@ export function useSobelVisualizer(
       if (
         mountedRef.current &&
         requestId ===
-          outputRequestRef.current
+        outputRequestRef.current &&
+        sourceId ===
+        sourceRequestRef.current
       ) {
-        setIsBuildingOutputs(
-          false
-        );
+        setIsBuildingOutputs(false);
       }
     }
   }
@@ -675,12 +331,12 @@ export function useSobelVisualizer(
     cropPosition,
     cropAxis,
     cropAvailable,
+    displayCrop,
     isLoadingImage,
     isBuildingOutputs,
     error,
     loadUploadedFile,
     changeCropPosition,
-    commitCropPosition,
     applySettings,
   };
 }

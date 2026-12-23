@@ -52,9 +52,9 @@ export function CollapsiblePanel({
         aria-expanded={false}
         className="
           flex
-          h-14
+          central-panel-fade
+          h-full
           min-h-14
-          xl:h-full
           xl:min-h-32
           w-full
           flex-1
@@ -100,13 +100,14 @@ export function CollapsiblePanel({
         w-full
         flex-1
         flex-col
-        overflow-hidden
+        overflow-visible
+        xl:overflow-hidden
         rounded-xl
         border
         border-slate-800
         bg-slate-900
         p-3
-        central-panel-enter
+        central-panel-fade
       "
     >
       <div className="mb-4 flex shrink-0 items-center justify-between gap-3">
@@ -133,7 +134,7 @@ export function CollapsiblePanel({
         </button>
       </div>
 
-      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+      <div className="central-panel-fade min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-visible xl:overflow-y-auto">
         {showContent ? children : null}
       </div>
     </section>

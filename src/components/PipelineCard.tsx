@@ -1,7 +1,11 @@
+import type { DisplayCrop } from "../utils/canvas";
+import { getDisplayObjectPosition } from "../utils/canvas";
+
 type PipelineCardProps = {
   title: string;
   imageUrl: string;
   highlighted?: boolean;
+  displayCrop?: DisplayCrop;
   onExpand?: (title: string, imageUrl: string) => void;
 };
 
@@ -17,8 +21,14 @@ export function PipelineCard({
   title,
   imageUrl,
   highlighted = false,
+  displayCrop,
   onExpand,
 }: PipelineCardProps) {
+  const coverPosition =
+    displayCrop
+      ? getDisplayObjectPosition(displayCrop)
+      : null;
+
   return (
     <section className={`group flex h-full min-h-0 min-w-0 flex-col rounded-lg border border-slate-800 bg-slate-950 p-2 ${highlighted ? "ring-2 ring-blue-400" : ""}`}>
       <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
@@ -59,7 +69,11 @@ export function PipelineCard({
           <img
             src={imageUrl}
             alt={title}
-            className="block h-full w-full max-h-full max-w-full rounded-lg object-contain"
+            className="block h-full w-full max-h-full max-w-full rounded-lg object-cover"
+            style={displayCrop ? {
+              objectPosition:
+                `${coverPosition!.x * 100}% ${coverPosition!.y * 100}%`,
+            } : undefined}
           />
         </button>
       </div>

@@ -1,8 +1,113 @@
-export type PreparedCanvas = {
+type PreparedCanvas = {
   canvas: HTMLCanvasElement;
   cropAvailable: boolean;
   cropAxis: "x" | "y" | null;
+  displayCrop: DisplayCrop;
 };
+
+export type DisplayCrop = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+export function getDisplayObjectPosition(
+  displayCrop: DisplayCrop
+) {
+  const horizontalExtra =
+    1 - displayCrop.width;
+  const verticalExtra =
+    1 - displayCrop.height;
+
+  return {
+    x:
+      horizontalExtra <= 0
+        ? 0.5
+        : Math.max(
+            0,
+            Math.min(
+              1,
+              displayCrop.left /
+                horizontalExtra
+            )
+          ),
+    y:
+      verticalExtra <= 0
+        ? 0.5
+        : Math.max(
+            0,
+            Math.min(
+              1,
+              displayCrop.top /
+                verticalExtra
+            )
+          ),
+  };
+}
+
+export function getDisplayCrop(
+  image: HTMLImageElement,
+  position: number
+): DisplayCrop {
+  const sourceWidth =
+    image.naturalWidth;
+  const sourceHeight =
+    image.naturalHeight;
+  const targetRatio = 1.50;
+  const sourceRatio =
+    sourceWidth / sourceHeight;
+  const ratioTolerance = 0.10;
+  const isCloseToTargetRatio =
+    Math.abs(
+      sourceRatio - targetRatio
+    ) <= targetRatio * ratioTolerance;
+  const safePosition =
+    Math.max(0, Math.min(1, position));
+
+  if (
+    !isCloseToTargetRatio &&
+    sourceRatio > targetRatio
+  ) {
+    const cropWidth =
+      sourceHeight * targetRatio;
+    const left =
+      (sourceWidth - cropWidth) *
+      safePosition;
+
+    return {
+      left: left / sourceWidth,
+      top: 0,
+      width: cropWidth / sourceWidth,
+      height: 1,
+    };
+  }
+
+  if (
+    !isCloseToTargetRatio &&
+    sourceRatio < targetRatio
+  ) {
+    const cropHeight =
+      sourceWidth / targetRatio;
+    const top =
+      (sourceHeight - cropHeight) *
+      safePosition;
+
+    return {
+      left: 0,
+      top: top / sourceHeight,
+      width: 1,
+      height: cropHeight / sourceHeight,
+    };
+  }
+
+  return {
+    left: 0,
+    top: 0,
+    width: 1,
+    height: 1,
+  };
+}
 
 export function loadImageFile(
   file: File
@@ -132,7 +237,7 @@ export function getPixelIndex(
   );
 }
 
-export function prepareCroppedCanvas(
+export function prepareScaledCanvas(
   image: HTMLImageElement,
   position: number
 ): PreparedCanvas {
@@ -151,10 +256,6 @@ export function prepareCroppedCanvas(
       sourceRatio - targetRatio
     ) <= targetRatio * ratioTolerance;
 
-  let cropX = 0;
-  let cropY = 0;
-  let cropWidth = sourceWidth;
-  let cropHeight = sourceHeight;
   let cropAxis: "x" | "y" | null = null;
   const safePosition =
     Math.max(0, Math.min(1, position));
@@ -163,33 +264,11 @@ export function prepareCroppedCanvas(
     !isCloseToTargetRatio &&
     sourceRatio > targetRatio
   ) {
-    cropWidth =
-      Math.round(
-        sourceHeight * targetRatio
-      );
-
-    cropX =
-      Math.round(
-        (sourceWidth - cropWidth) *
-        safePosition
-      );
-
     cropAxis = "x";
   } else if (
     !isCloseToTargetRatio &&
     sourceRatio < targetRatio
   ) {
-    cropHeight =
-      Math.round(
-        sourceWidth / targetRatio
-      );
-
-    cropY =
-      Math.round(
-        (sourceHeight - cropHeight) *
-        safePosition
-      );
-
     cropAxis = "y";
   }
 
@@ -197,7 +276,7 @@ export function prepareCroppedCanvas(
     1920 * 1080;
 
   const currentPixels =
-    cropWidth * cropHeight;
+    sourceWidth * sourceHeight;
 
   const scale =
     currentPixels > maxPixels
@@ -214,7 +293,7 @@ export function prepareCroppedCanvas(
     Math.max(
       1,
       Math.round(
-        cropWidth * scale
+        sourceWidth * scale
       )
     );
 
@@ -222,7 +301,7 @@ export function prepareCroppedCanvas(
     Math.max(
       1,
       Math.round(
-        cropHeight * scale
+        sourceHeight * scale
       )
     );
 
@@ -250,10 +329,10 @@ export function prepareCroppedCanvas(
 
   context.drawImage(
     image,
-    cropX,
-    cropY,
-    cropWidth,
-    cropHeight,
+    0,
+    0,
+    sourceWidth,
+    sourceHeight,
     0,
     0,
     canvas.width,
@@ -265,5 +344,10 @@ export function prepareCroppedCanvas(
     cropAvailable:
       cropAxis !== null,
     cropAxis,
+    displayCrop:
+      getDisplayCrop(
+        image,
+        safePosition
+      ),
   };
 }

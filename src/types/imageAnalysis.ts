@@ -11,8 +11,6 @@ export interface PixelData {
 }
 
 export interface ImageAnalysis {
-  fileName: string;
-
   width: number;
   height: number;
 

@@ -101,8 +101,6 @@ export function computeSobel(
   }
 
   return {
-    fileName: "",
-
     width,
     height,
 

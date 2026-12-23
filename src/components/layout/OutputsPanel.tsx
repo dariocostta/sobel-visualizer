@@ -6,6 +6,7 @@ import { LoadingOverlay } from "../panels/LoadingOverlay";
 import { Panel } from "../panels/Panel";
 import { PipelineCard } from "../PipelineCard";
 import { RangeSlider } from "../RangeSlider";
+import type { DisplayCrop } from "../../utils/canvas";
 
 type OutputsPanelProps = {
   analysis: ImageAnalysis | null;
@@ -16,6 +17,7 @@ type OutputsPanelProps = {
   onApply: (settings: OutputSettings) => Promise<void>;
   stage?: "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
   originalUrl: string;
+  displayCrop: DisplayCrop;
 };
 
 export function OutputsPanel({
@@ -27,6 +29,7 @@ export function OutputsPanel({
   onApply,
   stage,
   originalUrl,
+  displayCrop,
 }: OutputsPanelProps) {
   const [expanded, setExpanded] =
     useState<{ title: string; imageUrl: string } | null>(null);
@@ -66,6 +69,7 @@ export function OutputsPanel({
               <PipelineCard
                 title="Sobel X"
                 imageUrl={processed.sobelXUrl}
+                displayCrop={displayCrop}
                 highlighted={stage === "kernels" || stage === "convolution"}
                 onExpand={(title, imageUrl) => {
                   setComparisonSplit(50);
@@ -76,6 +80,7 @@ export function OutputsPanel({
               <PipelineCard
                 title="Sobel Y"
                 imageUrl={processed.sobelYUrl}
+                displayCrop={displayCrop}
                 highlighted={stage === "kernels" || stage === "convolution"}
                 onExpand={(title, imageUrl) => {
                   setComparisonSplit(50);
@@ -86,6 +91,7 @@ export function OutputsPanel({
               <PipelineCard
                 title="Gradient Direction"
                 imageUrl={processed.directionUrl}
+                displayCrop={displayCrop}
                 highlighted={stage === "magnitude"}
                 onExpand={(title, imageUrl) => {
                   setComparisonSplit(50);
@@ -96,6 +102,7 @@ export function OutputsPanel({
               <PipelineCard
                 title="Magnitude"
                 imageUrl={processed.sobelUrl}
+                displayCrop={displayCrop}
                 highlighted={stage === "magnitude" || stage === "threshold"}
                 onExpand={(title, imageUrl) => {
                   setComparisonSplit(50);
@@ -129,7 +136,7 @@ export function OutputsPanel({
               }
             />
 
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
               <label className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800 p-1">
                 <input
                   type="checkbox"

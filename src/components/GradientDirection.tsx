@@ -48,12 +48,12 @@ export function GradientDirection({
   }
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-2 sm:gap-4">
       <div className="text-xs font-semibold text-slate-300">
         Gradient Direction
       </div>
 
-      <div className="flex h-22.5 w-22.5 items-center justify-center rounded-full border border-slate-700 bg-slate-950">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full border border-slate-700 bg-slate-950 sm:h-22.5 sm:w-22.5">
         <svg
           width={arrowSize}
           height={arrowSize}

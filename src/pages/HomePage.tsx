@@ -50,7 +50,7 @@ export function HomePage() {
       )}
 
       <div
-        className={`grid min-h-0 grid-cols-1 gap-3 overflow-visible transition-[grid-template-columns] duration-300 ease-in-out xl:h-[calc(100vh-1rem)] xl:overflow-hidden xl:overflow-y-hidden ${
+        className={`grid min-h-0 grid-cols-1 gap-3 overflow-x-hidden overflow-y-visible transition-[grid-template-columns] duration-300 ease-in-out xl:h-[calc(100vh-1rem)] xl:overflow-hidden xl:overflow-y-hidden ${
           isInspectorCollapsed
             ? "xl:grid-cols-[minmax(0,8fr)_minmax(0,1fr)_minmax(0,15fr)]"
             : "xl:grid-cols-[minmax(0,8fr)_minmax(0,6fr)_minmax(0,10fr)]"
@@ -64,9 +64,9 @@ export function HomePage() {
           cropAvailable={visualizer.cropAvailable}
           cropAxis={visualizer.cropAxis}
           cropPosition={visualizer.cropPosition}
+          displayCrop={visualizer.displayCrop}
           onSelect={visualizer.setSelectedPixel}
           onCropPositionChange={visualizer.changeCropPosition}
-          onCropPositionCommit={visualizer.commitCropPosition}
           onUpload={visualizer.loadUploadedFile}
           grayscaleUrl={
             visualizer.processed?.grayUrl
@@ -98,6 +98,7 @@ export function HomePage() {
           analysis={visualizer.analysis}
           originalUrl={visualizer.originalUrl}
           processed={visualizer.processed}
+          displayCrop={visualizer.displayCrop}
           settings={visualizer.settings}
           setSettings={visualizer.setSettings}
           isLoadingOutputs={visualizer.isBuildingOutputs}
