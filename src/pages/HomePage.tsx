@@ -15,6 +15,8 @@ export function HomePage() {
     useState(false);
   const [guidedStep, setGuidedStep] =
     useState<number | null>(null);
+  const [isGrayscaleComparisonOpen, setIsGrayscaleComparisonOpen] =
+    useState(false);
 
   const stage =
     guidedStep === 0
@@ -71,8 +73,14 @@ export function HomePage() {
           grayscaleUrl={
             visualizer.processed?.grayUrl
           }
-          showGrayscaleComparison={
+          highlightGrayscale={
             stage === "grayscale"
+          }
+          showGrayscaleComparison={
+            isGrayscaleComparisonOpen
+          }
+          onCloseGrayscaleComparison={() =>
+            setIsGrayscaleComparisonOpen(false)
           }
           guidedActive={
             guidedStep !== null
@@ -80,6 +88,7 @@ export function HomePage() {
           onStartGuidedLearning={() => {
             setIsInspectorCollapsed(false);
             setGuidedStep(0);
+            setIsGrayscaleComparisonOpen(true);
           }}
         />
 
@@ -113,10 +122,12 @@ export function HomePage() {
           onStepChange={(step) => {
             setIsInspectorCollapsed(false);
             setGuidedStep(step);
+            setIsGrayscaleComparisonOpen(step === 0);
           }}
-          onClose={() =>
-            setGuidedStep(null)
-          }
+          onClose={() => {
+            setGuidedStep(null);
+            setIsGrayscaleComparisonOpen(false);
+          }}
         />
       )}
     </main>

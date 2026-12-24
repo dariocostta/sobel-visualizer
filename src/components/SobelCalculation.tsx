@@ -256,6 +256,7 @@ export function SobelCalculation({
     <div className="space-y-2 sm:space-y-4">
       <h3
         id="sobel-kernel-title"
+        data-guided-target="kernels"
         className={`border-b border-slate-800 pb-2 text-center text-sm font-bold tracking-wide text-slate-200 ${
           stage === "kernels"
             ? "rounded-md bg-blue-500/15 px-2 py-1 text-blue-300"
@@ -268,6 +269,7 @@ export function SobelCalculation({
       <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2">
         <div
           id="horizontal-convolution"
+          data-guided-target="convolution"
           className={stage === "convolution" || stage === "kernels" ? "rounded-lg ring-2 ring-blue-400/60" : ""}
         >
           <MatrixCalculation
@@ -296,6 +298,7 @@ export function SobelCalculation({
       <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2">
         <div
           id="magnitude-calculation"
+          data-guided-target="magnitude"
           className={stage === "magnitude" ? "rounded-lg ring-2 ring-green-400/70" : ""}
         >
           <MagnitudeCalculation

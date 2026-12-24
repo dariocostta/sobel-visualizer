@@ -2,9 +2,9 @@ import type { ChangeEvent } from "react";
 import type { ImageAnalysis } from "../../types/imageAnalysis";
 import type { CropAxis } from "../../hooks/useSobelVisualizer";
 import type { DisplayCrop } from "../../utils/canvas";
-import { getDisplayObjectPosition } from "../../utils/canvas";
 import { ImageSelector } from "../ImageSelector";
 import { PixelInspector } from "../PixelInspector";
+import { ImageComparisonDialog } from "../ImageComparisonDialog";
 import { LoadingOverlay } from "../panels/LoadingOverlay";
 import { Panel } from "../panels/Panel";
 
@@ -22,7 +22,9 @@ type OriginalImagePanelProps = {
   onUpload: (file: File) => Promise<void>;
   highlighted?: boolean;
   grayscaleUrl?: string;
+  highlightGrayscale?: boolean;
   showGrayscaleComparison?: boolean;
+  onCloseGrayscaleComparison: () => void;
   guidedActive?: boolean;
   onStartGuidedLearning?: () => void;
 };
@@ -41,7 +43,9 @@ export function OriginalImagePanel({
   onUpload,
   highlighted = false,
   grayscaleUrl,
+  highlightGrayscale = false,
   showGrayscaleComparison = false,
+  onCloseGrayscaleComparison,
   guidedActive = false,
   onStartGuidedLearning,
 }: OriginalImagePanelProps) {
@@ -56,9 +60,6 @@ export function OriginalImagePanel({
 
   const currentPixel =
     analysis?.pixels[selectedPixel.y]?.[selectedPixel.x];
-  const coverPosition =
-    getDisplayObjectPosition(displayCrop);
-
   return (
     <div className="grid min-h-0 min-w-0 grid-cols-1 gap-0.5 overflow-hidden xl:h-full xl:grid-cols-3 xl:grid-rows-[minmax(0,1fr)_auto] xl:overflow-visible">
       <div className="col-span-1 min-h-0 flex xl:col-span-3 xl:row-span-2">
@@ -99,56 +100,28 @@ export function OriginalImagePanel({
             <div className="min-h-[420px] sm:min-h-[520px] xl:min-h-0">
               {analysis && (
                 <LoadingOverlay active={isLoading}>
-                  {showGrayscaleComparison && grayscaleUrl ? (
-                    <div className="grid h-full min-h-0 grid-cols-2 gap-2">
-                  <div className="flex min-h-0 min-w-0 flex-col rounded-lg border border-slate-800 bg-slate-950 p-1.5">
-                    <span className="mb-1 shrink-0 text-xs font-semibold text-slate-300">Original</span>
-                    <img
-                      src={originalUrl}
-                      alt="Original image"
-                      className="min-h-0 w-full flex-1 rounded-md object-contain"
-                      style={{
-                        objectFit: "cover",
-                        objectPosition:
-                          `${coverPosition.x * 100}% ${coverPosition.y * 100}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="flex min-h-0 min-w-0 flex-col rounded-lg border border-cyan-500/40 bg-slate-950 p-1.5">
-                    <span className="mb-1 shrink-0 text-xs font-semibold text-cyan-300">Grayscale</span>
-                    <img
-                      src={grayscaleUrl}
-                      alt="Grayscale image"
-                      className="min-h-0 w-full flex-1 rounded-md object-contain"
-                      style={{
-                        objectFit: "cover",
-                        objectPosition:
-                          `${coverPosition.x * 100}% ${coverPosition.y * 100}%`,
-                      }}
-                    />
-                  </div>
-                    </div>
-                  ) : (
-                    <ImageSelector
-                      analysis={analysis}
-                      imageUrl={originalUrl}
-                      imageWidth={analysis.width}
-                      imageHeight={analysis.height}
-                      selectedX={selectedPixel.x}
-                      selectedY={selectedPixel.y}
-                      cropAvailable={cropAvailable}
-                      cropAxis={cropAxis}
-                      cropPosition={cropPosition}
-                      displayCrop={displayCrop}
-                      onCropPositionChange={onCropPositionChange}
-                      onSelect={(x, y) => onSelect({ x, y })}
-                    />
-                  )}
+                  <ImageSelector
+                    analysis={analysis}
+                    imageUrl={originalUrl}
+                    imageWidth={analysis.width}
+                    imageHeight={analysis.height}
+                    selectedX={selectedPixel.x}
+                    selectedY={selectedPixel.y}
+                    cropAvailable={cropAvailable}
+                    cropAxis={cropAxis}
+                    cropPosition={cropPosition}
+                    displayCrop={displayCrop}
+                    onCropPositionChange={onCropPositionChange}
+                    onSelect={(x, y) => onSelect({ x, y })}
+                  />
                 </LoadingOverlay>
               )}
             </div>
 
-            <div className="mt-2 border-t border-slate-800 pt-2">
+            <div
+              data-guided-target="grayscale"
+              className="mt-2 border-t border-slate-800 pt-2"
+            >
               <h3 className="mb-1 text-sm font-bold text-slate-200">
                 Pixel Information
               </h3>
@@ -161,7 +134,7 @@ export function OriginalImagePanel({
                     g={currentPixel.g}
                     b={currentPixel.b}
                     gray={currentPixel.gray}
-                    highlighted={showGrayscaleComparison}
+                    highlighted={highlightGrayscale}
                   />
                 </div>
               )}
@@ -169,6 +142,14 @@ export function OriginalImagePanel({
           </div>
         </Panel>
       </div>
+      {showGrayscaleComparison && grayscaleUrl && (
+        <ImageComparisonDialog
+          title="Grayscale"
+          originalUrl={originalUrl}
+          resultUrl={grayscaleUrl}
+          onClose={onCloseGrayscaleComparison}
+        />
+      )}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
 type GuidedLearningProps = {
   step: number;
   onStepChange: (step: number) => void;
@@ -6,46 +8,186 @@ type GuidedLearningProps = {
 
 const steps = [
   {
-    title: "Grayscale conversion",
-    text: "Sobel compares brightness, so RGB values are converted to one grayscale intensity.",
+    title: "Convert the image to grayscale",
+    text: "The first step is converting each pixel to grayscale. Sobel measures brightness changes, so the red, green, and blue channels are combined into one intensity value.",
+    formula: "gray = (R + G + B) / 3",
+    hint: "Drag the comparison divider to see the color image become grayscale.",
+    anchor: "grayscale",
   },
   {
     title: "Sobel kernels",
-    text: "Two 3 x 3 kernels measure brightness change horizontally and vertically.",
+    text: "Two 3 × 3 kernels compare brightness across a pixel in perpendicular directions. Their opposite weights reveal edges.",
+    formula: "Gx: vertical edges  ·  Gy: horizontal edges",
+    hint: "Compare the positive and negative weights in each kernel.",
+    anchor: "kernels",
   },
   {
     title: "Convolution",
-    text: "The neighborhood is multiplied by each kernel and the nine products are added.",
+    text: "Each of the nine nearby grayscale values is multiplied by its matching kernel weight.",
+    formula: "Gx = Σ(neighbor × Gx weight)",
+    hint: "Select another pixel and watch the neighborhood and sums change.",
+    anchor: "convolution",
   },
   {
-    title: "Magnitude",
-    text: "Gx and Gy are combined with the Pythagorean formula to measure edge strength.",
+    title: "Magnitude and direction",
+    text: "Gx and Gy describe brightness change in two directions. Together, they give the edge strength and the direction of that change.",
+    formula: "magnitude = √(Gx² + Gy²)  ·  direction = atan2(Gy, Gx)",
+    hint: "Compare a strong edge with a smooth area in the image.",
+    anchor: "magnitude",
   },
   {
     title: "Thresholding",
-    text: "Threshold controls preserve strong edges and turn low or unwanted strengths to black.",
+    text: "Raw magnitudes are mapped to visible values from 0 to 255. The lower threshold removes weak edges; the upper sets where edges reach white.",
+    formula: "display = ((value − lower) / (upper − lower)) × 255",
+    hint: "Adjust the thresholds and press Apply to see the output change.",
+    anchor: "threshold",
   },
 ] as const;
+
+type CalloutPosition = {
+  left: number;
+  top: number;
+  width: number;
+};
 
 export function GuidedLearning({
   step,
   onStepChange,
   onClose,
 }: GuidedLearningProps) {
+  const [position, setPosition] =
+    useState<CalloutPosition | null>(null);
+  const calloutRef =
+    useRef<HTMLElement | null>(null);
+
   const current =
     steps[step];
 
+  function changeStep(nextStep: number) {
+    onStepChange(nextStep);
+  }
+
+  useLayoutEffect(() => {
+    const target = document.querySelector<HTMLElement>(
+      `[data-guided-target="${current.anchor}"]`
+    );
+
+    if (!target || !calloutRef.current) {
+      setPosition(null);
+      return;
+    }
+
+    if (window.innerWidth < 768) {
+      target.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+
+    const updatePosition = () => {
+      const targetRect = target.getBoundingClientRect();
+      const calloutRect = calloutRef.current?.getBoundingClientRect();
+
+      if (!calloutRect) return;
+
+      const width = Math.min(320, window.innerWidth - 24);
+      const top = Math.max(
+        12,
+        Math.min(
+          targetRect.top + targetRect.height / 2 - calloutRect.height / 2,
+          window.innerHeight - calloutRect.height - 12
+        )
+      );
+
+      if (window.innerWidth < 768) {
+        const left = 12;
+        const below = targetRect.bottom + 12;
+        const above = targetRect.top - calloutRect.height - 12;
+        setPosition({
+          left,
+          top:
+            below + calloutRect.height <= window.innerHeight - 12
+              ? below
+              : Math.max(12, above),
+          width,
+        });
+        return;
+      }
+
+      setPosition({
+        left:
+          targetRect.left + targetRect.width / 2 < window.innerWidth / 2
+            ? window.innerWidth - width - 12
+            : 12,
+        top,
+        width,
+      });
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(target);
+    observer.observe(calloutRef.current);
+
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+      observer.disconnect();
+    };
+  }, [current.anchor]);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onClose();
+      }
+
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest("button, input, select, textarea, [contenteditable=true]")
+      ) {
+        return;
+      }
+
+      if (event.key === "ArrowLeft" && step > 0) {
+        onStepChange(step - 1);
+      }
+
+      if (
+        event.key === "ArrowRight" &&
+        step < steps.length - 1
+      ) {
+        onStepChange(step + 1);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () =>
+      window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose, onStepChange, step]);
+
   return (
     <aside
+      ref={calloutRef}
       role="region"
       aria-label="Guided Sobel walkthrough"
-      className="fixed bottom-3 left-1/2 z-70 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 rounded-xl border border-blue-500/50 bg-slate-950/95 p-3 shadow-2xl backdrop-blur sm:p-4"
+      aria-live="polite"
+      className="fixed z-90 rounded-xl border border-blue-500/60 bg-slate-950/95 p-3 shadow-2xl backdrop-blur transition-[top,left] duration-200 sm:p-4"
+      style={{
+        left: position?.left ?? 12,
+        top: position?.top ?? 12,
+        width: position?.width ?? "min(320px, calc(100vw - 1.5rem))",
+        visibility: position ? "visible" : "hidden",
+      }}
     >
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-blue-400">
-          Guided learning {step + 1}/{steps.length}
-        </span>
-
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-400">
+            Guided learning · {step + 1}/{steps.length}
+          </span>
+          <h2 className="mt-0.5 text-sm font-bold text-white">
+            {current.title}
+          </h2>
+        </div>
         <button
           type="button"
           onClick={onClose}
@@ -56,47 +198,38 @@ export function GuidedLearning({
         </button>
       </div>
 
-      <h2 className="text-base font-bold text-white">
-        {current.title}
-      </h2>
-
-      <p className="mt-1 text-sm leading-relaxed text-slate-300">
+      <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
         {current.text}
       </p>
 
-      <div className="mt-3 flex items-center justify-between gap-2">
+      <div className="mt-2 rounded-md border border-cyan-500/20 bg-cyan-950/30 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-cyan-100 sm:text-xs">
+        {current.formula}
+      </div>
+
+      <p className="mt-2 text-[11px] leading-relaxed text-amber-200 sm:text-xs">
+        <span className="font-semibold">Try it:</span> {current.hint}
+      </p>
+
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-800 pt-2">
         <button
           type="button"
           disabled={step === 0}
-          onClick={() =>
-            onStepChange(step - 1)
-          }
-          className="tactile-button rounded-md border border-slate-700 px-3 py-1.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={() => changeStep(step - 1)}
+          className="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Previous
         </button>
 
-        <div
-          className="flex gap-1"
-          aria-label="Walkthrough progress"
-        >
+        <div className="flex gap-1" aria-label="Walkthrough progress">
           {steps.map((item, index) => (
             <button
               key={item.title}
               type="button"
-              onClick={() =>
-                onStepChange(index)
-              }
+              onClick={() => changeStep(index)}
               aria-label={`Step ${index + 1}: ${item.title}`}
-              aria-current={
-                index === step
-                  ? "step"
-                  : undefined
-              }
-              className={`h-2 rounded-full transition-all ${
-                index === step
-                  ? "w-7 bg-blue-500"
-                  : "w-2 bg-slate-700"
+              aria-current={index === step ? "step" : undefined}
+              className={`h-1.5 rounded-full transition-all ${
+                index === step ? "w-5 bg-blue-500" : "w-1.5 bg-slate-700"
               }`}
             />
           ))}
@@ -105,10 +238,8 @@ export function GuidedLearning({
         {step < steps.length - 1 ? (
           <button
             type="button"
-            onClick={() =>
-              onStepChange(step + 1)
-            }
-            className="tactile-button rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white"
+            onClick={() => changeStep(step + 1)}
+            className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white"
           >
             Next
           </button>
@@ -116,7 +247,7 @@ export function GuidedLearning({
           <button
             type="button"
             onClick={onClose}
-            className="tactile-button rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white"
+            className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white"
           >
             Finish
           </button>
