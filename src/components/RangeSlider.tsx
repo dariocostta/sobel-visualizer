@@ -15,73 +15,86 @@ export function RangeSlider({
   onLowerChange,
   onUpperChange,
 }: RangeSliderProps) {
+  const range = Math.max(1, max - min);
+  const lowerPosition = Math.max(
+    0,
+    Math.min(100, ((lowerValue - min) / range) * 100)
+  );
+  const upperPosition = Math.max(
+    0,
+    Math.min(100, ((upperValue - min) / range) * 100)
+  );
+
   return (
     <div className="space-y-1">
-      <div className="group space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span className="text-sm font-semibold text-cyan-300">
-              Lower threshold
-            </span>
-
-            <span className="text-xs text-slate-400 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
-              Magnitudes below this become black
-            </span>
-          </div>
-
-          <span className="min-w-14 shrink-0 rounded border border-cyan-500/30 bg-slate-950 px-2 py-1 text-center text-xs text-cyan-300">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-semibold text-cyan-300 sm:text-sm">
+          Lower threshold
+          <span className="ml-1.5 rounded border border-cyan-500/30 bg-slate-950 px-1.5 py-0.5 font-mono text-xs">
             {lowerValue}
           </span>
-        </div>
-
-        <input
-          type="range"
-          min={min}
-          max={upperValue - 1}
-          value={lowerValue}
-          onChange={(event) =>
-            onLowerChange(
-              Math.min(
-                Number(event.target.value),
-                upperValue - 1
-              )
-            )
-          }
-          className="w-full accent-cyan-500"
-          aria-label="Lower threshold"
-        />
-      </div>
-
-      <div className="group space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span className="text-sm font-semibold text-green-300">
-              Upper threshold
-            </span>
-
-            <span className="text-xs text-slate-400 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
-              This magnitude maps to white (255)
-            </span>
-          </div>
-
-          <span className="min-w-14 shrink-0 rounded border border-green-500/30 bg-slate-950 px-2 py-1 text-center text-xs text-green-300">
+        </span>
+        <span className="text-right text-xs font-semibold text-green-300 sm:text-sm">
+          Upper threshold
+          <span className="ml-1.5 rounded border border-green-500/30 bg-slate-950 px-1.5 py-0.5 font-mono text-xs">
             {upperValue}
           </span>
+        </span>
+      </div>
+
+      <div className="group/slider space-y-1">
+        <div
+          className="relative h-6 touch-none"
+          role="group"
+          aria-label="Magnitude threshold range"
+        >
+          <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-700" />
+          <div
+            className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-gradient-to-r from-cyan-500 to-green-400"
+            style={{
+              left: `${lowerPosition}%`,
+              width: `${upperPosition - lowerPosition}%`,
+            }}
+          />
+
+          <input
+            type="range"
+            min={min}
+            max={max}
+            value={lowerValue}
+            onChange={(event) =>
+              onLowerChange(
+                Math.min(Number(event.target.value), upperValue - 1)
+              )
+            }
+            className="dual-range-input dual-range-lower"
+            aria-label="Lower threshold"
+          />
+          <input
+            type="range"
+            min={min}
+            max={max}
+            value={upperValue}
+            onChange={(event) =>
+              onUpperChange(
+                Math.max(Number(event.target.value), lowerValue + 1)
+              )
+            }
+            className="dual-range-input dual-range-upper"
+            aria-label="Upper threshold"
+          />
         </div>
 
-        <input
-          type="range"
-          min={lowerValue + 1}
-          max={max}
-          value={upperValue}
-          onChange={(event) =>
-            onUpperChange(
-              Number(event.target.value)
-            )
-          }
-          className="w-full accent-green-500"
-          aria-label="Upper threshold"
-        />
+        <div className="grid grid-cols-2 gap-3 text-[10px] leading-tight opacity-0 transition-opacity duration-150 group-hover/slider:opacity-100 group-focus-within/slider:opacity-100 sm:text-xs">
+          <p className="text-cyan-100/80">
+            <span className="font-semibold text-cyan-300">Lower:</span>{" "}
+            Magnitudes below this become black.
+          </p>
+          <p className="text-right text-green-100/80">
+            <span className="font-semibold text-green-300">Upper:</span>{" "}
+            This magnitude maps to white (255).
+          </p>
+        </div>
       </div>
     </div>
   );

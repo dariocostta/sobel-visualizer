@@ -37,7 +37,7 @@ export function OutputsPanel({
 
   return (
     <>
-    <div className="grid h-280 min-h-0 min-w-0 grid-rows-[minmax(0,3fr)_minmax(0,1fr)] gap-0.5 sm:h-200 xl:h-full">
+    <div className="grid h-280 min-h-0 min-w-0 grid-rows-[minmax(0,3fr)_minmax(0,1fr)] gap-0.5 sm:h-200 xl:h-full xl:grid-rows-[minmax(0,3.2fr)_minmax(0,0.8fr)]">
       <Panel
         title="Outputs"
         highlighted={
