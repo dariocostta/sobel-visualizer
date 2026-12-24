@@ -13,7 +13,8 @@ type SobelExplanationPanelProps = {
   };
   collapsed: boolean;
   onToggle: () => void;
-  stage: "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
+  stage:
+    "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
 };
 
 export function SobelExplanationPanel({
@@ -24,23 +25,14 @@ export function SobelExplanationPanel({
   onToggle,
   stage,
 }: SobelExplanationPanelProps) {
-  const currentPixel =
-    analysis?.pixels[
-      selectedPixel.y
-    ]?.[
-      selectedPixel.x
-    ];
+  const currentPixel = analysis?.pixels[selectedPixel.y]?.[selectedPixel.x];
 
   return (
     <div
       className={`relative z-0 isolate flex min-h-0 w-full min-w-0 max-w-full overflow-visible xl:overflow-hidden ${
-        collapsed
-          ? "h-14 min-h-14 sm:h-16"
-          : "h-auto"
+        collapsed ? "h-14 min-h-14 sm:h-16" : "h-auto"
       } xl:h-full ${
-        stage &&
-        stage !== "grayscale" &&
-        stage !== "threshold"
+        stage && stage !== "grayscale" && stage !== "threshold"
           ? "rounded-xl ring-2 ring-blue-400/70 ring-inset"
           : ""
       }`}
@@ -52,10 +44,8 @@ export function SobelExplanationPanel({
       >
         <div className="space-y-2 sm:space-y-4">
           <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
-            For each pixel, the Sobel
-            operator uses neighboring
-            brightness values to measure
-            horizontal and vertical change.
+            For each pixel, the Sobel operator uses neighboring brightness
+            values to measure horizontal and vertical change.
           </p>
 
           {neighborhood.length > 0 && (
@@ -74,46 +64,27 @@ export function SobelExplanationPanel({
                   3 × 3 grayscale neighborhood
                 </div>
 
-                <NeighborhoodGrid
-                  values={neighborhood}
-                />
+                <NeighborhoodGrid values={neighborhood} />
               </div>
 
-              {currentPixel &&
-                analysis && (
-                  <GradientDirection
-                    direction={
-                      currentPixel.direction
-                    }
-                    magnitude={
-                      currentPixel.magnitude
-                    }
-                    maxMagnitude={
-                      analysis.maxMagnitude
-                    }
-                  />
-                )}
+              {currentPixel && analysis && (
+                <GradientDirection
+                  direction={currentPixel.direction}
+                  magnitude={currentPixel.magnitude}
+                  maxMagnitude={analysis.maxMagnitude}
+                />
+              )}
             </div>
           )}
 
           {currentPixel && (
             <SobelCalculation
               stage={stage}
-              neighborhood={
-                neighborhood
-              }
-              gx={
-                currentPixel.gx
-              }
-              gy={
-                currentPixel.gy
-              }
-              magnitude={
-                currentPixel.magnitude
-              }
-              direction={
-                currentPixel.direction
-              }
+              neighborhood={neighborhood}
+              gx={currentPixel.gx}
+              gy={currentPixel.gy}
+              magnitude={currentPixel.magnitude}
+              direction={currentPixel.direction}
             />
           )}
         </div>
@@ -121,3 +92,4 @@ export function SobelExplanationPanel({
     </div>
   );
 }
+

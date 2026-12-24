@@ -13,33 +13,25 @@ const GY_KERNEL = [
   [1, 2, 1],
 ];
 
-export function computeSobel(
-  imageData: ImageData
-): ImageAnalysis{
-  
+export function computeSobel(imageData: ImageData): ImageAnalysis {
   const width = imageData.width;
   const height = imageData.height;
   const src = imageData.data;
 
-  const pixels = Array.from(
-    { length: height },
-    () =>
-      Array.from(
-        { length: width },
-        () => ({
-          r: 0,
-          g: 0,
-          b: 0,
+  const pixels = Array.from({ length: height }, () =>
+    Array.from({ length: width }, () => ({
+      r: 0,
+      g: 0,
+      b: 0,
 
-          gray: 0,
-          gx: 0,
-          gy: 0,
-          magnitude: 0,
-          direction: 0,
-        })
-      )
+      gray: 0,
+      gx: 0,
+      gy: 0,
+      magnitude: 0,
+      direction: 0,
+    })),
   );
-  
+
   let maxMagnitude = 0;
   let maxGx = 0;
   let maxGy = 0;
@@ -50,11 +42,7 @@ export function computeSobel(
 
       for (let ky = -1; ky <= 1; ky++) {
         for (let kx = -1; kx <= 1; kx++) {
-          const index = getPixelIndex(
-            x + kx,
-            y + ky,
-            width
-          );
+          const index = getPixelIndex(x + kx, y + ky, width);
 
           const r = src[index];
           const g = src[index + 1];
@@ -62,25 +50,19 @@ export function computeSobel(
 
           const intensity = Math.round((r + g + b) / 3);
 
-          gx +=
-            intensity *
-            GX_KERNEL[ky + 1][kx + 1];
+          gx += intensity * GX_KERNEL[ky + 1][kx + 1];
 
-          gy +=
-            intensity *
-            GY_KERNEL[ky + 1][kx + 1];
+          gy += intensity * GY_KERNEL[ky + 1][kx + 1];
         }
       }
 
-      const magnitude = Math.sqrt(
-        gx * gx + gy * gy
-      );
+      const magnitude = Math.sqrt(gx * gx + gy * gy);
 
-      const direction = Math.atan2( gy, gx );
+      const direction = Math.atan2(gy, gx);
 
-      maxMagnitude = Math.max( maxMagnitude, magnitude );
-      maxGx = Math.max( maxGx, gx );
-      maxGy = Math.max( maxGy, gy );
+      maxMagnitude = Math.max(maxMagnitude, magnitude);
+      maxGx = Math.max(maxGx, gx);
+      maxGy = Math.max(maxGy, gy);
 
       const pixelIndex = getPixelIndex(x, y, width);
       const r = src[pixelIndex];

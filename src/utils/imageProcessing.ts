@@ -43,7 +43,7 @@ export type PreparedVisualImage = {
 
 export async function buildProcessedImages(
   result: ImageAnalysis,
-  settings: OutputSettings
+  settings: OutputSettings,
 ): Promise<ProcessedImage> {
   const canvas = document.createElement("canvas");
   canvas.width = result.width;
@@ -61,8 +61,8 @@ export async function buildProcessedImages(
         result,
         settings.lowerThreshold,
         settings.upperThreshold,
-        settings.discardAboveUpper
-      )
+        settings.discardAboveUpper,
+      ),
     );
     createdUrls.push(await canvasToObjectURL(canvas));
 
@@ -72,8 +72,8 @@ export async function buildProcessedImages(
         result,
         settings.lowerThreshold,
         settings.upperThreshold,
-        settings.discardAboveUpper
-      )
+        settings.discardAboveUpper,
+      ),
     );
     createdUrls.push(await canvasToObjectURL(canvas));
 
@@ -83,8 +83,8 @@ export async function buildProcessedImages(
         result,
         settings.lowerThreshold,
         settings.upperThreshold,
-        settings.discardAboveUpper
-      )
+        settings.discardAboveUpper,
+      ),
     );
     createdUrls.push(await canvasToObjectURL(canvas));
 
@@ -94,8 +94,8 @@ export async function buildProcessedImages(
         result,
         settings.lowerThreshold,
         settings.upperThreshold,
-        settings.discardAboveUpper
-      )
+        settings.discardAboveUpper,
+      ),
     );
     createdUrls.push(await canvasToObjectURL(canvas));
 
@@ -117,17 +117,15 @@ export async function buildProcessedImages(
 export async function prepareVisualImage(
   image: HTMLImageElement,
   position: number,
-  settings: OutputSettings
+  settings: OutputSettings,
 ): Promise<PreparedVisualImage> {
   const prepared = prepareScaledCanvas(image, position);
   const result = computeSobel(getImageData(prepared.canvas));
 
-  const nextOriginalUrl =
-    await canvasToObjectURL(prepared.canvas);
+  const nextOriginalUrl = await canvasToObjectURL(prepared.canvas);
 
   try {
-    const nextProcessed =
-      await buildProcessedImages(result, settings);
+    const nextProcessed = await buildProcessedImages(result, settings);
 
     return {
       result,

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 type RangeSliderProps = {
   min: number;
   max: number;
@@ -15,15 +17,35 @@ export function RangeSlider({
   onLowerChange,
   onUpperChange,
 }: RangeSliderProps) {
+  const [activeHandle, setActiveHandle] = useState<"lower" | "upper" | null>(
+    null,
+  );
   const range = Math.max(1, max - min);
   const lowerPosition = Math.max(
     0,
-    Math.min(100, ((lowerValue - min) / range) * 100)
+    Math.min(100, ((lowerValue - min) / range) * 100),
   );
   const upperPosition = Math.max(
     0,
-    Math.min(100, ((upperValue - min) / range) * 100)
+    Math.min(100, ((upperValue - min) / range) * 100),
   );
+
+  function updateHandleAtPointer(
+    handle: "lower" | "upper",
+    clientX: number,
+    rect: DOMRect,
+  ) {
+    if (rect.width === 0) return;
+
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const value = Math.round(min + ratio * (max - min));
+
+    if (handle === "lower") {
+      onLowerChange(Math.max(min, Math.min(value, upperValue - 1)));
+    } else {
+      onUpperChange(Math.min(max, Math.max(value, lowerValue + 1)));
+    }
+  }
 
   return (
     <div className="space-y-1">
@@ -47,6 +69,44 @@ export function RangeSlider({
           className="relative h-6 touch-none"
           role="group"
           aria-label="Magnitude threshold range"
+          onPointerDown={(event) => {
+            if (
+              event.button !== 0 ||
+              (event.target instanceof Element &&
+                event.target.closest('input[type="range"]'))
+            ) {
+              return;
+            }
+
+            const rect = event.currentTarget.getBoundingClientRect();
+            if (rect.width === 0) return;
+
+            const ratio = Math.max(
+              0,
+              Math.min(1, (event.clientX - rect.left) / rect.width),
+            );
+            const clickedValue = Math.round(min + ratio * (max - min));
+            const handle =
+              Math.abs(clickedValue - lowerValue) <=
+              Math.abs(clickedValue - upperValue)
+                ? "lower"
+                : "upper";
+
+            setActiveHandle(handle);
+            event.currentTarget.setPointerCapture(event.pointerId);
+            updateHandleAtPointer(handle, event.clientX, rect);
+          }}
+          onPointerMove={(event) => {
+            if (!activeHandle) return;
+            updateHandleAtPointer(
+              activeHandle,
+              event.clientX,
+              event.currentTarget.getBoundingClientRect(),
+            );
+          }}
+          onPointerUp={() => setActiveHandle(null)}
+          onPointerCancel={() => setActiveHandle(null)}
+          onLostPointerCapture={() => setActiveHandle(null)}
         >
           <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-700" />
           <div
@@ -64,7 +124,10 @@ export function RangeSlider({
             value={lowerValue}
             onChange={(event) =>
               onLowerChange(
-                Math.min(Number(event.target.value), upperValue - 1)
+                Math.max(
+                  min,
+                  Math.min(Number(event.target.value), upperValue - 1),
+                ),
               )
             }
             className="dual-range-input dual-range-lower"
@@ -77,7 +140,10 @@ export function RangeSlider({
             value={upperValue}
             onChange={(event) =>
               onUpperChange(
-                Math.max(Number(event.target.value), lowerValue + 1)
+                Math.min(
+                  max,
+                  Math.max(Number(event.target.value), lowerValue + 1),
+                ),
               )
             }
             className="dual-range-input dual-range-upper"
@@ -91,8 +157,8 @@ export function RangeSlider({
             Magnitudes below this become black.
           </p>
           <p className="text-right text-green-100/80">
-            <span className="font-semibold text-green-300">Upper:</span>{" "}
-            This magnitude maps to white (255).
+            <span className="font-semibold text-green-300">Upper:</span> This
+            magnitude maps to white (255).
           </p>
         </div>
       </div>

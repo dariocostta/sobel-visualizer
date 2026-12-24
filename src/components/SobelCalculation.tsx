@@ -7,7 +7,8 @@ type SobelCalculationProps = {
   gy: number;
   magnitude: number;
   direction: number;
-  stage?: "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
+  stage?:
+    "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
 };
 
 const GX_KERNEL = [
@@ -49,61 +50,40 @@ function MatrixCalculation({
           className="rounded border px-2 py-1 font-bold"
           style={{
             color,
-            borderColor:
-              color,
+            borderColor: color,
           }}
         >
-          {result > 0
-            ? "+"
-            : ""}
+          {result > 0 ? "+" : ""}
           {result.toFixed(0)}
         </span>
       </div>
 
       <div className="grid grid-cols-3 gap-1">
-        {neighborhood.map(
-          (row, rowIndex) =>
-            row.map(
-              (
-                pixel,
-                columnIndex
-              ) => {
-                const kernelValue =
-                  kernel[
-                    rowIndex
-                  ][
-                    columnIndex
-                  ];
+        {neighborhood.map((row, rowIndex) =>
+          row.map((pixel, columnIndex) => {
+            const kernelValue = kernel[rowIndex][columnIndex];
 
-                return (
-                  <div
-                    key={`${rowIndex}-${columnIndex}`}
-                    className="rounded border border-slate-800 bg-slate-950 px-1 py-1 text-center text-[10px] sm:py-2 sm:text-xs"
-                  >
-                    <span
-                      className="font-semibold"
-                      style={{
-                        color,
-                      }}
-                    >
-                      {kernelValue >
-                      0
-                        ? "+"
-                        : ""}
-                      {kernelValue}
-                    </span>
+            return (
+              <div
+                key={`${rowIndex}-${columnIndex}`}
+                className="rounded border border-slate-800 bg-slate-950 px-1 py-1 text-center text-[10px] sm:py-2 sm:text-xs"
+              >
+                <span
+                  className="font-semibold"
+                  style={{
+                    color,
+                  }}
+                >
+                  {kernelValue > 0 ? "+" : ""}
+                  {kernelValue}
+                </span>
 
-                    <span className="mx-1 text-slate-500">
-                      ×
-                    </span>
+                <span className="mx-1 text-slate-500">×</span>
 
-                    <span className="text-slate-200">
-                      {pixel}
-                    </span>
-                  </div>
-                );
-              }
-            )
+                <span className="text-slate-200">{pixel}</span>
+              </div>
+            );
+          }),
         )}
       </div>
     </div>
@@ -123,9 +103,7 @@ function MagnitudeCalculation({
     <div className="rounded-lg border border-green-500/30 bg-slate-950 p-2 sm:p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-green-400">
-            Edge Strength
-          </span>
+          <span className="font-semibold text-green-400">Edge Strength</span>
           <InfoTooltip
             label="Explain magnitude"
             text="Combines the horizontal and vertical brightness changes. A larger magnitude means a stronger edge. Gx and Gy are raw sums; magnitude combines them geometrically."
@@ -133,26 +111,13 @@ function MagnitudeCalculation({
         </div>
       </div>
       <div className="space-y-2 text-sm">
-        <div>
-          Magnitude =
-          √(Gx² + Gy²)
-        </div>
+        <div>Magnitude = √(Gx² + Gy²)</div>
 
         <div className="font-mono text-slate-300">
-          √({gx.toFixed(
-            0
-          )}² +
-          {gy.toFixed(
-            0
-          )}²)
+          √({gx.toFixed(0)}² +{gy.toFixed(0)}²)
         </div>
 
-        <div className="font-bold text-green-400">
-          =
-          {magnitude.toFixed(
-            2
-          )}
-        </div>
+        <div className="font-bold text-green-400">={magnitude.toFixed(2)}</div>
       </div>
     </div>
   );
@@ -169,32 +134,20 @@ function DirectionCalculation({
   direction: number;
   magnitude: number;
 }) {
-  const degrees =
-    (direction * 180) /
-    Math.PI;
+  const degrees = (direction * 180) / Math.PI;
 
-  const rgb =
-    directionToRgb(
-      direction,
-      magnitude === 0
-        ? 0
-        : 180
-    );
+  const rgb = directionToRgb(direction, magnitude === 0 ? 0 : 180);
 
   const color =
-    magnitude === 0
-      ? "rgb(80, 80, 80)"
-      : `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+    magnitude === 0 ? "rgb(80, 80, 80)" : `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
 
-  const hasDirection =
-    magnitude !== 0;
+  const hasDirection = magnitude !== 0;
 
   return (
     <div
       className="rounded-lg bg-slate-950 p-2 transition-[border-color,color] duration-300 sm:p-4"
       style={{
-        border:
-          `1px solid ${color}`,
+        border: `1px solid ${color}`,
       }}
     >
       <div className="mb-3 flex items-center justify-between">
@@ -213,31 +166,18 @@ function DirectionCalculation({
       </div>
 
       <div className="space-y-2 text-sm">
-        <div>
-          Direction =
-          atan2(Gy, Gx)
-        </div>
+        <div>Direction = atan2(Gy, Gx)</div>
 
         <div className="font-mono text-slate-300">
           atan2(
-          {gy.toFixed(
-            0
-          )},
-          {gx.toFixed(
-            0
-          )}
-          )
+          {gy.toFixed(0)},{gx.toFixed(0)})
         </div>
 
         <div
           className="font-bold transition-[color] duration-300"
           style={{ color }}
         >
-          {hasDirection
-            ? `= ${degrees.toFixed(
-                2
-              )}°`
-            : "= No direction"}
+          {hasDirection ? `= ${degrees.toFixed(2)}°` : "= No direction"}
         </div>
       </div>
     </div>
@@ -270,10 +210,14 @@ export function SobelCalculation({
         <div
           id="horizontal-convolution"
           data-guided-target="convolution"
-          className={stage === "convolution" || stage === "kernels" ? "rounded-lg ring-2 ring-blue-400/60" : ""}
+          className={
+            stage === "convolution" || stage === "kernels"
+              ? "rounded-lg ring-2 ring-blue-400/60"
+              : ""
+          }
         >
           <MatrixCalculation
-            title="Horizontal"
+            title="Horizontal (Gx)"
             kernel={GX_KERNEL}
             neighborhood={neighborhood}
             result={gx}
@@ -283,10 +227,14 @@ export function SobelCalculation({
 
         <div
           id="vertical-convolution"
-          className={stage === "convolution" || stage === "kernels" ? "rounded-lg ring-2 ring-purple-400/60" : ""}
+          className={
+            stage === "convolution" || stage === "kernels"
+              ? "rounded-lg ring-2 ring-purple-400/60"
+              : ""
+          }
         >
           <MatrixCalculation
-            title="Vertical"
+            title="Vertical (Gy)"
             kernel={GY_KERNEL}
             neighborhood={neighborhood}
             result={gy}
@@ -299,18 +247,18 @@ export function SobelCalculation({
         <div
           id="magnitude-calculation"
           data-guided-target="magnitude"
-          className={stage === "magnitude" ? "rounded-lg ring-2 ring-green-400/70" : ""}
+          className={
+            stage === "magnitude" ? "rounded-lg ring-2 ring-green-400/70" : ""
+          }
         >
-          <MagnitudeCalculation
-            gx={gx}
-            gy={gy}
-            magnitude={magnitude}
-          />
+          <MagnitudeCalculation gx={gx} gy={gy} magnitude={magnitude} />
         </div>
 
         <div
           id="direction-calculation"
-          className={stage === "magnitude" ? "rounded-lg ring-2 ring-amber-400/50" : ""}
+          className={
+            stage === "magnitude" ? "rounded-lg ring-2 ring-amber-400/50" : ""
+          }
         >
           <DirectionCalculation
             gx={gx}

@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 import {
   getDisplayCrop,
@@ -23,57 +18,40 @@ import { useImageAssetRegistry } from "./useImageAssetRegistry";
 export type CropAxis = "x" | "y";
 export type { OutputSettings } from "../utils/imageProcessing";
 
-export function useSobelVisualizer(
-  defaultImageUrl: string
-) {
+export function useSobelVisualizer(defaultImageUrl: string) {
   const {
     originalUrl,
     processed,
     replaceAll,
     replaceProcessed,
     revokeStaleUrls,
-  } =
-    useImageAssetRegistry();
+  } = useImageAssetRegistry();
 
-  const [analysis, setAnalysis] =
-    useState<ImageAnalysis | null>(null);
-  const [selectedPixel, setSelectedPixel] =
-    useState({ x: 0, y: 0 });
-  const [settings, setSettings] =
-    useState<OutputSettings>(
-      INITIAL_OUTPUT_SETTINGS
-    );
-  const [cropPosition, setCropPosition] =
-    useState(0.5);
-  const [cropAxis, setCropAxis] =
-    useState<CropAxis | null>(null);
-  const [cropAvailable, setCropAvailable] =
-    useState(false);
-  const [displayCrop, setDisplayCrop] =
-    useState<DisplayCrop>({
-      left: 0,
-      top: 0,
-      width: 1,
-      height: 1,
-    });
-  const [isLoadingImage, setIsLoadingImage] =
-    useState(true);
-  const [isBuildingOutputs, setIsBuildingOutputs] =
-    useState(false);
-  const [error, setError] =
-    useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<ImageAnalysis | null>(null);
+  const [selectedPixel, setSelectedPixel] = useState({ x: 0, y: 0 });
+  const [settings, setSettings] = useState<OutputSettings>(
+    INITIAL_OUTPUT_SETTINGS,
+  );
+  const [cropPosition, setCropPosition] = useState(0.5);
+  const [cropAxis, setCropAxis] = useState<CropAxis | null>(null);
+  const [cropAvailable, setCropAvailable] = useState(false);
+  const [displayCrop, setDisplayCrop] = useState<DisplayCrop>({
+    left: 0,
+    top: 0,
+    width: 1,
+    height: 1,
+  });
+  const [isLoadingImage, setIsLoadingImage] = useState(true);
+  const [isBuildingOutputs, setIsBuildingOutputs] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const sourceImageRef =
-    useRef<HTMLImageElement | null>(null);
-  const mountedRef =
-    useRef(true);
-  const sourceRequestRef =
-    useRef(0);
-  const outputRequestRef =
-    useRef(0);
+  const sourceImageRef = useRef<HTMLImageElement | null>(null);
+  const mountedRef = useRef(true);
+  const sourceRequestRef = useRef(0);
+  const outputRequestRef = useRef(0);
 
-  const commitPreparedImage =
-    useCallback((prepared: PreparedVisualImage) => {
+  const commitPreparedImage = useCallback(
+    (prepared: PreparedVisualImage) => {
       replaceAll(prepared);
       setAnalysis(prepared.result);
       setSelectedPixel({
@@ -83,18 +61,13 @@ export function useSobelVisualizer(
       setCropAxis(prepared.cropAxis);
       setCropAvailable(prepared.cropAvailable);
       setDisplayCrop(prepared.displayCrop);
-    }, [replaceAll]);
+    },
+    [replaceAll],
+  );
 
-  const loadSource =
-    useCallback(async (
-      image: HTMLImageElement,
-      position: number,
-      requestId: number
-    ) => {
-      if (
-        requestId !==
-        sourceRequestRef.current
-      ) {
+  const loadSource = useCallback(
+    async (image: HTMLImageElement, position: number, requestId: number) => {
+      if (requestId !== sourceRequestRef.current) {
         return;
       }
 
@@ -104,87 +77,50 @@ export function useSobelVisualizer(
       setError(null);
 
       try {
-        const prepared =
-          await prepareVisualImage(
-            image,
-            position,
-            INITIAL_OUTPUT_SETTINGS
-          );
+        const prepared = await prepareVisualImage(
+          image,
+          position,
+          INITIAL_OUTPUT_SETTINGS,
+        );
 
-        if (
-          mountedRef.current &&
-          requestId ===
-          sourceRequestRef.current
-        ) {
+        if (mountedRef.current && requestId === sourceRequestRef.current) {
           commitPreparedImage(prepared);
         } else {
           revokeStaleUrls([
             prepared.nextOriginalUrl,
-            ...Object.values(
-              prepared.nextProcessed
-            ),
+            ...Object.values(prepared.nextProcessed),
           ]);
         }
       } catch {
-        if (
-          mountedRef.current &&
-          requestId ===
-          sourceRequestRef.current
-        ) {
-          setError(
-            "Could not process this image."
-          );
+        if (mountedRef.current && requestId === sourceRequestRef.current) {
+          setError("Could not process this image.");
         }
       } finally {
-        if (
-          mountedRef.current &&
-          requestId ===
-          sourceRequestRef.current
-        ) {
+        if (mountedRef.current && requestId === sourceRequestRef.current) {
           setIsLoadingImage(false);
         }
       }
-    }, [
-      commitPreparedImage,
-      revokeStaleUrls,
-    ]);
+    },
+    [commitPreparedImage, revokeStaleUrls],
+  );
 
   useEffect(() => {
     mountedRef.current = true;
     let cancelled = false;
-    const sourceRequests =
-      sourceRequestRef;
+    const sourceRequests = sourceRequestRef;
 
     async function loadDefaultImage() {
-      const requestId =
-        ++sourceRequestRef.current;
+      const requestId = ++sourceRequestRef.current;
 
       try {
-        const image =
-          await loadImageFromUrl(
-            defaultImageUrl
-          );
+        const image = await loadImageFromUrl(defaultImageUrl);
 
-        if (
-          !cancelled &&
-          requestId ===
-          sourceRequestRef.current
-        ) {
-          await loadSource(
-            image,
-            0.5,
-            requestId
-          );
+        if (!cancelled && requestId === sourceRequestRef.current) {
+          await loadSource(image, 0.5, requestId);
         }
       } catch {
-        if (
-          !cancelled &&
-          requestId ===
-          sourceRequestRef.current
-        ) {
-          setError(
-            "Could not load the default image."
-          );
+        if (!cancelled && requestId === sourceRequestRef.current) {
+          setError("Could not load the default image.");
           setIsLoadingImage(false);
         }
       }
@@ -199,121 +135,73 @@ export function useSobelVisualizer(
     };
   }, [defaultImageUrl, loadSource]);
 
-  async function loadUploadedFile(
-    file: File
-  ) {
-    const requestId =
-      ++sourceRequestRef.current;
+  async function loadUploadedFile(file: File) {
+    const requestId = ++sourceRequestRef.current;
 
     setError(null);
     setIsLoadingImage(true);
 
     try {
-      const result =
-        await loadImageFile(file);
+      const result = await loadImageFile(file);
 
-      await loadSource(
-        result.image,
-        0.5,
-        requestId
-      );
+      await loadSource(result.image, 0.5, requestId);
     } catch {
-      if (
-        mountedRef.current &&
-        requestId ===
-        sourceRequestRef.current
-      ) {
-        setError(
-          "Could not load the uploaded image."
-        );
+      if (mountedRef.current && requestId === sourceRequestRef.current) {
+        setError("Could not load the uploaded image.");
         setIsLoadingImage(false);
       }
     }
   }
 
-  function changeCropPosition(
-    position: number
-  ) {
-    const image =
-      sourceImageRef.current;
+  function changeCropPosition(position: number) {
+    const image = sourceImageRef.current;
     if (!image) {
       return;
     }
 
-    const safePosition =
-      Math.max(
-        0,
-        Math.min(1, position)
-      );
+    const safePosition = Math.max(0, Math.min(1, position));
     setCropPosition(safePosition);
-    setDisplayCrop(
-      getDisplayCrop(
-        image,
-        safePosition
-      )
-    );
+    setDisplayCrop(getDisplayCrop(image, safePosition));
   }
 
-  async function applySettings(
-    nextSettings: OutputSettings
-  ) {
+  async function applySettings(nextSettings: OutputSettings) {
     if (!analysis) {
       return;
     }
 
-    const requestId =
-      ++outputRequestRef.current;
-    const sourceId =
-      sourceRequestRef.current;
+    const requestId = ++outputRequestRef.current;
+    const sourceId = sourceRequestRef.current;
 
     setSettings(nextSettings);
     setIsBuildingOutputs(true);
     setError(null);
 
     try {
-      const nextProcessed =
-        await buildProcessedImages(
-          analysis,
-          nextSettings
-        );
+      const nextProcessed = await buildProcessedImages(analysis, nextSettings);
 
       if (
         !mountedRef.current ||
-        requestId !==
-        outputRequestRef.current ||
-        sourceId !==
-        sourceRequestRef.current
+        requestId !== outputRequestRef.current ||
+        sourceId !== sourceRequestRef.current
       ) {
-        revokeStaleUrls(
-          Object.values(
-            nextProcessed
-          )
-        );
+        revokeStaleUrls(Object.values(nextProcessed));
         return;
       }
 
-      replaceProcessed(
-        nextProcessed
-      );
+      replaceProcessed(nextProcessed);
     } catch {
       if (
         mountedRef.current &&
-        requestId ===
-        outputRequestRef.current &&
-        sourceId ===
-        sourceRequestRef.current
+        requestId === outputRequestRef.current &&
+        sourceId === sourceRequestRef.current
       ) {
-        setError(
-          "Could not apply the output settings."
-        );
+        setError("Could not apply the output settings.");
       }
     } finally {
       if (
         mountedRef.current &&
-        requestId ===
-        outputRequestRef.current &&
-        sourceId ===
-        sourceRequestRef.current
+        requestId === outputRequestRef.current &&
+        sourceId === sourceRequestRef.current
       ) {
         setIsBuildingOutputs(false);
       }

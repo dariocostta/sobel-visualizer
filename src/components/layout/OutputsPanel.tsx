@@ -16,7 +16,8 @@ type OutputsPanelProps = {
   setSettings: (settings: OutputSettings) => void;
   isLoadingOutputs: boolean;
   onApply: (settings: OutputSettings) => Promise<void>;
-  stage?: "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
+  stage?:
+    "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
   originalUrl: string;
   displayCrop: DisplayCrop;
 };
@@ -32,144 +33,138 @@ export function OutputsPanel({
   originalUrl,
   displayCrop,
 }: OutputsPanelProps) {
-  const [expanded, setExpanded] =
-    useState<{ title: string; imageUrl: string } | null>(null);
+  const [expanded, setExpanded] = useState<{
+    title: string;
+    imageUrl: string;
+  } | null>(null);
 
   return (
     <>
-    <div className="grid h-280 min-h-0 min-w-0 grid-rows-[minmax(0,3fr)_minmax(0,1fr)] gap-0.5 sm:h-200 xl:h-full xl:grid-rows-[minmax(0,3.2fr)_minmax(0,0.8fr)]">
-      <Panel
-        title="Outputs"
-        highlighted={
-          stage === "threshold"
-        }
-      >
-        <LoadingOverlay active={isLoadingOutputs}>
-          {processed && (
-            <div className="grid h-full min-h-0 grid-cols-1 grid-rows-4 gap-2 sm:grid-cols-2 sm:grid-rows-2 sm:gap-4">
-              <PipelineCard
-                title="Sobel X"
-                imageUrl={processed.sobelXUrl}
-                displayCrop={displayCrop}
-                highlighted={stage === "kernels" || stage === "convolution"}
-                onExpand={(title, imageUrl) => {
-                  setExpanded({ title, imageUrl });
-                }}
-              />
-
-              <PipelineCard
-                title="Sobel Y"
-                imageUrl={processed.sobelYUrl}
-                displayCrop={displayCrop}
-                highlighted={stage === "kernels" || stage === "convolution"}
-                onExpand={(title, imageUrl) => {
-                  setExpanded({ title, imageUrl });
-                }}
-              />
-
-              <PipelineCard
-                title="Gradient Direction"
-                imageUrl={processed.directionUrl}
-                displayCrop={displayCrop}
-                highlighted={stage === "magnitude"}
-                onExpand={(title, imageUrl) => {
-                  setExpanded({ title, imageUrl });
-                }}
-              />
-
-              <PipelineCard
-                title="Magnitude"
-                imageUrl={processed.sobelUrl}
-                displayCrop={displayCrop}
-                highlighted={stage === "magnitude" || stage === "threshold"}
-                onExpand={(title, imageUrl) => {
-                  setExpanded({ title, imageUrl });
-                }}
-              />
-            </div>
-          )}
-        </LoadingOverlay>
-      </Panel>
-
-      <Panel title="Magnitude Controls" compact>
-        {analysis && (
-          <div className="space-y-1">
-            <div
-              data-guided-target="threshold"
-              className={`rounded-lg transition-[box-shadow] ${
-                stage === "threshold"
-                  ? "ring-2 ring-blue-400/70 ring-offset-2 ring-offset-slate-950"
-                  : ""
-              }`}
-            >
-              <RangeSlider
-                min={0}
-                max={Math.ceil(analysis.maxMagnitude)}
-                lowerValue={settings.lowerThreshold}
-                upperValue={settings.upperThreshold}
-                onLowerChange={(lowerThreshold) =>
-                  setSettings({
-                    ...settings,
-                    lowerThreshold,
-                  })
-                }
-                onUpperChange={(upperThreshold) =>
-                  setSettings({
-                    ...settings,
-                    upperThreshold,
-                  })
-                }
-              />
-            </div>
-
-            <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
-              <label className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800 p-1">
-                <input
-                  type="checkbox"
-                  checked={settings.discardAboveUpper}
-                  onChange={(event) =>
-                    setSettings({
-                      ...settings,
-                      discardAboveUpper:
-                        event.target.checked,
-                    })
-                  }
-                  className="h-4 w-4 shrink-0 accent-blue-500"
+      <div className="grid h-280 min-h-0 min-w-0 gap-0.5 sm:h-200 xl:h-full grid-rows-[minmax(0,3.2fr)_minmax(0,0.8fr)]">
+        <Panel title="Outputs" highlighted={stage === "threshold"}>
+          <LoadingOverlay active={isLoadingOutputs}>
+            {processed && (
+              <div className="grid h-full min-h-0 grid-cols-1 grid-rows-4 gap-2 sm:grid-cols-2 sm:grid-rows-2 sm:gap-4">
+                <PipelineCard
+                  title="Gx"
+                  imageUrl={processed.sobelXUrl}
+                  displayCrop={displayCrop}
+                  highlighted={stage === "kernels" || stage === "convolution"}
+                  onExpand={(title, imageUrl) => {
+                    setExpanded({ title, imageUrl });
+                  }}
                 />
 
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">
-                    Discard very strong values
-                  </span>
+                <PipelineCard
+                  title="Gy"
+                  imageUrl={processed.sobelYUrl}
+                  displayCrop={displayCrop}
+                  highlighted={stage === "kernels" || stage === "convolution"}
+                  onExpand={(title, imageUrl) => {
+                    setExpanded({ title, imageUrl });
+                  }}
+                />
 
-                  <span className="block text-xs text-slate-400">
-                    Set pixels above the upper threshold to black.
-                  </span>
-                </span>
-              </label>
+                <PipelineCard
+                  title="Gradient Direction"
+                  imageUrl={processed.directionUrl}
+                  displayCrop={displayCrop}
+                  highlighted={stage === "magnitude"}
+                  onExpand={(title, imageUrl) => {
+                    setExpanded({ title, imageUrl });
+                  }}
+                />
 
-              <button
-                type="button"
-                onClick={() =>
-                  void onApply(settings)
-                }
-                className="tactile-button rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+                <PipelineCard
+                  title="Magnitude"
+                  imageUrl={processed.sobelUrl}
+                  displayCrop={displayCrop}
+                  highlighted={stage === "magnitude" || stage === "threshold"}
+                  onExpand={(title, imageUrl) => {
+                    setExpanded({ title, imageUrl });
+                  }}
+                />
+              </div>
+            )}
+          </LoadingOverlay>
+        </Panel>
+
+        <Panel title="Magnitude Controls" compact>
+          {analysis && (
+            <div className="space-y-1">
+              <div
+                data-guided-target="threshold"
+                className={`rounded-lg transition-[box-shadow] ${
+                  stage === "threshold"
+                    ? "ring-2 ring-blue-400/70 ring-offset-2 ring-offset-slate-950"
+                    : ""
+                }`}
               >
-                Apply
-              </button>
+                <RangeSlider
+                  min={0}
+                  max={Math.ceil(analysis.maxMagnitude)}
+                  lowerValue={settings.lowerThreshold}
+                  upperValue={settings.upperThreshold}
+                  onLowerChange={(lowerThreshold) =>
+                    setSettings({
+                      ...settings,
+                      lowerThreshold,
+                    })
+                  }
+                  onUpperChange={(upperThreshold) =>
+                    setSettings({
+                      ...settings,
+                      upperThreshold,
+                    })
+                  }
+                />
+              </div>
+
+              <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
+                <label className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800 p-1">
+                  <input
+                    type="checkbox"
+                    checked={settings.discardAboveUpper}
+                    onChange={(event) =>
+                      setSettings({
+                        ...settings,
+                        discardAboveUpper: event.target.checked,
+                      })
+                    }
+                    className="h-4 w-4 shrink-0 accent-blue-500"
+                  />
+
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold">
+                      Discard very strong values
+                    </span>
+
+                    <span className="block text-xs text-slate-400">
+                      Set pixels above the upper threshold to black.
+                    </span>
+                  </span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => void onApply(settings)}
+                  className="tactile-button rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+                >
+                  Apply
+                </button>
+              </div>
             </div>
-          </div>
-        )}
-      </Panel>
-    </div>
-    {expanded && (
-      <ImageComparisonDialog
-        title={expanded.title}
-        originalUrl={originalUrl}
-        resultUrl={expanded.imageUrl}
-        onClose={() => setExpanded(null)}
-      />
-    )}
+          )}
+        </Panel>
+      </div>
+      {expanded && (
+        <ImageComparisonDialog
+          title={expanded.title}
+          originalUrl={originalUrl}
+          resultUrl={expanded.imageUrl}
+          onClose={() => setExpanded(null)}
+        />
+      )}
     </>
   );
 }

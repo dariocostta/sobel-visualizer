@@ -33,7 +33,9 @@ export function Panel({
         ${allowOverflow ? "overflow-hidden xl:overflow-visible" : "overflow-hidden"}
       `}
     >
-      <div className={`${compact ? "mb-1" : "mb-4"} flex shrink-0 items-center justify-between`}>
+      <div
+        className={`${compact ? "mb-1" : "mb-4"} flex shrink-0 items-center justify-between`}
+      >
         <h2 className={`${compact ? "text-lg" : "text-xl"} font-bold`}>
           {title}
         </h2>
@@ -41,9 +43,7 @@ export function Panel({
         {action}
       </div>
 
-      <div className="h-full min-h-0 flex-1">
-        {children}
-      </div>
+      <div className="h-full min-h-0 flex-1">{children}</div>
     </section>
   );
 }

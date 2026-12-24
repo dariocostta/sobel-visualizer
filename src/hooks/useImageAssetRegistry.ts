@@ -3,43 +3,38 @@ import type { ProcessedImage } from "../types/image";
 import type { PreparedVisualImage } from "../utils/imageProcessing";
 
 export function useImageAssetRegistry() {
-  const [originalUrl, setOriginalUrl] =
-    useState("");
-  const [processed, setProcessed] =
-    useState<ProcessedImage | null>(null);
+  const [originalUrl, setOriginalUrl] = useState("");
+  const [processed, setProcessed] = useState<ProcessedImage | null>(null);
 
-  const activeUrlsRef =
-    useRef(new Set<string>());
-  const originalUrlRef =
-    useRef("");
-  const processedRef =
-    useRef<ProcessedImage | null>(null);
+  const activeUrlsRef = useRef(new Set<string>());
+  const originalUrlRef = useRef("");
+  const processedRef = useRef<ProcessedImage | null>(null);
 
-  const rememberUrl =
-    useCallback((url: string) => {
-      activeUrlsRef.current.add(url);
-    }, []);
+  const rememberUrl = useCallback((url: string) => {
+    activeUrlsRef.current.add(url);
+  }, []);
 
-  const revokeUrl =
-    useCallback((url: string) => {
-      if (!activeUrlsRef.current.has(url)) {
-        return;
-      }
-      URL.revokeObjectURL(url);
-      activeUrlsRef.current.delete(url);
-    }, []);
+  const revokeUrl = useCallback((url: string) => {
+    if (!activeUrlsRef.current.has(url)) {
+      return;
+    }
+    URL.revokeObjectURL(url);
+    activeUrlsRef.current.delete(url);
+  }, []);
 
-  const revokeProcessed =
-    useCallback((assets: ProcessedImage) => {
+  const revokeProcessed = useCallback(
+    (assets: ProcessedImage) => {
       revokeUrl(assets.grayUrl);
       revokeUrl(assets.sobelXUrl);
       revokeUrl(assets.sobelYUrl);
       revokeUrl(assets.sobelUrl);
       revokeUrl(assets.directionUrl);
-    }, [revokeUrl]);
+    },
+    [revokeUrl],
+  );
 
-  const replaceAll =
-    useCallback((prepared: PreparedVisualImage) => {
+  const replaceAll = useCallback(
+    (prepared: PreparedVisualImage) => {
       if (originalUrlRef.current) {
         revokeUrl(originalUrlRef.current);
         originalUrlRef.current = "";
@@ -60,16 +55,16 @@ export function useImageAssetRegistry() {
         rememberUrl(url);
       }
 
-      originalUrlRef.current =
-        prepared.nextOriginalUrl;
-      processedRef.current =
-        prepared.nextProcessed;
+      originalUrlRef.current = prepared.nextOriginalUrl;
+      processedRef.current = prepared.nextProcessed;
       setOriginalUrl(prepared.nextOriginalUrl);
       setProcessed(prepared.nextProcessed);
-    }, [rememberUrl, revokeProcessed, revokeUrl]);
+    },
+    [rememberUrl, revokeProcessed, revokeUrl],
+  );
 
-  const replaceProcessed =
-    useCallback((nextProcessed: ProcessedImage) => {
+  const replaceProcessed = useCallback(
+    (nextProcessed: ProcessedImage) => {
       if (processedRef.current) {
         revokeProcessed(processedRef.current);
       }
@@ -78,22 +73,20 @@ export function useImageAssetRegistry() {
       }
       processedRef.current = nextProcessed;
       setProcessed(nextProcessed);
-    }, [rememberUrl, revokeProcessed]);
+    },
+    [rememberUrl, revokeProcessed],
+  );
 
-  const revokeStaleUrls =
-    useCallback((urls: string[]) => {
-      for (const url of urls) {
-        URL.revokeObjectURL(url);
-      }
-    }, []);
+  const revokeStaleUrls = useCallback((urls: string[]) => {
+    for (const url of urls) {
+      URL.revokeObjectURL(url);
+    }
+  }, []);
 
   useEffect(() => {
-    const activeUrls =
-      activeUrlsRef;
-    const originalUrl =
-      originalUrlRef;
-    const processed =
-      processedRef;
+    const activeUrls = activeUrlsRef;
+    const originalUrl = originalUrlRef;
+    const processed = processedRef;
 
     return () => {
       for (const url of activeUrls.current) {

@@ -13,27 +13,92 @@
   animation: central-panel-fade 300ms ease-out;
 }
 
+@keyframes popup-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes comparison-dialog-backdrop-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes comparison-dialog-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.comparison-dialog-backdrop {
+  animation: central-panel-fade 150ms ease-out;
+}
+
+.comparison-dialog-enter,
+.info-tooltip-enter {
+  animation: popup-enter 150ms ease-out;
+}
+
+.comparison-dialog-backdrop-exit {
+  animation: comparison-dialog-backdrop-exit 150ms ease-in forwards;
+}
+
+.comparison-dialog-exit {
+  animation: comparison-dialog-exit 150ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comparison-dialog-backdrop,
+  .comparison-dialog-enter,
+  .info-tooltip-enter,
+  .comparison-dialog-backdrop-exit,
+  .comparison-dialog-exit {
+    animation: none;
+  }
+}
+
 body {
   font-family: system-ui, sans-serif;
 }
 
 .tactile-button,
-.tactile-button:visited {
+.tactile-button:visited,
+button:not([role="slider"]):not(:disabled),
+a[download] {
   cursor: pointer;
   user-select: none;
   transition:
     transform 120ms ease,
     box-shadow 120ms ease,
     background-color 120ms ease,
-    border-color 120ms ease;
+    border-color 120ms ease,
+    color 120ms ease;
   transform: scale(1);
 }
 
-.tactile-button:hover {
+.tactile-button:hover,
+button:not([role="slider"]):not(:disabled):hover,
+a[download]:hover {
   transform: scale(1.02);
 }
 
-.tactile-button:active {
+.tactile-button:active,
+button:not([role="slider"]):not(:disabled):active,
+a[download]:active {
   transform: scale(0.98);
 }
 

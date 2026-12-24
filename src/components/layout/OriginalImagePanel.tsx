@@ -58,8 +58,7 @@ export function OriginalImagePanel({
     }
   }
 
-  const currentPixel =
-    analysis?.pixels[selectedPixel.y]?.[selectedPixel.x];
+  const currentPixel = analysis?.pixels[selectedPixel.y]?.[selectedPixel.x];
   return (
     <div className="grid min-h-0 min-w-0 grid-cols-1 gap-0.5 overflow-hidden xl:h-full xl:grid-cols-3 xl:grid-rows-[minmax(0,1fr)_auto] xl:overflow-visible">
       <div className="col-span-1 min-h-0 flex xl:col-span-3 xl:row-span-2">
@@ -153,3 +152,4 @@ export function OriginalImagePanel({
     </div>
   );
 }
+

@@ -3,10 +3,7 @@ type LoadingOverlayProps = {
   children: React.ReactNode;
 };
 
-export function LoadingOverlay({
-  active,
-  children,
-}: LoadingOverlayProps) {
+export function LoadingOverlay({ active, children }: LoadingOverlayProps) {
   return (
     <div className="relative h-full min-h-0">
       <div

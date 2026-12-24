@@ -8,13 +8,10 @@ import { OutputsPanel } from "../components/layout/OutputsPanel";
 import { GuidedLearning } from "../components/GuidedLearning";
 
 export function HomePage() {
-  const visualizer =
-    useSobelVisualizer(defaultImage);
+  const visualizer = useSobelVisualizer(defaultImage);
 
-  const [isInspectorCollapsed, setIsInspectorCollapsed] =
-    useState(false);
-  const [guidedStep, setGuidedStep] =
-    useState<number | null>(null);
+  const [isInspectorCollapsed, setIsInspectorCollapsed] = useState(false);
+  const [guidedStep, setGuidedStep] = useState<number | null>(null);
   const [isGrayscaleComparisonOpen, setIsGrayscaleComparisonOpen] =
     useState(false);
 
@@ -31,14 +28,13 @@ export function HomePage() {
               ? "threshold"
               : null;
 
-  const neighborhood =
-    visualizer.analysis
-      ? getNeighborhood(
-          visualizer.analysis,
-          visualizer.selectedPixel.x,
-          visualizer.selectedPixel.y
-        )
-      : [];
+  const neighborhood = visualizer.analysis
+    ? getNeighborhood(
+        visualizer.analysis,
+        visualizer.selectedPixel.x,
+        visualizer.selectedPixel.y,
+      )
+    : [];
 
   return (
     <main className="mx-auto p-2">
@@ -70,21 +66,11 @@ export function HomePage() {
           onSelect={visualizer.setSelectedPixel}
           onCropPositionChange={visualizer.changeCropPosition}
           onUpload={visualizer.loadUploadedFile}
-          grayscaleUrl={
-            visualizer.processed?.grayUrl
-          }
-          highlightGrayscale={
-            stage === "grayscale"
-          }
-          showGrayscaleComparison={
-            isGrayscaleComparisonOpen
-          }
-          onCloseGrayscaleComparison={() =>
-            setIsGrayscaleComparisonOpen(false)
-          }
-          guidedActive={
-            guidedStep !== null
-          }
+          grayscaleUrl={visualizer.processed?.grayUrl}
+          highlightGrayscale={stage === "grayscale"}
+          showGrayscaleComparison={isGrayscaleComparisonOpen}
+          onCloseGrayscaleComparison={() => setIsGrayscaleComparisonOpen(false)}
+          guidedActive={guidedStep !== null}
           onStartGuidedLearning={() => {
             setIsInspectorCollapsed(false);
             setGuidedStep(0);
@@ -97,9 +83,7 @@ export function HomePage() {
           neighborhood={neighborhood}
           selectedPixel={visualizer.selectedPixel}
           collapsed={isInspectorCollapsed}
-          onToggle={() =>
-            setIsInspectorCollapsed((value) => !value)
-          }
+          onToggle={() => setIsInspectorCollapsed((value) => !value)}
           stage={stage}
         />
 

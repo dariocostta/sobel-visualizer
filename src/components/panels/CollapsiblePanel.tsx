@@ -13,29 +13,24 @@ export function CollapsiblePanel({
   onToggle,
   children,
 }: CollapsiblePanelProps) {
-  const [showContent, setShowContent] =
-    useState(false);
+  const [showContent, setShowContent] = useState(false);
 
   useEffect(() => {
     if (collapsed) {
-      const resetTimer =
-        window.setTimeout(() => {
-          setShowContent(false);
-        }, 0);
-
-      return () =>
-        window.clearTimeout(resetTimer);
-    }
-
-    const resetTimer =
-      window.setTimeout(() => {
+      const resetTimer = window.setTimeout(() => {
         setShowContent(false);
       }, 0);
 
-    const revealTimer =
-      window.setTimeout(() => {
-        setShowContent(true);
-      }, 300);
+      return () => window.clearTimeout(resetTimer);
+    }
+
+    const resetTimer = window.setTimeout(() => {
+      setShowContent(false);
+    }, 0);
+
+    const revealTimer = window.setTimeout(() => {
+      setShowContent(true);
+    }, 300);
 
     return () => {
       window.clearTimeout(resetTimer);
@@ -111,9 +106,7 @@ export function CollapsiblePanel({
       "
     >
       <div className="mb-4 flex shrink-0 items-center justify-between gap-3">
-        <h2 className="min-w-0 text-xl font-bold">
-          {title}
-        </h2>
+        <h2 className="min-w-0 text-xl font-bold">{title}</h2>
 
         <button
           type="button"

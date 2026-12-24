@@ -55,13 +55,10 @@ export function GuidedLearning({
   onStepChange,
   onClose,
 }: GuidedLearningProps) {
-  const [position, setPosition] =
-    useState<CalloutPosition | null>(null);
-  const calloutRef =
-    useRef<HTMLElement | null>(null);
+  const [position, setPosition] = useState<CalloutPosition | null>(null);
+  const calloutRef = useRef<HTMLElement | null>(null);
 
-  const current =
-    steps[step];
+  const current = steps[step];
 
   function changeStep(nextStep: number) {
     onStepChange(nextStep);
@@ -69,7 +66,7 @@ export function GuidedLearning({
 
   useLayoutEffect(() => {
     const target = document.querySelector<HTMLElement>(
-      `[data-guided-target="${current.anchor}"]`
+      `[data-guided-target="${current.anchor}"]`,
     );
 
     if (!target || !calloutRef.current) {
@@ -92,8 +89,8 @@ export function GuidedLearning({
         12,
         Math.min(
           targetRect.top + targetRect.height / 2 - calloutRect.height / 2,
-          window.innerHeight - calloutRect.height - 12
-        )
+          window.innerHeight - calloutRect.height - 12,
+        ),
       );
 
       if (window.innerWidth < 768) {
@@ -143,7 +140,9 @@ export function GuidedLearning({
 
       if (
         event.target instanceof HTMLElement &&
-        event.target.closest("button, input, select, textarea, [contenteditable=true]")
+        event.target.closest(
+          "button, input, select, textarea, [contenteditable=true]",
+        )
       ) {
         return;
       }
@@ -152,17 +151,13 @@ export function GuidedLearning({
         onStepChange(step - 1);
       }
 
-      if (
-        event.key === "ArrowRight" &&
-        step < steps.length - 1
-      ) {
+      if (event.key === "ArrowRight" && step < steps.length - 1) {
         onStepChange(step + 1);
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () =>
-      window.removeEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose, onStepChange, step]);
 
   return (

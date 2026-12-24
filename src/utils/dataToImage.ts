@@ -5,34 +5,26 @@ function magnitudeToPixelValue(
   cropBottom: number,
   topMax: number,
   realMax: number,
-  discardAboveTop: boolean
+  discardAboveTop: boolean,
 ): number {
-  topMax = Math.min(
-    topMax,
-    realMax
-  );
-  if (value <= cropBottom) { return 0; }
+  topMax = Math.min(topMax, realMax);
+  if (value <= cropBottom) {
+    return 0;
+  }
 
-  if (discardAboveTop && (value >= topMax)) { return 0; }
+  if (discardAboveTop && value >= topMax) {
+    return 0;
+  }
 
   const scaled = ((value - cropBottom) / (topMax - cropBottom)) * 255;
 
-  return Math.max( 0, Math.min(255, scaled));
+  return Math.max(0, Math.min(255, scaled));
 }
 
-function hsvToRgb(
-  h: number,
-  s: number,
-  v: number
-) {
+function hsvToRgb(h: number, s: number, v: number) {
   const c = v * s;
 
-  const x =
-    c *
-    (
-      1 -
-      Math.abs((h / 60) % 2 - 1)
-    );
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
 
   const m = v - c;
 
@@ -70,45 +62,26 @@ function hsvToRgb(
 export function directionToRgb(
   direction: number,
   magnitude: number = 200,
-  maxMagnitude: number = 255
+  maxMagnitude: number = 255,
 ) {
-  const hue =
-    ((direction + Math.PI) /
-      (2 * Math.PI))
-    * 360;
+  const hue = ((direction + Math.PI) / (2 * Math.PI)) * 360;
 
   let value = 0;
 
   if (magnitude > 0) {
-    value =
-      Math.min(
-        1,
-        magnitude / maxMagnitude
-      );
+    value = Math.min(1, magnitude / maxMagnitude);
   }
 
-  return hsvToRgb(
-    hue,
-    1,
-    value
-  );
+  return hsvToRgb(hue, 1, value);
 }
-export function grayToImageData(
-  result: ImageAnalysis
-): ImageData {
-  const image = new ImageData(
-    result.width,
-    result.height
-  );
+export function grayToImageData(result: ImageAnalysis): ImageData {
+  const image = new ImageData(result.width, result.height);
 
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
-      const gray = Math.round(
-        result.pixels[y][x].gray
-      );
+      const gray = Math.round(result.pixels[y][x].gray);
 
-      const index =
-        (y * result.width + x) * 4;
+      const index = (y * result.width + x) * 4;
 
       image.data[index] = gray;
       image.data[index + 1] = gray;
@@ -124,12 +97,9 @@ export function magnitudeToImageData(
   result: ImageAnalysis,
   cropBottom: number,
   topMax: number,
-  discardAboveTop: boolean
+  discardAboveTop: boolean,
 ): ImageData {
-  const image = new ImageData(
-    result.width,
-    result.height
-  );
+  const image = new ImageData(result.width, result.height);
 
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
@@ -140,11 +110,10 @@ export function magnitudeToImageData(
         cropBottom,
         topMax,
         result.maxMagnitude,
-        discardAboveTop
+        discardAboveTop,
       );
 
-      const index =
-        (y * result.width + x) * 4;
+      const index = (y * result.width + x) * 4;
 
       image.data[index] = value;
       image.data[index + 1] = value;
@@ -160,12 +129,9 @@ export function gxToImageData(
   result: ImageAnalysis,
   cropBottom: number,
   topMax: number,
-  discardAboveTop: boolean
+  discardAboveTop: boolean,
 ): ImageData {
-  const image = new ImageData(
-    result.width,
-    result.height
-  );
+  const image = new ImageData(result.width, result.height);
 
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
@@ -173,18 +139,15 @@ export function gxToImageData(
 
       const gx = Math.abs(pixel.gx);
 
-
       const value = magnitudeToPixelValue(
         gx,
         cropBottom,
         topMax,
         result.maxGx,
-        discardAboveTop
+        discardAboveTop,
       );
 
-
-      const index =
-        (y * result.width + x) * 4;
+      const index = (y * result.width + x) * 4;
 
       image.data[index] = value;
       image.data[index + 1] = value;
@@ -200,12 +163,9 @@ export function gyToImageData(
   result: ImageAnalysis,
   cropBottom: number,
   topMax: number,
-  discardAboveTop: boolean
+  discardAboveTop: boolean,
 ): ImageData {
-  const image = new ImageData(
-    result.width,
-    result.height
-  );
+  const image = new ImageData(result.width, result.height);
 
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
@@ -213,18 +173,15 @@ export function gyToImageData(
 
       const gy = Math.abs(pixel.gy);
 
-
       const value = magnitudeToPixelValue(
         gy,
         cropBottom,
         topMax,
         result.maxGy,
-        discardAboveTop
+        discardAboveTop,
       );
 
-
-      const index =
-        (y * result.width + x) * 4;
+      const index = (y * result.width + x) * 4;
 
       image.data[index] = value;
       image.data[index + 1] = value;
@@ -236,42 +193,30 @@ export function gyToImageData(
   return image;
 }
 
-
 export function directionToImageData(
   result: ImageAnalysis,
   cropBottom: number,
   topMax: number,
-  discardAboveTop: boolean
+  discardAboveTop: boolean,
 ): ImageData {
-  const image = new ImageData(
-    result.width,
-    result.height
-  );
+  const image = new ImageData(result.width, result.height);
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
-      const pixel =
-        result.pixels[y][x];
+      const pixel = result.pixels[y][x];
 
       const magnitude = pixel.magnitude;
 
-      const valueMagnitude =
-      magnitudeToPixelValue(
+      const valueMagnitude = magnitudeToPixelValue(
         magnitude,
         cropBottom,
         topMax,
         result.maxMagnitude,
-        discardAboveTop
+        discardAboveTop,
       );
 
-      const { r, g, b } =
-      directionToRgb(
-        pixel.direction,
-        valueMagnitude,
-        255
-      );
+      const { r, g, b } = directionToRgb(pixel.direction, valueMagnitude, 255);
 
-      const index =
-        (y * result.width + x) * 4;
+      const index = (y * result.width + x) * 4;
 
       image.data[index] = r;
       image.data[index + 1] = g;

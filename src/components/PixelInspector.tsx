@@ -14,15 +14,8 @@ type ChannelProps = {
   color: string;
 };
 
-function Channel({
-  label,
-  value,
-  color,
-}: ChannelProps) {
-  const percentage = Math.max(
-    0,
-    Math.min(100, (value / 255) * 100)
-  );
+function Channel({ label, value, color }: ChannelProps) {
+  const percentage = Math.max(0, Math.min(100, (value / 255) * 100));
 
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -84,13 +77,9 @@ export function PixelInspector({
   b,
   highlighted = false,
 }: PixelInspectorProps) {
-  const grayscale = Math.max(
-    0,
-    Math.min(255, Math.round(gray))
-  );
+  const grayscale = Math.max(0, Math.min(255, Math.round(gray)));
 
-  const grayPercentage =
-    (grayscale / 255) * 100;
+  const grayPercentage = (grayscale / 255) * 100;
 
   return (
     <div className="min-w-0 space-y-1.5 sm:space-y-3">
@@ -113,17 +102,11 @@ export function PixelInspector({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-1 font-mono text-sm font-bold sm:gap-2 sm:text-lg">
-            <span className="text-blue-400">
-              {x}
-            </span>
+            <span className="text-blue-400">{x}</span>
 
-            <span className="text-slate-600">
-              ,
-            </span>
+            <span className="text-slate-600">,</span>
 
-            <span className="text-purple-400">
-              {y}
-            </span>
+            <span className="text-purple-400">{y}</span>
           </div>
         </div>
         <div
@@ -139,9 +122,7 @@ export function PixelInspector({
                   "
         >
           <div className="mb-1.5 flex items-center justify-between sm:mb-3">
-            <span className="text-xs text-slate-400">
-              Grayscale
-            </span>
+            <span className="text-xs text-slate-400">Grayscale</span>
 
             <span className="font-mono text-sm font-bold text-cyan-400">
               {grayscale}
@@ -158,8 +139,7 @@ export function PixelInspector({
             border-slate-700
           "
             style={{
-              background:
-                "linear-gradient(to right, #000000, #ffffff)",
+              background: "linear-gradient(to right, #000000, #ffffff)",
             }}
           >
             <div
@@ -207,33 +187,17 @@ export function PixelInspector({
         "
         >
           <div className="mb-2 flex items-center justify-between sm:mb-4">
-            <span className="text-xs text-slate-400">
-              RGB
-            </span>
+            <span className="text-xs text-slate-400">RGB</span>
 
-            <span className="font-mono text-xs text-slate-500">
-              0–255
-            </span>
+            <span className="font-mono text-xs text-slate-500">0–255</span>
           </div>
 
           <div className="space-y-1.5 sm:space-y-3">
-            <Channel
-              label="R"
-              value={r}
-              color="#f87171"
-            />
+            <Channel label="R" value={r} color="#f87171" />
 
-            <Channel
-              label="G"
-              value={g}
-              color="#4ade80"
-            />
+            <Channel label="G" value={g} color="#4ade80" />
 
-            <Channel
-              label="B"
-              value={b}
-              color="#60a5fa"
-            />
+            <Channel label="B" value={b} color="#60a5fa" />
           </div>
         </div>
 
@@ -249,9 +213,7 @@ export function PixelInspector({
           ${highlighted ? "ring-2 ring-cyan-400/80 ring-offset-2 ring-offset-slate-950" : ""}
         `}
         >
-          <div className="mb-4 text-xs text-slate-400">
-            RGB → Grayscale
-          </div>
+          <div className="mb-4 text-xs text-slate-400">RGB → Grayscale</div>
 
           <div
             className="
@@ -277,26 +239,18 @@ export function PixelInspector({
                 }}
               />
 
-              <span className="text-xs text-slate-400">
-                RGB
-              </span>
+              <span className="text-xs text-slate-400">RGB</span>
             </div>
 
             {/* Conversion */}
             <div className="flex flex-col items-center gap-1">
-              <div className="font-mono text-xs text-slate-300">
-                R + G + B
-              </div>
+              <div className="font-mono text-xs text-slate-300">R + G + B</div>
 
               <div className="h-px w-full bg-slate-500" />
 
-              <div className="font-mono text-xs text-slate-300">
-                3
-              </div>
+              <div className="font-mono text-xs text-slate-300">3</div>
 
-              <div className="text-xl text-cyan-400">
-                →
-              </div>
+              <div className="text-xl text-cyan-400">→</div>
             </div>
 
             {/* Grayscale output */}
@@ -334,36 +288,20 @@ export function PixelInspector({
             text-xs
           "
           >
-            <span className="text-slate-400">
-              {"("}
-            </span>
-            <span className="text-red-400">
-              {r}
-            </span>
+            <span className="text-slate-400">{"("}</span>
+            <span className="text-red-400">{r}</span>
 
-            <span className="text-slate-400">
-              {" + "}
-            </span>
+            <span className="text-slate-400">{" + "}</span>
 
-            <span className="text-green-400">
-              {g}
-            </span>
+            <span className="text-green-400">{g}</span>
 
-            <span className="text-slate-400">
-              {" + "}
-            </span>
+            <span className="text-slate-400">{" + "}</span>
 
-            <span className="text-blue-400">
-              {b}
-            </span>
+            <span className="text-blue-400">{b}</span>
 
-            <span className="text-slate-400">
-              {") / 3 = "}
-            </span>
+            <span className="text-slate-400">{") / 3 = "}</span>
 
-            <span className="font-bold text-cyan-400">
-              {grayscale}
-            </span>
+            <span className="font-bold text-cyan-400">{grayscale}</span>
           </div>
         </div>
       </div>

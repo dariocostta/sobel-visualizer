@@ -11,40 +11,20 @@ export function GradientDirection({
   magnitude,
   maxMagnitude,
 }: GradientDirectionProps) {
-  const degrees =
-    (direction * 180) /
-    Math.PI;
+  const degrees = (direction * 180) / Math.PI;
 
-  const rgb =
-    directionToRgb(
-      direction,
-      magnitude === 0
-        ? 0
-        : 200
-    );
+  const rgb = directionToRgb(direction, magnitude === 0 ? 0 : 200);
 
-  const color =
-    `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+  const color = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
 
-  const ratio =
-    maxMagnitude > 0
-      ? magnitude /
-        maxMagnitude
-      : 0;
+  const ratio = maxMagnitude > 0 ? magnitude / maxMagnitude : 0;
 
   let arrowSize = 40;
 
   if (ratio > 0.3) {
-    const normalized =
-      Math.min(
-        1,
-        (ratio - 0.3) /
-          0.4
-      );
+    const normalized = Math.min(1, (ratio - 0.3) / 0.4);
 
-    arrowSize =
-      40 +
-      normalized * 50;
+    arrowSize = 40 + normalized * 50;
   }
 
   return (
@@ -60,8 +40,7 @@ export function GradientDirection({
           viewBox="0 0 20 20"
           style={{
             color,
-            transform:
-              `rotate(${degrees}deg)`,
+            transform: `rotate(${degrees}deg)`,
             transition: `
               transform 200ms ease-in-out,
               color 200ms ease-in-out,
@@ -86,9 +65,7 @@ export function GradientDirection({
           className="font-bold transition-[color] duration-300"
           style={{ color }}
         >
-          {magnitude === 0
-            ? "--"
-            : `${degrees.toFixed(1)}°`}
+          {magnitude === 0 ? "--" : `${degrees.toFixed(1)}°`}
         </div>
 
         <div className="text-xs text-slate-400">
@@ -98,3 +75,4 @@ export function GradientDirection({
     </div>
   );
 }
+

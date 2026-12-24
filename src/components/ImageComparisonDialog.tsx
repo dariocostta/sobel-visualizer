@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { safeFileName } from "../utils/fileName";
+
+const CLOSE_ANIMATION_DURATION_MS = 150;
 
 type ImageComparisonDialogProps = {
   title: string;
@@ -13,46 +16,84 @@ export function ImageComparisonDialog({
   resultUrl,
   onClose,
 }: ImageComparisonDialogProps) {
-  const [comparisonSplit, setComparisonSplit] =
-    useState(50);
-  const [isDragging, setIsDragging] =
-    useState(false);
+  const [comparisonSplit, setComparisonSplit] = useState(50);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const isClosingRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const handleClose = useCallback(() => {
+    if (isClosingRef.current) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onClose();
+      return;
+    }
+
+    isClosingRef.current = true;
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(
+      onClose,
+      CLOSE_ANIMATION_DURATION_MS,
+    );
+  }, [onClose]);
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onClose();
+        handleClose();
       }
     }
 
     window.addEventListener("keydown", closeOnEscape);
-    return () =>
-      window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [handleClose]);
+
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    },
+    [],
+  );
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-80 flex items-center justify-center bg-slate-950/90 p-3 backdrop-blur-sm"
-      onClick={onClose}
+      className={`comparison-dialog-backdrop fixed inset-0 z-80 flex items-center justify-center bg-slate-950/90 p-3 backdrop-blur-sm ${
+        isClosing ? "comparison-dialog-backdrop-exit pointer-events-none" : ""
+      }`}
+      onClick={handleClose}
     >
       <section
-        className="flex h-[min(92vh,900px)] w-[min(96vw,1400px)] flex-col rounded-xl border border-slate-700 bg-slate-900 p-3 shadow-2xl"
+        className={`${
+          isClosing ? "comparison-dialog-exit" : "comparison-dialog-enter"
+        } flex h-[min(92vh,900px)] w-[min(96vw,1400px)] flex-col rounded-xl border border-slate-700 bg-slate-900 p-3 shadow-2xl`}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-2 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md border border-slate-700 px-3 py-1.5 text-sm hover:bg-slate-800"
-            aria-label="Close image comparison"
-            autoFocus
-          >
-            Close
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href={resultUrl}
+              download={`${safeFileName(title)}.png`}
+              className="rounded-md border border-slate-700 px-3 py-1.5 text-sm hover:bg-slate-800"
+            >
+              Download
+            </a>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-md border border-red-500/40 bg-red-950/40 px-3 py-1.5 text-sm text-red-200 hover:border-red-400 hover:bg-red-900/60"
+              aria-label="Close image comparison"
+              autoFocus
+            >
+              Close
+            </button>
+          </div>
         </div>
         <div
           className="relative min-h-0 flex-1 touch-none overflow-hidden rounded-lg bg-slate-950"
@@ -107,8 +148,8 @@ export function ImageComparisonDialog({
               setComparisonSplit((value) =>
                 Math.max(
                   0,
-                  Math.min(100, value + (event.key === "ArrowRight" ? 2 : -2))
-                )
+                  Math.min(100, value + (event.key === "ArrowRight" ? 2 : -2)),
+                ),
               );
             }}
             className="absolute inset-y-0 w-10 -translate-x-1/2 cursor-ew-resize"

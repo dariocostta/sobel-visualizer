@@ -1,8 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 import type { CropAxis } from "../hooks/useSobelVisualizer";
 import type { DisplayCrop } from "../utils/canvas";
@@ -37,40 +33,30 @@ export function ImageSelector({
   onCropPositionChange,
   onSelect,
 }: ImageSelectorProps) {
-  const [isDragging, setIsDragging] =
-    useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const [showZoom, setShowZoom] =
-    useState(false);
+  const [showZoom, setShowZoom] = useState(false);
 
-  const hideTimeoutRef =
-    useRef<number | null>(null);
+  const hideTimeoutRef = useRef<number | null>(null);
 
-  const selectionAreaRef =
-    useRef<HTMLDivElement | null>(null);
+  const selectionAreaRef = useRef<HTMLDivElement | null>(null);
 
-  const selectorContainerRef =
-    useRef<HTMLDivElement | null>(null);
+  const selectorContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const [selectorSize, setSelectorSize] =
-    useState({ width: 0, height: 0 });
-  const coverPosition =
-    getDisplayObjectPosition(displayCrop);
+  const [selectorSize, setSelectorSize] = useState({ width: 0, height: 0 });
+  const coverPosition = getDisplayObjectPosition(displayCrop);
 
   useEffect(
     () => () => {
       if (hideTimeoutRef.current) {
-        window.clearTimeout(
-          hideTimeoutRef.current
-        );
+        window.clearTimeout(hideTimeoutRef.current);
       }
     },
-    []
+    [],
   );
 
   useEffect(() => {
-    const container =
-      selectorContainerRef.current;
+    const container = selectorContainerRef.current;
 
     if (!container) {
       return;
@@ -81,13 +67,8 @@ export function ImageSelector({
         return;
       }
 
-      const rect =
-        container.getBoundingClientRect();
-      const scale =
-        Math.min(
-          rect.width / 1.5,
-          rect.height
-        );
+      const rect = container.getBoundingClientRect();
+      const scale = Math.min(rect.width / 1.5, rect.height);
 
       if (scale > 0) {
         setSelectorSize({
@@ -99,13 +80,11 @@ export function ImageSelector({
 
     updateSelectorSize();
 
-    const resizeObserver =
-      new ResizeObserver(updateSelectorSize);
+    const resizeObserver = new ResizeObserver(updateSelectorSize);
 
     resizeObserver.observe(container);
 
-    return () =>
-      resizeObserver.disconnect();
+    return () => resizeObserver.disconnect();
   }, []);
 
   function startDragging() {
@@ -121,87 +100,50 @@ export function ImageSelector({
   function stopDragging() {
     setIsDragging(false);
 
+    scheduleZoomHide();
+  }
+
+  function scheduleZoomHide() {
     if (hideTimeoutRef.current) {
       window.clearTimeout(hideTimeoutRef.current);
     }
 
-    hideTimeoutRef.current =
-      window.setTimeout(() => {
-        setShowZoom(false);
-        hideTimeoutRef.current = null;
-      }, 1500);
+    hideTimeoutRef.current = window.setTimeout(() => {
+      setShowZoom(false);
+      hideTimeoutRef.current = null;
+    }, 1500);
   }
 
-  function updateSelection(
-    event: React.PointerEvent<HTMLDivElement>
-  ) {
-    const areaRect =
-      event.currentTarget.getBoundingClientRect();
-    const scale =
-      Math.max(
-        areaRect.width / imageWidth,
-        areaRect.height / imageHeight
-      );
-    const renderedWidth =
-      imageWidth * scale;
-    const renderedHeight =
-      imageHeight * scale;
-    const positionX =
-      coverPosition.x;
-    const positionY =
-      coverPosition.y;
-    const offsetX =
-      (areaRect.width - renderedWidth) *
-      positionX;
-    const offsetY =
-      (areaRect.height - renderedHeight) *
-      positionY;
+  function updateSelection(event: React.PointerEvent<HTMLDivElement>) {
+    const areaRect = event.currentTarget.getBoundingClientRect();
+    const scale = Math.max(
+      areaRect.width / imageWidth,
+      areaRect.height / imageHeight,
+    );
+    const renderedWidth = imageWidth * scale;
+    const renderedHeight = imageHeight * scale;
+    const positionX = coverPosition.x;
+    const positionY = coverPosition.y;
+    const offsetX = (areaRect.width - renderedWidth) * positionX;
+    const offsetY = (areaRect.height - renderedHeight) * positionY;
 
-    const sourceX =
-      ((event.clientX - areaRect.left) -
-        offsetX) /
-      renderedWidth;
-    const sourceY =
-      ((event.clientY - areaRect.top) -
-        offsetY) /
-      renderedHeight;
+    const sourceX = (event.clientX - areaRect.left - offsetX) / renderedWidth;
+    const sourceY = (event.clientY - areaRect.top - offsetY) / renderedHeight;
 
-    const cropLeft =
-      displayCrop.left;
-    const cropTop =
-      displayCrop.top;
-    const cropRight =
-      displayCrop.left +
-      displayCrop.width;
-    const cropBottom =
-      displayCrop.top +
-      displayCrop.height;
-    const clampedSourceX =
-      Math.max(cropLeft, Math.min(cropRight, sourceX));
-    const clampedSourceY =
-      Math.max(cropTop, Math.min(cropBottom, sourceY));
+    const cropLeft = displayCrop.left;
+    const cropTop = displayCrop.top;
+    const cropRight = displayCrop.left + displayCrop.width;
+    const cropBottom = displayCrop.top + displayCrop.height;
+    const clampedSourceX = Math.max(cropLeft, Math.min(cropRight, sourceX));
+    const clampedSourceY = Math.max(cropTop, Math.min(cropBottom, sourceY));
 
-    const x =
-      Math.floor(
-        clampedSourceX *
-        imageWidth
-      );
+    const x = Math.floor(clampedSourceX * imageWidth);
 
-    const y =
-      Math.floor(
-        clampedSourceY *
-        imageHeight
-      );
+    const y = Math.floor(clampedSourceY * imageHeight);
 
     onSelect(
-      Math.max(
-        0,
-        Math.min(imageWidth - 1, x)
-      ),
-      Math.max(
-        0,
-        Math.min(imageHeight - 1, y)
-      )
+      Math.max(0, Math.min(imageWidth - 1, x)),
+      Math.max(0, Math.min(imageHeight - 1, y)),
     );
   }
 
@@ -209,37 +151,27 @@ export function ImageSelector({
     selectorSize.width > 0
       ? Math.max(
           selectorSize.width / imageWidth,
-          selectorSize.height / imageHeight
+          selectorSize.height / imageHeight,
         )
       : 0;
-  const markerRenderedWidth =
-    imageWidth * markerScale;
-  const markerRenderedHeight =
-    imageHeight * markerScale;
-  const markerPositionX =
-    coverPosition.x;
-  const markerPositionY =
-    coverPosition.y;
+  const markerRenderedWidth = imageWidth * markerScale;
+  const markerRenderedHeight = imageHeight * markerScale;
+  const markerPositionX = coverPosition.x;
+  const markerPositionY = coverPosition.y;
   const markerOffsetX =
-    (selectorSize.width -
-      markerRenderedWidth) *
-    markerPositionX;
+    (selectorSize.width - markerRenderedWidth) * markerPositionX;
   const markerOffsetY =
-    (selectorSize.height -
-      markerRenderedHeight) *
-    markerPositionY;
+    (selectorSize.height - markerRenderedHeight) * markerPositionY;
   const markerLeft =
     markerScale > 0
       ? Math.max(
           0,
           Math.min(
             100,
-            ((markerOffsetX +
-              (selectedX / imageWidth) *
-                markerRenderedWidth) /
+            ((markerOffsetX + (selectedX / imageWidth) * markerRenderedWidth) /
               selectorSize.width) *
-              100
-          )
+              100,
+          ),
         )
       : 50;
   const markerTop =
@@ -249,11 +181,10 @@ export function ImageSelector({
           Math.min(
             100,
             ((markerOffsetY +
-              (selectedY / imageHeight) *
-                markerRenderedHeight) /
+              (selectedY / imageHeight) * markerRenderedHeight) /
               selectorSize.height) *
-              100
-          )
+              100,
+          ),
         )
       : 50;
 
@@ -263,189 +194,149 @@ export function ImageSelector({
         ref={selectorContainerRef}
         className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center"
       >
-      <div
-        ref={selectionAreaRef}
-        role="application"
-        tabIndex={0}
-        aria-label={`Original image pixel selector. Selected pixel ${selectedX}, ${selectedY}. Use arrow keys to move.`}
-        className="relative shrink-0 cursor-crosshair overflow-visible touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-        style={
-          selectorSize.width > 0
-            ? {
-                width: `${selectorSize.width}px`,
-                height: `${selectorSize.height}px`,
-              }
-            : {
-                width: "100%",
-                aspectRatio: "3 / 2",
-              }
-        }
-        onKeyDown={(event) => {
-          let x = selectedX;
-          let y = selectedY;
+        <div
+          ref={selectionAreaRef}
+          role="application"
+          tabIndex={0}
+          aria-label={`Original image pixel selector. Selected pixel ${selectedX}, ${selectedY}. Use arrow keys to move.`}
+          className="relative shrink-0 cursor-crosshair overflow-visible touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+          style={
+            selectorSize.width > 0
+              ? {
+                  width: `${selectorSize.width}px`,
+                  height: `${selectorSize.height}px`,
+                }
+              : {
+                  width: "100%",
+                  aspectRatio: "3 / 2",
+                }
+          }
+          onKeyDown={(event) => {
+            let x = selectedX;
+            let y = selectedY;
 
-          if (event.key === "ArrowLeft") x -= 1;
-          else if (event.key === "ArrowRight") x += 1;
-          else if (event.key === "ArrowUp") y -= 1;
-          else if (event.key === "ArrowDown") y += 1;
-          else return;
+            if (event.key === "ArrowLeft") x -= 1;
+            else if (event.key === "ArrowRight") x += 1;
+            else if (event.key === "ArrowUp") y -= 1;
+            else if (event.key === "ArrowDown") y += 1;
+            else return;
 
-          const cropLeft =
-            Math.floor(
-              displayCrop.left *
-              imageWidth
-            );
-          const cropRight =
-            Math.max(
+            const cropLeft = Math.floor(displayCrop.left * imageWidth);
+            const cropRight = Math.max(
               cropLeft,
-              Math.ceil(
-                (displayCrop.left +
-                  displayCrop.width) *
-                  imageWidth
-              ) - 1
+              Math.ceil((displayCrop.left + displayCrop.width) * imageWidth) -
+                1,
             );
-          const cropTop =
-            Math.floor(
-              displayCrop.top *
-              imageHeight
-            );
-          const cropBottom =
-            Math.max(
+            const cropTop = Math.floor(displayCrop.top * imageHeight);
+            const cropBottom = Math.max(
               cropTop,
-              Math.ceil(
-                (displayCrop.top +
-                  displayCrop.height) *
-                  imageHeight
-              ) - 1
+              Math.ceil((displayCrop.top + displayCrop.height) * imageHeight) -
+                1,
             );
 
-          event.preventDefault();
-          onSelect(
-            Math.max(cropLeft, Math.min(cropRight, x)),
-            Math.max(cropTop, Math.min(cropBottom, y))
-          );
-        }}
-        onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(
-            event.pointerId
-          );
+            event.preventDefault();
+            setShowZoom(true);
+            scheduleZoomHide();
+            onSelect(
+              Math.max(cropLeft, Math.min(cropRight, x)),
+              Math.max(cropTop, Math.min(cropBottom, y)),
+            );
+          }}
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
 
-          startDragging();
-          updateSelection(event);
-        }}
-        onPointerMove={(event) => {
-          if (isDragging) {
+            startDragging();
             updateSelection(event);
-          }
-        }}
-        onPointerUp={stopDragging}
-        onPointerCancel={stopDragging}
-      >
-        <img
-          src={imageUrl}
-          alt="Original image"
-          draggable={false}
-          onDragStart={(event) =>
-           event.preventDefault()
-          }
-          className="block h-full w-full rounded-lg object-contain select-none"
-          style={{
-            objectFit: "cover",
-            objectPosition:
-              `${coverPosition.x * 100}% ${coverPosition.y * 100}%`,
           }}
-        />
-
-        <div
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
-          style={{
-            left: `${markerLeft}%`,
-            top: `${markerTop}%`,
+          onPointerMove={(event) => {
+            if (isDragging) {
+              updateSelection(event);
+            }
           }}
+          onPointerUp={stopDragging}
+          onPointerCancel={stopDragging}
         >
-          <div className="relative h-10 w-10">
-            <div className="absolute left-1/2 top-0 h-3 w-0.5 -translate-x-1/2 bg-white" />
-            <div className="absolute bottom-0 left-1/2 h-3 w-0.5 -translate-x-1/2 bg-white" />
-            <div className="absolute left-0 top-1/2 h-0.5 w-3 -translate-y-1/2 bg-white" />
-            <div className="absolute right-0 top-1/2 h-0.5 w-3 -translate-y-1/2 bg-white" />
+          <img
+            src={imageUrl}
+            alt="Original image"
+            draggable={false}
+            onDragStart={(event) => event.preventDefault()}
+            className="block h-full w-full rounded-lg object-contain select-none"
+            style={{
+              objectFit: "cover",
+              objectPosition: `${coverPosition.x * 100}% ${coverPosition.y * 100}%`,
+            }}
+          />
 
-            <div className="absolute inset-2 border-2 border-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.8)]" />
-          </div>
-        </div>
+          <div
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+            style={{
+              left: `${markerLeft}%`,
+              top: `${markerTop}%`,
+            }}
+          >
+            <div className="relative h-10 w-10">
+              <div className="absolute left-1/2 top-0 h-3 w-0.5 -translate-x-1/2 bg-white" />
+              <div className="absolute bottom-0 left-1/2 h-3 w-0.5 -translate-x-1/2 bg-white" />
+              <div className="absolute left-0 top-1/2 h-0.5 w-3 -translate-y-1/2 bg-white" />
+              <div className="absolute right-0 top-1/2 h-0.5 w-3 -translate-y-1/2 bg-white" />
 
-        <div
-          className={`pointer-events-none absolute z-50 rounded-lg border border-slate-600 bg-slate-900/95 p-2 shadow-xl transition-[opacity,transform] duration-300 ${
-            showZoom
-              ? "scale-100 opacity-100"
-              : "scale-85 opacity-0"
-          }`}
-          style={{
-            left: markerLeft > 75
-              ? `${markerLeft - 24}%`
-              : `${markerLeft + 4}%`,
-            top: `${markerTop + 4}%`,
-          }}
-        >
-          <div className="mb-2 flex items-center justify-center gap-2 text-xs font-bold">
-            <span className="text-blue-400">
-              {selectedX}
-            </span>
-
-            <span className="text-slate-600">
-              |
-            </span>
-
-            <span className="text-purple-400">
-              {selectedY}
-            </span>
+              <div className="absolute inset-2 border-2 border-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.8)]" />
+            </div>
           </div>
 
-          <div className="grid grid-cols-5">
-            {[-2, -1, 0, 1, 2].map((dy) =>
-              [-2, -1, 0, 1, 2].map((dx) => {
-                const pixel =
-                  analysis.pixels[selectedY + dy]?.[
-                    selectedX + dx
-                  ];
+          <div
+            className={`pointer-events-none absolute z-50 rounded-lg border border-slate-600 bg-slate-900/95 p-2 shadow-xl transition-[opacity,transform] duration-300 ${
+              showZoom ? "scale-100 opacity-100" : "scale-85 opacity-0"
+            }`}
+            style={{
+              left:
+                markerLeft > 75 ? `${markerLeft - 24}%` : `${markerLeft + 4}%`,
+              top: `${markerTop + 4}%`,
+            }}
+          >
+            <div className="mb-2 flex items-center justify-center gap-2 text-xs font-bold">
+              <span className="text-blue-400">{selectedX}</span>
 
-                if (!pixel) {
+              <span className="text-slate-600">|</span>
+
+              <span className="text-purple-400">{selectedY}</span>
+            </div>
+
+            <div className="grid grid-cols-5">
+              {[-2, -1, 0, 1, 2].map((dy) =>
+                [-2, -1, 0, 1, 2].map((dx) => {
+                  const pixel =
+                    analysis.pixels[selectedY + dy]?.[selectedX + dx];
+
+                  if (!pixel) {
+                    return (
+                      <div key={`${dx}-${dy}`} className="h-5 w-5 bg-black" />
+                    );
+                  }
+
                   return (
                     <div
                       key={`${dx}-${dy}`}
-                      className="h-5 w-5 bg-black"
+                      className={`h-5 w-5 ${
+                        dx === 0 && dy === 0 ? "border border-yellow-400" : ""
+                      }`}
+                      style={{
+                        backgroundColor: `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`,
+                      }}
                     />
                   );
-                }
-
-                return (
-                  <div
-                    key={`${dx}-${dy}`}
-                    className={`h-5 w-5 ${
-                      dx === 0 && dy === 0
-                        ? "border border-yellow-400"
-                        : ""
-                    }`}
-                    style={{
-                      backgroundColor:
-                        `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`,
-                    }}
-                  />
-                );
-              })
-            )}
+                }),
+              )}
+            </div>
           </div>
         </div>
-      </div>
       </div>
 
       {cropAvailable && (
         <div className="mt-1 shrink-0 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1">
           <div className="mb-1 flex items-center justify-between text-[11px] text-slate-400">
-            <span>
-              {cropAxis === "x"
-                ? "Left"
-                : "Top"}
-            </span>
+            <span>{cropAxis === "x" ? "Left" : "Top"}</span>
 
             <span className="font-semibold text-slate-300">
               {cropAxis === "x"
@@ -453,11 +344,7 @@ export function ImageSelector({
                 : "Choose vertical area"}
             </span>
 
-            <span>
-              {cropAxis === "x"
-                ? "Right"
-                : "Bottom"}
-            </span>
+            <span>{cropAxis === "x" ? "Right" : "Bottom"}</span>
           </div>
 
           <input
@@ -471,16 +358,10 @@ export function ImageSelector({
             max="100"
             value={Math.round(cropPosition * 100)}
             onChange={(event) =>
-              onCropPositionChange(
-                Number(event.target.value) / 100
-              )
+              onCropPositionChange(Number(event.target.value) / 100)
             }
-            onPointerUp={() =>
-              onCropPositionChange(cropPosition)
-            }
-            onPointerCancel={() =>
-              onCropPositionChange(cropPosition)
-            }
+            onPointerUp={() => onCropPositionChange(cropPosition)}
+            onPointerCancel={() => onCropPositionChange(cropPosition)}
             onKeyUp={(event) => {
               if (
                 event.key === "ArrowLeft" ||
