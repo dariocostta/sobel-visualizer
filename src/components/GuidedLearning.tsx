@@ -65,38 +65,55 @@ export function GuidedLearning({
   }
 
   useLayoutEffect(() => {
-    const target = document.querySelector<HTMLElement>(
-      `[data-guided-target="${current.anchor}"]`,
-    );
+    let observedTarget: HTMLElement | null = null;
 
-    if (!target || !calloutRef.current) {
-      setPosition(null);
-      return;
-    }
-
-    if (window.innerWidth < 768) {
-      target.scrollIntoView({ block: "center", behavior: "smooth" });
-    }
-
-    const updatePosition = () => {
-      const targetRect = target.getBoundingClientRect();
+    function updatePosition() {
+      const target = document.querySelector<HTMLElement>(
+        `[data-guided-target="${current.anchor}"]`,
+      );
       const calloutRect = calloutRef.current?.getBoundingClientRect();
 
-      if (!calloutRect) return;
+      if (!target || !calloutRect) {
+        if (observedTarget) {
+          resizeObserver.disconnect();
+          observedTarget = null;
+        }
+        setPosition({
+          left: 12,
+          top: 12,
+          width: Math.min(320, window.innerWidth - 24),
+        });
+        return;
+      }
 
       const width = Math.min(320, window.innerWidth - 24);
+
+      if (target !== observedTarget) {
+        observedTarget = target;
+        resizeObserver.disconnect();
+        resizeObserver.observe(target);
+        if (calloutRef.current) {
+          resizeObserver.observe(calloutRef.current);
+        }
+
+        if (window.innerWidth < 768) {
+          target.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      }
+
+      const rect = target.getBoundingClientRect();
       const top = Math.max(
         12,
         Math.min(
-          targetRect.top + targetRect.height / 2 - calloutRect.height / 2,
+          rect.top + rect.height / 2 - calloutRect.height / 2,
           window.innerHeight - calloutRect.height - 12,
         ),
       );
 
       if (window.innerWidth < 768) {
         const left = 12;
-        const below = targetRect.bottom + 12;
-        const above = targetRect.top - calloutRect.height - 12;
+        const below = rect.bottom + 12;
+        const above = rect.top - calloutRect.height - 12;
         setPosition({
           left,
           top:
@@ -110,25 +127,29 @@ export function GuidedLearning({
 
       setPosition({
         left:
-          targetRect.left + targetRect.width / 2 < window.innerWidth / 2
+          rect.left + rect.width / 2 < window.innerWidth / 2
             ? window.innerWidth - width - 12
             : 12,
         top,
         width,
       });
-    };
+    }
 
-    updatePosition();
+    const resizeObserver = new ResizeObserver(updatePosition);
+    const mutationObserver = new MutationObserver(updatePosition);
+    mutationObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
-    const observer = new ResizeObserver(updatePosition);
-    observer.observe(target);
-    observer.observe(calloutRef.current);
+    updatePosition();
 
     return () => {
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
-      observer.disconnect();
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
     };
   }, [current.anchor]);
 
