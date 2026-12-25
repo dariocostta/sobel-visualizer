@@ -13,6 +13,30 @@
   animation: central-panel-fade 300ms ease-out;
 }
 
+.central-panel-scrollbar {
+  scrollbar-color: #475569 #0f172a;
+  scrollbar-width: thin;
+}
+
+.central-panel-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.central-panel-scrollbar::-webkit-scrollbar-track {
+  border-radius: 9999px;
+  background: #0f172a;
+}
+
+.central-panel-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid #0f172a;
+  border-radius: 9999px;
+  background: #334155;
+}
+
+.central-panel-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
 @keyframes popup-enter {
   from {
     opacity: 0;
