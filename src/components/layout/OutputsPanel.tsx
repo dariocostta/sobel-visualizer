@@ -46,7 +46,7 @@ export function OutputsPanel({
             {processed && (
               <div className="grid h-full min-h-0 grid-cols-1 grid-rows-4 gap-2 sm:grid-cols-2 sm:grid-rows-2 sm:gap-4">
                 <PipelineCard
-                  title="Gx"
+                  title="Horizontal (Gx)"
                   imageUrl={processed.sobelXUrl}
                   displayCrop={displayCrop}
                   highlighted={stage === "kernels" || stage === "convolution"}
@@ -56,7 +56,7 @@ export function OutputsPanel({
                 />
 
                 <PipelineCard
-                  title="Gy"
+                  title="Vertical (Gy)"
                   imageUrl={processed.sobelYUrl}
                   displayCrop={displayCrop}
                   highlighted={stage === "kernels" || stage === "convolution"}
@@ -89,7 +89,7 @@ export function OutputsPanel({
           </LoadingOverlay>
         </Panel>
 
-        <Panel title="Magnitude Controls" compact>
+        <Panel title="Threshold controls" compact>
           {analysis && (
             <div className="space-y-1">
               <div
@@ -120,8 +120,8 @@ export function OutputsPanel({
                 />
               </div>
 
-              <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
-                <label className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800 p-1">
+              <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-3">
+                <label className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800 p-2">
                   <input
                     type="checkbox"
                     checked={settings.discardAboveUpper}
@@ -150,7 +150,7 @@ export function OutputsPanel({
                   onClick={() => void onApply(settings)}
                   className="tactile-button rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
                 >
-                  Apply
+                  Apply thresholds
                 </button>
               </div>
             </div>

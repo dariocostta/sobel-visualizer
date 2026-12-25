@@ -10,7 +10,7 @@ import { GuidedLearning } from "../components/GuidedLearning";
 export function HomePage() {
   const visualizer = useSobelVisualizer(defaultImage);
 
-  const [isInspectorCollapsed, setIsInspectorCollapsed] = useState(false);
+  const [isInspectorCollapsed, setIsInspectorCollapsed] = useState(true);
   const [guidedStep, setGuidedStep] = useState<number | null>(null);
   const [isGrayscaleComparisonOpen, setIsGrayscaleComparisonOpen] =
     useState(false);

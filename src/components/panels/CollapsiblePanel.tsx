@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 type CollapsiblePanelProps = {
   title: string;
   collapsed: boolean;
@@ -13,37 +11,12 @@ export function CollapsiblePanel({
   onToggle,
   children,
 }: CollapsiblePanelProps) {
-  const [showContent, setShowContent] = useState(false);
-
-  useEffect(() => {
-    if (collapsed) {
-      const resetTimer = window.setTimeout(() => {
-        setShowContent(false);
-      }, 0);
-
-      return () => window.clearTimeout(resetTimer);
-    }
-
-    const resetTimer = window.setTimeout(() => {
-      setShowContent(false);
-    }, 0);
-
-    const revealTimer = window.setTimeout(() => {
-      setShowContent(true);
-    }, 300);
-
-    return () => {
-      window.clearTimeout(resetTimer);
-      window.clearTimeout(revealTimer);
-    };
-  }, [collapsed]);
-
   if (collapsed) {
     return (
       <button
         type="button"
         onClick={onToggle}
-        aria-label={`Expand ${title}`}
+        aria-label={`Show ${title}`}
         aria-expanded={false}
         className="
           flex
@@ -111,7 +84,7 @@ export function CollapsiblePanel({
         <button
           type="button"
           onClick={onToggle}
-          aria-label={`Collapse ${title}`}
+          aria-label={`Hide ${title}`}
           aria-expanded={true}
           className="
             rounded-lg
@@ -123,12 +96,12 @@ export function CollapsiblePanel({
             hover:bg-slate-800
           "
         >
-          ←
+          Hide
         </button>
       </div>
 
       <div className="central-panel-fade central-panel-scrollbar min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-visible xl:overflow-y-auto">
-        {showContent ? children : null}
+        {children}
       </div>
     </section>
   );

@@ -25,10 +25,10 @@ export function PipelineCard({
     <section
       className={`group flex h-full min-h-0 min-w-0 flex-col rounded-lg border border-slate-800 bg-slate-950 p-2 ${highlighted ? "ring-2 ring-blue-400" : ""}`}
     >
-      <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
         <h2 className="truncate text-sm font-semibold">{title}</h2>
 
-        <div className="flex shrink-0 items-center gap-1.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="flex shrink-0 items-center gap-1.5">
           <a
             href={imageUrl}
             download={`${safeFileName(title)}.png`}
@@ -42,7 +42,7 @@ export function PipelineCard({
             onClick={() => onExpand?.(title, imageUrl)}
             className="tactile-button rounded-md border border-slate-700 px-2 py-1 text-[11px] font-semibold hover:border-blue-500 hover:bg-slate-900"
           >
-            Open
+            Enlarge
           </button>
         </div>
       </div>

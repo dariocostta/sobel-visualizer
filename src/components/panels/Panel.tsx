@@ -34,7 +34,7 @@ export function Panel({
       `}
     >
       <div
-        className={`${compact ? "mb-1" : "mb-4"} flex shrink-0 items-center justify-between`}
+        className={`${compact ? "mb-3" : "mb-4"} flex shrink-0 items-center justify-between gap-3`}
       >
         <h2 className={`${compact ? "text-lg" : "text-xl"} font-bold`}>
           {title}
