@@ -29,7 +29,7 @@ function Channel({ label, value, color }: ChannelProps) {
           shrink-0
           items-center
           justify-center
-          rounded-md
+          rounded-[10px]
           border
           border-slate-700
           bg-slate-950

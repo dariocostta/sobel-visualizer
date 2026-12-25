@@ -47,7 +47,7 @@ function MatrixCalculation({
         </span>
 
         <span
-          className="rounded border px-2 py-1 font-bold"
+          className="rounded-md border px-2 py-1 font-mono text-sm tabular-nums font-bold shadow-[0_2px_8px_rgba(2,6,23,0.16)]"
           style={{
             color,
             borderColor: color,
@@ -66,7 +66,7 @@ function MatrixCalculation({
             return (
               <div
                 key={`${rowIndex}-${columnIndex}`}
-                className="rounded border border-slate-800 bg-slate-950 px-1 py-1 text-center text-[10px] sm:py-2 sm:text-xs"
+                className="rounded-md border border-slate-700/80 bg-slate-950/90 px-1 py-1 text-center font-mono text-[10px] tabular-nums shadow-[inset_0_0_0_1px_rgba(255,255,255,0.02)] transition-[border-color,background-color] duration-200 sm:py-2 sm:text-xs"
               >
                 <span
                   className="font-semibold"
@@ -100,7 +100,7 @@ function MagnitudeCalculation({
   magnitude: number;
 }) {
   return (
-    <div className="rounded-lg border border-green-500/30 bg-slate-950 p-2 sm:p-4">
+    <div className="rounded-[10px] border border-green-500/30 bg-slate-950/90 p-2 shadow-[0_6px_18px_rgba(2,6,23,0.12)] sm:p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-green-400">Edge Strength</span>
@@ -145,7 +145,7 @@ function DirectionCalculation({
 
   return (
     <div
-      className="rounded-lg bg-slate-950 p-2 transition-[border-color,color] duration-300 sm:p-4"
+      className="rounded-[10px] bg-slate-950/90 p-2 shadow-[0_6px_18px_rgba(2,6,23,0.12)] transition-[border-color,color] duration-200 sm:p-4"
       style={{
         border: `1px solid ${color}`,
       }}

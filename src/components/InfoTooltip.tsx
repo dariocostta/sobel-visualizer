@@ -74,7 +74,7 @@ export function InfoTooltip({ text, label }: InfoTooltipProps) {
         }}
         onMouseLeave={() => setOpen(false)}
         onBlur={() => setOpen(false)}
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-600 bg-slate-950 text-[11px] font-bold text-slate-300 hover:border-blue-400 hover:text-blue-300"
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-600 bg-slate-950 text-[11px] font-bold text-slate-300 transition-[border-color,color,background-color] duration-150 hover:border-blue-400 hover:bg-slate-900 hover:text-blue-300"
       >
         ?
       </button>
@@ -83,7 +83,7 @@ export function InfoTooltip({ text, label }: InfoTooltipProps) {
         createPortal(
           <span
             role="tooltip"
-            className="info-tooltip-enter fixed z-100 w-56 rounded-lg border border-slate-600 bg-slate-950 p-2 text-left text-xs leading-relaxed text-slate-200 shadow-xl"
+            className="info-tooltip-enter fixed z-100 w-56 rounded-[10px] border border-slate-600/90 bg-slate-950/98 p-3 text-left text-xs leading-relaxed text-slate-200 shadow-[0_14px_36px_rgba(2,6,23,0.48)] backdrop-blur-md"
             style={{
               left: position.left,
               top: position.top,

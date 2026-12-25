@@ -17,17 +17,22 @@ export function LoadingOverlay({ active, children }: LoadingOverlayProps) {
       </div>
 
       {active && (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div
+          className="absolute inset-0 flex items-center justify-center"
+          role="status"
+          aria-live="polite"
+        >
           <div
             className="
               animate-pulse
-              rounded-lg
+              rounded-[10px]
               border
-              border-slate-700
-              bg-slate-900/90
+              border-slate-600
+              bg-slate-900/95
               px-4
               py-2
               font-semibold
+              shadow-[0_10px_28px_rgba(2,6,23,0.36)]
             "
           >
             Processing...

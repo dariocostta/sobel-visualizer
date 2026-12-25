@@ -151,7 +151,7 @@ export function RangeSlider({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 text-[10px] leading-tight opacity-0 transition-opacity duration-150 group-hover/slider:opacity-100 group-focus-within/slider:opacity-100 sm:text-xs">
+        <div className="grid grid-cols-2 gap-3 text-[10px] leading-relaxed text-slate-400 opacity-0 transition-opacity duration-150 group-hover/slider:opacity-100 group-focus-within/slider:opacity-100 sm:text-xs">
           <p className="text-cyan-100/80">
             <span className="font-semibold text-cyan-300">Lower:</span>{" "}
             Magnitudes below this become black.

@@ -37,7 +37,7 @@ export function HomePage() {
     : [];
 
   return (
-    <main className="mx-auto p-2">
+    <main className="mx-auto p-2 sm:p-3">
       {visualizer.error && (
         <div
           role="alert"

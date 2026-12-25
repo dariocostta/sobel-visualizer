@@ -40,7 +40,7 @@ export function OutputsPanel({
 
   return (
     <>
-      <div className="grid h-280 min-h-0 min-w-0 gap-0.5 sm:h-200 xl:h-full grid-rows-[minmax(0,3.2fr)_minmax(0,0.8fr)]">
+      <div className="grid h-280 min-h-0 min-w-0 gap-0.5 sm:h-200 xl:h-full grid-rows-[minmax(0,3.2fr)_minmax(0,0.9fr)]">
         <Panel title="Outputs" highlighted={stage === "threshold"}>
           <LoadingOverlay active={isLoadingOutputs}>
             {processed && (

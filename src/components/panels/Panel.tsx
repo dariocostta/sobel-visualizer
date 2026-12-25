@@ -24,10 +24,11 @@ export function Panel({
         min-w-0
         flex-col
         w-full
-        rounded-xl
+        rounded-[12px]
         border
-        border-slate-800
-        bg-slate-900
+        border-slate-700/80
+        bg-slate-900/95
+        shadow-[0_8px_24px_rgba(2,6,23,0.12)]
         ${compact ? "p-2" : "p-3"}
         ${highlighted ? "ring-2 ring-blue-400 ring-offset-2 ring-offset-slate-950" : ""}
         ${allowOverflow ? "overflow-hidden xl:overflow-visible" : "overflow-hidden"}

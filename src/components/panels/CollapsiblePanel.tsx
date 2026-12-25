@@ -29,16 +29,17 @@ export function CollapsiblePanel({
           items-center
           justify-center
           overflow-hidden
-          rounded-xl
+          rounded-[12px]
           border
-          border-slate-800
-          bg-slate-900
+          border-slate-700/80
+          bg-slate-900/95
           px-2
           py-2
           xl:py-4
           text-slate-300
-          transition-colors
-          duration-300
+          shadow-[0_8px_24px_rgba(2,6,23,0.12)]
+          transition-[color,border-color,background-color,box-shadow]
+          duration-200
           hover:border-blue-500/50
           hover:bg-slate-800
         "
@@ -70,11 +71,12 @@ export function CollapsiblePanel({
         flex-col
         overflow-visible
         xl:overflow-hidden
-        rounded-xl
+        rounded-[12px]
         border
-        border-slate-800
-        bg-slate-900
+        border-slate-700/80
+        bg-slate-900/95
         p-3
+        shadow-[0_8px_24px_rgba(2,6,23,0.12)]
         central-panel-fade
       "
     >
@@ -91,7 +93,7 @@ export function CollapsiblePanel({
             border
             border-slate-700
             px-3
-            py-1
+            py-2
             text-slate-300
             hover:bg-slate-800
           "

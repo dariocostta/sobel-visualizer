@@ -187,7 +187,7 @@ export function GuidedLearning({
       role="region"
       aria-label="Guided Sobel walkthrough"
       aria-live="polite"
-      className="fixed z-90 rounded-xl border border-blue-500/60 bg-slate-950/95 p-3 shadow-2xl backdrop-blur transition-[top,left] duration-200 sm:p-4"
+      className="fixed z-90 rounded-[12px] border border-blue-500/50 bg-slate-950/95 p-3 shadow-[0_18px_44px_rgba(2,6,23,0.48)] backdrop-blur-md transition-[top,left] duration-200 sm:p-4"
       style={{
         left: position?.left ?? 12,
         top: position?.top ?? 12,
@@ -207,7 +207,7 @@ export function GuidedLearning({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300 hover:bg-slate-800"
+          className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300 transition-[border-color,background-color,color] duration-150 hover:border-slate-600 hover:bg-slate-800"
           aria-label="Close guided learning"
         >
           Close
@@ -231,7 +231,7 @@ export function GuidedLearning({
           type="button"
           disabled={step === 0}
           onClick={() => changeStep(step - 1)}
-          className="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-200 transition-[border-color,background-color,color] duration-150 hover:border-slate-600 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Previous
         </button>
@@ -255,7 +255,7 @@ export function GuidedLearning({
           <button
             type="button"
             onClick={() => changeStep(step + 1)}
-            className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white"
+            className="tactile-button rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(37,99,235,0.18)] hover:bg-blue-500"
           >
             Next
           </button>
@@ -263,7 +263,7 @@ export function GuidedLearning({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white"
+            className="tactile-button rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(5,150,105,0.16)] hover:bg-emerald-500"
           >
             Finish
           </button>

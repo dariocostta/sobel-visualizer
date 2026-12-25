@@ -23,7 +23,7 @@ export function PipelineCard({
 
   return (
     <section
-      className={`group flex h-full min-h-0 min-w-0 flex-col rounded-lg border border-slate-800 bg-slate-950 p-2 ${highlighted ? "ring-2 ring-blue-400" : ""}`}
+      className={`group flex h-full min-h-0 min-w-0 flex-col rounded-[10px] border border-slate-700/80 bg-slate-950/90 p-2 shadow-[0_6px_18px_rgba(2,6,23,0.14)] transition-[border-color,box-shadow] duration-200 ${highlighted ? "ring-2 ring-blue-400/80" : "hover:border-slate-600"}`}
     >
       <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
         <h2 className="truncate text-sm font-semibold">{title}</h2>

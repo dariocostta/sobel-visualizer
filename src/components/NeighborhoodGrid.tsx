@@ -11,7 +11,7 @@ export function NeighborhoodGrid({ values }: NeighborhoodGridProps) {
 
           const gray = Math.max(0, Math.min(255, value));
 
-          const textColor = gray > 140 ? "#000000" : "#ffffff";
+          const textColor = gray >= 118 ? "#000000" : "#ffffff";
 
           return (
             <div
@@ -24,14 +24,19 @@ export function NeighborhoodGrid({ values }: NeighborhoodGridProps) {
                 sm:w-12
                 items-center
                 justify-center
-                rounded
+                rounded-md
                 border
                 text-sm
+                font-mono
+                text-[11px]
+                sm:text-sm
                 font-medium
-                transition-[background]
-                duration-300
+                tabular-nums
+                shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]
+                transition-[background-color,border-color,box-shadow,transform]
+                duration-200
                 ease-in-out
-                ${isCenter ? "border-yellow-400" : "border-slate-700"}
+                ${isCenter ? "border-yellow-400 shadow-[0_0_0_2px_rgba(250,204,21,0.16),0_3px_10px_rgba(2,6,23,0.32)]" : "border-slate-700"}
               `}
               style={{
                 backgroundColor: `rgb(${gray}, ${gray}, ${gray})`,
