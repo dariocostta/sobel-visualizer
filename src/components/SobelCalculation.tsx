@@ -1,5 +1,10 @@
 import { directionToRgb } from "../utils/dataToImage";
+import { GradientDirection } from "./GradientDirection";
 import { InfoTooltip } from "./InfoTooltip";
+import { MathExpression } from "./MathExpression";
+
+const GX_MATH_COLOR = "#93c5fd";
+const GY_MATH_COLOR = "#d8b4fe";
 
 type SobelCalculationProps = {
   neighborhood: number[][];
@@ -7,6 +12,7 @@ type SobelCalculationProps = {
   gy: number;
   magnitude: number;
   direction: number;
+  maxMagnitude: number;
   stage?:
     "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
 };
@@ -25,40 +31,61 @@ const GY_KERNEL = [
 
 function MatrixCalculation({
   title,
+  resultName,
   kernel,
   neighborhood,
   result,
   color,
 }: {
   title: string;
+  resultName: string;
   kernel: number[][];
   neighborhood: number[][];
   result: number;
   color: string;
 }) {
+  const mathResultName = resultName === "Gx" ? "G_x" : "G_y";
+  const explanation =
+    resultName === "Gx"
+      ? "Measures left-to-right brightness changes, highlighting vertical edges."
+      : "Measures top-to-bottom brightness changes, highlighting horizontal edges.";
+
   return (
-    <div className="space-y-1.5 sm:space-y-2">
-      <div className="flex items-center justify-between">
+    <div className="space-y-1.5 rounded-[10px] bg-[#101e35]/95 p-2 shadow-[0_0_20px_2px_rgba(2,6,23,0.38)] sm:space-y-2 sm:p-4 min-[1281px]:h-full">
+      <div className="flex items-center gap-2">
         <span
           className="font-semibold transition-[color] duration-300"
           style={{ color }}
         >
           {title}
         </span>
-
-        <span
-          className="rounded-md border px-2 py-1 font-mono text-sm tabular-nums font-bold shadow-[0_2px_8px_rgba(2,6,23,0.16)]"
-          style={{
-            color,
-            borderColor: color,
-          }}
-        >
-          {result > 0 ? "+" : ""}
-          {result.toFixed(0)}
-        </span>
+        <InfoTooltip
+          label={`Explain ${title} Sobel kernel`}
+          text={
+            <>
+              <span className="mb-2 block font-semibold text-slate-200">
+                {resultName} Sobel kernel
+              </span>
+              <span className="grid grid-cols-3 gap-1 rounded-md bg-slate-900/80 p-1 text-center font-mono text-slate-200">
+                {kernel.map((row, rowIndex) =>
+                  row.map((value, columnIndex) => (
+                    <span
+                      key={`${rowIndex}-${columnIndex}`}
+                      className="rounded bg-slate-800/70 px-1 py-0.5"
+                      style={{ color }}
+                    >
+                      {value >= 0 ? `+${value}` : value}
+                    </span>
+                  )),
+                )}
+              </span>
+              <span className="mt-2 block">{explanation}</span>
+            </>
+          }
+        />
       </div>
 
-      <div className="grid grid-cols-3 gap-1">
+      <div className="grid grid-cols-3 gap-1 px-1 py-1">
         {neighborhood.map((row, rowIndex) =>
           row.map((pixel, columnIndex) => {
             const kernelValue = kernel[rowIndex][columnIndex];
@@ -66,7 +93,7 @@ function MatrixCalculation({
             return (
               <div
                 key={`${rowIndex}-${columnIndex}`}
-                className="rounded-md border border-slate-700/80 bg-slate-950/90 px-1 py-1 text-center font-mono text-[10px] tabular-nums shadow-[inset_0_0_0_1px_rgba(255,255,255,0.02)] transition-[border-color,background-color] duration-200 sm:py-2 sm:text-xs"
+                className="text-center font-mono text-[10px] tabular-nums sm:py-2 sm:text-xs"
               >
                 <span
                   className="font-semibold"
@@ -74,17 +101,31 @@ function MatrixCalculation({
                     color,
                   }}
                 >
-                  {kernelValue > 0 ? "+" : ""}
+                  {kernelValue >= 0 ? "+" : ""}
                   {kernelValue}
                 </span>
 
-                <span className="mx-1 text-slate-500">×</span>
+                <span className="mx-0 text-slate-500">×</span>
 
                 <span className="text-slate-200">{pixel}</span>
               </div>
             );
           }),
         )}
+      </div>
+
+      <div className="flex justify-center">
+        <span
+          className="rounded-md border px-2 py-1 font-mono text-sm font-bold tabular-nums shadow-[0_2px_8px_rgba(2,6,23,0.16)]"
+          style={{
+            color,
+            borderColor: color,
+          }}
+        >
+          <MathExpression
+            expression={`\\textcolor{${color}}{${mathResultName} = ${result > 0 ? "+" : ""}${result.toFixed(0)}}`}
+          />
+        </span>
       </div>
     </div>
   );
@@ -99,56 +140,73 @@ function MagnitudeCalculation({
   gy: number;
   magnitude: number;
 }) {
+  const formattedGx = gx < 0 ? `(${gx.toFixed(0)})` : gx.toFixed(0);
+  const formattedGy = gy < 0 ? `(${gy.toFixed(0)})` : gy.toFixed(0);
+
   return (
-    <div className="rounded-[10px] border border-green-500/30 bg-slate-950/90 p-2 shadow-[0_6px_18px_rgba(2,6,23,0.12)] sm:p-4">
+    <div className="rounded-[10px] bg-[#101e35]/95 p-2 shadow-[0_0_20px_2px_rgba(2,6,23,0.38)] sm:p-4 min-[1281px]:h-full">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-green-400">Edge Strength</span>
+          <span className="font-semibold text-green-400">Magnitude (M)</span>
           <InfoTooltip
             label="Explain magnitude"
-            text="Combines the horizontal and vertical brightness changes. A larger magnitude means a stronger edge. Gx and Gy are raw sums; magnitude combines them geometrically."
+            text={
+              <>
+                Combines the horizontal and vertical brightness changes. A
+                larger magnitude means a stronger edge.{" "}
+                <MathExpression
+                  expression={`\\textcolor{${GX_MATH_COLOR}}{G_x}`}
+                />{" "}
+                and{" "}
+                <MathExpression
+                  expression={`\\textcolor{${GY_MATH_COLOR}}{G_y}`}
+                />{" "}
+                are raw sums; magnitude combines them geometrically.
+              </>
+            }
           />
         </div>
       </div>
       <div className="space-y-2 text-sm">
-        <div>Magnitude = √(Gx² + Gy²)</div>
-
-        <div className="font-mono text-slate-300">
-          √({gx.toFixed(0)}² +{gy.toFixed(0)}²)
+        <div className="flex justify-center">
+          <MathExpression
+            expression={`\\text{M} = \\sqrt{\\textcolor{${GX_MATH_COLOR}}{G_x}^2 + \\textcolor{${GY_MATH_COLOR}}{G_y}^2}`}
+          />
         </div>
 
-        <div className="font-bold text-green-400">={magnitude.toFixed(2)}</div>
+        <div className="flex justify-center font-mono text-slate-300">
+          <MathExpression
+            expression={`\\sqrt{\\textcolor{${GX_MATH_COLOR}}{${formattedGx}}^2 + \\textcolor{${GY_MATH_COLOR}}{${formattedGy}}^2}`}
+          />
+        </div>
+
+        <div className="flex justify-center rounded-md px-2 py-1 font-mono text-sm font-bold">
+        <MathExpression
+          expression={`\\textcolor{#4ade80}{= ${magnitude.toFixed(2)}}`}
+        />
+        </div>
       </div>
     </div>
   );
 }
 
 function DirectionCalculation({
-  gx,
-  gy,
   direction,
   magnitude,
+  maxMagnitude,
 }: {
-  gx: number;
-  gy: number;
   direction: number;
   magnitude: number;
+  maxMagnitude: number;
 }) {
-  const degrees = (direction * 180) / Math.PI;
-
   const rgb = directionToRgb(direction, magnitude === 0 ? 0 : 180);
 
   const color =
     magnitude === 0 ? "rgb(80, 80, 80)" : `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
 
-  const hasDirection = magnitude !== 0;
-
   return (
     <div
-      className="rounded-[10px] bg-slate-950/90 p-2 shadow-[0_6px_18px_rgba(2,6,23,0.12)] transition-[border-color,color] duration-200 sm:p-4"
-      style={{
-        border: `1px solid ${color}`,
-      }}
+      className="rounded-[10px] bg-[#101e35]/95 p-2 shadow-[0_0_20px_2px_rgba(2,6,23,0.38)] transition-[color] duration-200 sm:p-4 min-[1281px]:h-full"
     >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -156,30 +214,29 @@ function DirectionCalculation({
             className="font-semibold transition-[color] duration-300"
             style={{ color }}
           >
-            Gradient Direction
+            Direction (D)
           </span>
           <InfoTooltip
             label="Explain gradient direction"
-            text="Direction of the brightness change. The angle describes edge direction. Zero degrees is horizontal change and 90 degrees is vertical change. It is calculated with atan2(Gy, Gx)."
+            text={
+              <>
+                Direction of the brightness change. The angle describes edge
+                direction. It is calculated with{" "}
+                <MathExpression
+                  expression={`\\operatorname{atan2}(\\textcolor{${GY_MATH_COLOR}}{G_y}, \\textcolor{${GX_MATH_COLOR}}{G_x})`}
+                />
+                .
+              </>
+            }
           />
         </div>
       </div>
 
-      <div className="space-y-2 text-sm">
-        <div>Direction = atan2(Gy, Gx)</div>
-
-        <div className="font-mono text-slate-300">
-          atan2(
-          {gy.toFixed(0)},{gx.toFixed(0)})
-        </div>
-
-        <div
-          className="font-bold transition-[color] duration-300"
-          style={{ color }}
-        >
-          {hasDirection ? `= ${degrees.toFixed(2)}°` : "= No direction"}
-        </div>
-      </div>
+      <GradientDirection
+        direction={direction}
+        magnitude={magnitude}
+        maxMagnitude={maxMagnitude}
+      />
     </div>
   );
 }
@@ -190,6 +247,7 @@ export function SobelCalculation({
   gy,
   magnitude,
   direction,
+  maxMagnitude,
   stage,
 }: SobelCalculationProps) {
   return (
@@ -206,7 +264,7 @@ export function SobelCalculation({
         Applying the Sobel Kernels
       </h3>
 
-      <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2 min-[1281px]:auto-rows-fr">
         <div
           id="horizontal-convolution"
           data-guided-target="convolution"
@@ -218,6 +276,7 @@ export function SobelCalculation({
         >
           <MatrixCalculation
             title="Horizontal (Gx)"
+            resultName="Gx"
             kernel={GX_KERNEL}
             neighborhood={neighborhood}
             result={gx}
@@ -235,6 +294,7 @@ export function SobelCalculation({
         >
           <MatrixCalculation
             title="Vertical (Gy)"
+            resultName="Gy"
             kernel={GY_KERNEL}
             neighborhood={neighborhood}
             result={gy}
@@ -261,21 +321,17 @@ export function SobelCalculation({
           }
         >
           <DirectionCalculation
-            gx={gx}
-            gy={gy}
             direction={direction}
             magnitude={magnitude}
+            maxMagnitude={maxMagnitude}
           />
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-3 text-xs text-slate-400">
-        <span>Image normalization</span>
-        <InfoTooltip
-          label="Explain image normalization"
-          text="Gx and Gy are raw sums. Magnitude is sqrt(Gx² + Gy²). The output images normalize values to 0–255 for display, while the calculation boxes keep raw magnitudes."
-        />
-      </div>
+      <p className="border-t border-slate-800 pt-3 text-xs leading-relaxed text-slate-400">
+        Output images are normalized to 0–255 for display, the calculations
+        above show the raw values.
+      </p>
     </div>
   );
 }

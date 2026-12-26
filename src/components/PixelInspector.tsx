@@ -186,15 +186,15 @@ export function PixelInspector({
             flex-wrap
             items-center
             justify-center
-            gap-3
+            gap-2
           "
           >
             {/* RGB input */}
             <div className="flex flex-col items-center gap-2">
               <div
                 className="
-                h-12
-                w-12
+                h-10
+                w-10
                 rounded-lg
                 border
                 border-slate-600
@@ -222,8 +222,8 @@ export function PixelInspector({
             <div className="flex flex-col items-center gap-2">
               <div
                 className="
-                h-12
-                w-12
+                h-10
+                w-10
                 rounded-lg
                 border
                 border-slate-600
@@ -246,11 +246,11 @@ export function PixelInspector({
             <span className="text-slate-400">{"("}</span>
             <span className="text-red-400">{r}</span>
 
-            <span className="text-slate-400">{" + "}</span>
+            <span className="text-slate-400">{"+"}</span>
 
             <span className="text-green-400">{g}</span>
 
-            <span className="text-slate-400">{" + "}</span>
+            <span className="text-slate-400">{"+"}</span>
 
             <span className="text-blue-400">{b}</span>
 

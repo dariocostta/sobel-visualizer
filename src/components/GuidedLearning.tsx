@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { MathExpression } from "./MathExpression";
 
 type GuidedLearningProps = {
   step: number;
@@ -6,39 +7,41 @@ type GuidedLearningProps = {
   onClose: () => void;
 };
 
-const steps = [
+const steps: {
+  title: string;
+  text: string;
+  formula?: string;
+  hint?: string;
+  anchor: string;
+}[] = [
   {
     title: "Convert the image to grayscale",
     text: "The first step is converting each pixel to grayscale. Sobel measures brightness changes, so the red, green, and blue channels are combined into one intensity value.",
-    formula: "gray = (R + G + B) / 3",
+    formula: String.raw`\text{gray} = \frac{\textcolor{#f87171}{R} + \textcolor{#4ade80}{G} + \textcolor{#60a5fa}{B}}{3}`,
     hint: "Drag the comparison divider to see the color image become grayscale.",
     anchor: "grayscale",
   },
   {
     title: "Sobel kernels",
     text: "Two 3 × 3 kernels compare brightness across a pixel in perpendicular directions. Their opposite weights reveal edges.",
-    formula: "Gx: vertical edges  ·  Gy: horizontal edges",
-    hint: "Compare the positive and negative weights in each kernel.",
     anchor: "kernels",
   },
   {
     title: "Convolution",
     text: "Each of the nine nearby grayscale values is multiplied by its matching kernel weight.",
-    formula: "Gx = Σ(neighbor × Gx weight)",
+    formula: String.raw`\textcolor{#93c5fd}{G_x} = \sum_{i=1}^{9} \text{neighbor}_i \times \textcolor{#93c5fd}{\text{Gx weight}_i}`,
     hint: "Select another pixel and watch the neighborhood and sums change.",
     anchor: "convolution",
   },
   {
     title: "Magnitude and direction",
     text: "Gx and Gy describe brightness change in two directions. Together, they give the edge strength and the direction of that change.",
-    formula: "magnitude = √(Gx² + Gy²)  ·  direction = atan2(Gy, Gx)",
-    hint: "Compare a strong edge with a smooth area in the image.",
     anchor: "magnitude",
   },
   {
     title: "Thresholding",
     text: "Raw magnitudes are mapped to visible values from 0 to 255. The lower threshold removes weak edges; the upper sets where edges reach white.",
-    formula: "display = ((value − lower) / (upper − lower)) × 255",
+    formula: String.raw`\text{display} = \frac{\text{value} - \text{lower}}{\text{upper} - \text{lower}} \times 255`,
     hint: "Adjust the thresholds and press Apply to see the output change.",
     anchor: "threshold",
   },
@@ -218,13 +221,17 @@ export function GuidedLearning({
         {current.text}
       </p>
 
-      <div className="mt-2 rounded-md border border-cyan-500/20 bg-cyan-950/30 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-cyan-100 sm:text-xs">
-        {current.formula}
-      </div>
+      {current.formula && (
+        <div className="mt-2 rounded-md border border-cyan-500/20 bg-cyan-950/30 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-cyan-100 sm:text-xs">
+          <MathExpression expression={current.formula} displayMode />
+        </div>
+      )}
 
-      <p className="mt-2 text-[11px] leading-relaxed text-amber-200 sm:text-xs">
-        <span className="font-semibold">Try it:</span> {current.hint}
-      </p>
+      {current.hint && (
+        <p className="mt-2 text-[11px] leading-relaxed text-amber-200 sm:text-xs">
+          <span className="font-semibold">Try it:</span> {current.hint}
+        </p>
+      )}
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-800 pt-2">
         <button

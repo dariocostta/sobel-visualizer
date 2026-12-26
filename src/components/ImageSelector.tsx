@@ -334,7 +334,7 @@ export function ImageSelector({
       </div>
 
       {cropAvailable && (
-        <div className="mt-1 shrink-0 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1">
+        <div className="mt-1 shrink-0 rounded-lg bg-slate-900 px-2 py-1">
           <div className="mb-1 flex items-center justify-between text-[11px] text-slate-400">
             <span>{cropAxis === "x" ? "Left" : "Top"}</span>
 

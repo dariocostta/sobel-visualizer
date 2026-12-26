@@ -26,7 +26,7 @@ type OriginalImagePanelProps = {
   showGrayscaleComparison?: boolean;
   onCloseGrayscaleComparison: () => void;
   guidedActive?: boolean;
-  onStartGuidedLearning?: () => void;
+  onToggleGuidedLearning?: () => void;
 };
 
 export function OriginalImagePanel({
@@ -47,7 +47,7 @@ export function OriginalImagePanel({
   showGrayscaleComparison = false,
   onCloseGrayscaleComparison,
   guidedActive = false,
-  onStartGuidedLearning,
+  onToggleGuidedLearning,
 }: OriginalImagePanelProps) {
   function handleUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -68,13 +68,14 @@ export function OriginalImagePanel({
           highlighted={highlighted}
           action={
             <div className="flex flex-wrap items-center justify-end gap-2">
-              {!guidedActive && onStartGuidedLearning && (
+              {onToggleGuidedLearning && (
                 <button
                   type="button"
-                  onClick={onStartGuidedLearning}
+                  aria-expanded={guidedActive}
+                  onClick={onToggleGuidedLearning}
                   className="tactile-button rounded-lg border border-blue-500/50 bg-blue-950 px-3 py-2 text-xs font-semibold text-blue-200 sm:text-sm"
                 >
-                  Guided tour
+                  {guidedActive ? "End guided tour" : "Guided tour"}
                 </button>
               )}
 

@@ -1,6 +1,5 @@
 import type { ImageAnalysis } from "../../types/imageAnalysis";
 import { CollapsiblePanel } from "../panels/CollapsiblePanel";
-import { GradientDirection } from "../GradientDirection";
 import { NeighborhoodGrid } from "../NeighborhoodGrid";
 import { SobelCalculation } from "../SobelCalculation";
 
@@ -60,20 +59,22 @@ export function SobelExplanationPanel({
                       : ""
                 }`}
               >
-                <div className="text-xs text-slate-400">
-                  3 × 3 grayscale neighborhood
+                <div className="text-xs font-semibold text-slate-300">
+                  Neighborhood
                 </div>
 
                 <NeighborhoodGrid values={neighborhood} />
+
+                <div className="text-xs text-slate-400">3 × 3 grayscale</div>
               </div>
 
-              {currentPixel && analysis && (
-                <GradientDirection
-                  direction={currentPixel.direction}
-                  magnitude={currentPixel.magnitude}
-                  maxMagnitude={analysis.maxMagnitude}
-                />
-              )}
+              {/* {currentPixel && analysis && ( */}
+              {/*   <GradientDirection */}
+              {/*     direction={currentPixel.direction} */}
+              {/*     magnitude={currentPixel.magnitude} */}
+              {/*     maxMagnitude={analysis.maxMagnitude} */}
+              {/*   /> */}
+              {/* )} */}
             </div>
           )}
 
@@ -85,6 +86,7 @@ export function SobelExplanationPanel({
               gy={currentPixel.gy}
               magnitude={currentPixel.magnitude}
               direction={currentPixel.direction}
+              maxMagnitude={analysis?.maxMagnitude ?? 0}
             />
           )}
         </div>

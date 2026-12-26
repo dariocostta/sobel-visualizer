@@ -71,10 +71,15 @@ export function HomePage() {
           showGrayscaleComparison={isGrayscaleComparisonOpen}
           onCloseGrayscaleComparison={() => setIsGrayscaleComparisonOpen(false)}
           guidedActive={guidedStep !== null}
-          onStartGuidedLearning={() => {
-            setIsInspectorCollapsed(false);
-            setGuidedStep(0);
-            setIsGrayscaleComparisonOpen(true);
+          onToggleGuidedLearning={() => {
+            if (guidedStep !== null) {
+              setGuidedStep(null);
+              setIsGrayscaleComparisonOpen(false);
+            } else {
+              setIsInspectorCollapsed(false);
+              setGuidedStep(0);
+              setIsGrayscaleComparisonOpen(true);
+            }
           }}
         />
 
