@@ -37,18 +37,18 @@ export function HomePage() {
     : [];
 
   return (
-    <main className="mx-auto p-2 sm:p-3">
+    <main className="mx-auto p-2 sm:p-3 min-[1281px]:flex min-[1281px]:h-screen min-[1281px]:flex-col min-[1281px]:overflow-hidden">
       {visualizer.error && (
         <div
           role="alert"
-          className="mb-3 rounded-lg border border-red-500/40 bg-red-950 px-4 py-3 text-sm text-red-200"
+          className="mb-3 rounded-lg border border-red-500/40 bg-red-950 px-4 py-3 text-sm text-red-200 min-[1281px]:shrink-0"
         >
           {visualizer.error}
         </div>
       )}
 
       <div
-        className={`grid min-h-0 grid-cols-1 gap-3 overflow-x-hidden overflow-y-visible transition-[grid-template-columns] duration-300 ease-in-out xl:h-[calc(100vh-1rem)] xl:overflow-hidden xl:overflow-y-hidden ${
+        className={`grid min-h-0 grid-cols-1 gap-3 overflow-x-hidden overflow-y-visible transition-[grid-template-columns] duration-300 ease-in-out xl:h-[calc(100vh-1rem)] xl:overflow-hidden xl:overflow-y-hidden min-[1281px]:h-auto min-[1281px]:min-h-0 min-[1281px]:flex-1 ${
           isInspectorCollapsed
             ? "xl:grid-cols-[minmax(0,8fr)_minmax(0,1fr)_minmax(0,15fr)]"
             : "xl:grid-cols-[minmax(0,8fr)_minmax(0,6fr)_minmax(0,10fr)]"

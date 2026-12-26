@@ -95,7 +95,7 @@ export function OriginalImagePanel({
             </div>
           }
         >
-          <div className="grid h-auto min-h-0 grid-cols-1 grid-rows-[minmax(420px,auto)_minmax(240px,auto)] gap-2 sm:grid-rows-[minmax(520px,auto)_minmax(280px,auto)] xl:h-full xl:grid-rows-[minmax(0,5fr)_minmax(0,4fr)]">
+          <div className="grid h-auto min-h-0 grid-cols-1 grid-rows-[minmax(420px,auto)_minmax(240px,auto)] gap-2 sm:grid-rows-[minmax(520px,auto)_minmax(280px,auto)] xl:h-full xl:grid-rows-[minmax(0,5fr)_minmax(0,4fr)] min-[1281px]:grid-rows-[minmax(0,4fr)_minmax(0,5fr)]">
             <div className="min-h-[420px] sm:min-h-[520px] xl:min-h-0">
               {analysis && (
                 <LoadingOverlay active={isLoading}>
@@ -125,7 +125,7 @@ export function OriginalImagePanel({
                 Selected pixel
               </h3>
               {currentPixel && (
-                <div className="h-full min-h-0 overflow-visible">
+                <div className="h-11/12 min-h-0 overflow-hidden">
                   <PixelInspector
                     x={selectedPixel.x}
                     y={selectedPixel.y}

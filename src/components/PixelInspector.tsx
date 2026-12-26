@@ -18,21 +18,18 @@ function Channel({ label, value, color }: ChannelProps) {
   const percentage = Math.max(0, Math.min(100, (value / 255) * 100));
 
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className="flex min-w-0 items-center gap-2">
       <div
         className="
           flex
           h-6
           w-6
-          sm:h-8
-          sm:w-8
+          sm:h-7
+          sm:w-7
           shrink-0
           items-center
           justify-center
           rounded-[10px]
-          border
-          border-slate-700
-          bg-slate-950
           text-sm
           font-bold
         "
@@ -82,26 +79,15 @@ export function PixelInspector({
   const grayPercentage = (grayscale / 255) * 100;
 
   return (
-    <div className="min-w-0 space-y-1.5 sm:space-y-3">
+    <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 p-2">
       {/* Position and grayscale */}
-      <div className="grid grid-cols-4 gap-2 sm:gap-3">
-        <div
-          className="
-            min-w-0
-            rounded-lg
-            border
-            border-slate-700
-            bg-slate-950
-            p-2
-            sm:p-3
-            col-span-1
-          "
-        >
-          <div className="mb-1 text-[10px] text-slate-400 sm:mb-2 sm:text-xs">
+      <div className="grid grid-cols-8 items-start gap-2 sm:gap-3">
+        <div className="col-span-3 min-w-0">
+          <div className="mb-1 text-sm font-semibold text-slate-200">
             Position
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-1 font-mono text-sm font-bold sm:gap-2 sm:text-lg">
+          <div className="flex flex-wrap items-center justify-center gap-1 font-mono text-sm font-bold sm:gap-2 sm:text-base">
             <span className="text-blue-400">{x}</span>
 
             <span className="text-slate-600">,</span>
@@ -109,20 +95,11 @@ export function PixelInspector({
             <span className="text-purple-400">{y}</span>
           </div>
         </div>
-        <div
-          className="
-          min-w-0
-          rounded-lg
-          border
-          border-slate-700
-          bg-slate-950
-          p-2
-          sm:p-3
-          col-span-3
-                  "
-        >
-          <div className="mb-1.5 flex items-center justify-between sm:mb-3">
-            <span className="text-xs text-slate-400">Grayscale</span>
+        <div className="col-span-5 min-w-0">
+          <div className="mb-1.5 flex items-center justify-between sm:mb-2">
+            <span className="text-sm font-semibold text-slate-200">
+              Grayscale
+            </span>
 
             <span className="font-mono text-sm font-bold text-cyan-400">
               {grayscale}
@@ -133,7 +110,7 @@ export function PixelInspector({
             className="
             relative
             h-4
-            sm:h-5
+            sm:h-4
             rounded-md
             border
             border-slate-700
@@ -165,7 +142,7 @@ export function PixelInspector({
             />
           </div>
 
-          <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500 sm:mt-2 sm:text-xs">
+          <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500 sm:mt-1 sm:text-xs">
             <span>0</span>
             <span>128</span>
             <span>255</span>
@@ -173,26 +150,16 @@ export function PixelInspector({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      <div className="grid min-h-0 flex-1 grid-cols-2 items-center gap-2 border-t border-slate-800 pt-3 sm:gap-3">
         {/* RGB channels */}
-        <div
-          className="
-          min-w-0
-          rounded-lg
-          border
-          border-slate-700
-          bg-slate-950
-          p-2
-          sm:p-3
-        "
-        >
-          <div className="mb-2 flex items-center justify-between sm:mb-4">
-            <span className="text-xs text-slate-400">RGB</span>
+        <div className="min-w-0">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-sm font-semibold text-slate-200">RGB</span>
 
             <span className="font-mono text-xs text-slate-500">0–255</span>
           </div>
 
-          <div className="space-y-1.5 sm:space-y-3">
+          <div className="space-y-1.5 sm:space-y-2">
             <Channel label="R" value={r} color="#f87171" />
 
             <Channel label="G" value={g} color="#4ade80" />
@@ -205,15 +172,13 @@ export function PixelInspector({
         <div
           className={`
           min-w-0
-          rounded-lg
-          border
-          border-slate-700
-          bg-slate-950
-          p-3
+          border-l border-slate-800 pl-2 sm:pl-3
           ${highlighted ? "ring-2 ring-cyan-400/80 ring-offset-2 ring-offset-slate-950" : ""}
         `}
         >
-          <div className="mb-4 text-xs text-slate-400">RGB → Grayscale</div>
+          <div className="mb-2 text-sm font-semibold text-slate-200">
+            RGB → Grayscale
+          </div>
 
           <div
             className="
@@ -228,8 +193,8 @@ export function PixelInspector({
             <div className="flex flex-col items-center gap-2">
               <div
                 className="
-                h-14
-                w-14
+                h-12
+                w-12
                 rounded-lg
                 border
                 border-slate-600
@@ -257,8 +222,8 @@ export function PixelInspector({
             <div className="flex flex-col items-center gap-2">
               <div
                 className="
-                h-14
-                w-14
+                h-12
+                w-12
                 rounded-lg
                 border
                 border-slate-600
@@ -276,17 +241,7 @@ export function PixelInspector({
 
           {/* Numerical calculation */}
           <div
-            className="
-            mt-4
-            rounded-md
-            border
-            border-slate-800
-            bg-slate-900
-            p-2
-            text-center
-            font-mono
-            text-xs
-          "
+            className="mt-2 text-center font-mono text-xs"
           >
             <span className="text-slate-400">{"("}</span>
             <span className="text-red-400">{r}</span>

@@ -47,7 +47,7 @@ export function CollapsiblePanel({
         <span
           className="
             whitespace-nowrap
-            text-sm
+            text-xl
             font-bold
             xl:[writing-mode:vertical-rl]
             xl:rotate-180

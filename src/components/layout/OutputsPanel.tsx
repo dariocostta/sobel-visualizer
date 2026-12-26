@@ -120,7 +120,7 @@ export function OutputsPanel({
                 />
               </div>
 
-              <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-3">
+              <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
                 <label className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800 p-2">
                   <input
                     type="checkbox"
@@ -131,15 +131,11 @@ export function OutputsPanel({
                         discardAboveUpper: event.target.checked,
                       })
                     }
-                    className="h-4 w-4 shrink-0 accent-blue-500"
+                    className="h-5 w-4 shrink-0 accent-blue-500"
                   />
 
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold">
-                      Discard very strong values
-                    </span>
-
-                    <span className="block text-xs text-slate-400">
+                    <span className="block text-sm">
                       Set pixels above the upper threshold to black.
                     </span>
                   </span>
