@@ -1,3 +1,12 @@
+/**
+ * @file src/components/PixelInspector.tsx
+ * Displays coordinates and RGB/grayscale values for a selected pixel.
+ *
+ * @prop x/y Pixel coordinates.
+ * @prop r/g/b Pixel RGB channels.
+ * @prop gray Pixel grayscale value.
+ * @prop highlighted Applies the guided-learning highlight style.
+ */
 type PixelInspectorProps = {
   x: number;
   y: number;

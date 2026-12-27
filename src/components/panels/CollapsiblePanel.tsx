@@ -1,3 +1,12 @@
+/**
+ * @file src/components/panels/CollapsiblePanel.tsx
+ * Renders panel content or a collapsed toggle based on panel state.
+ *
+ * @prop title Panel heading.
+ * @prop collapsed Controls whether the panel is collapsed.
+ * @prop onToggle Toggles the collapsed state.
+ * @prop children Expanded panel content.
+ */
 type CollapsiblePanelProps = {
   title: string;
   collapsed: boolean;

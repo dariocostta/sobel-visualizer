@@ -1,3 +1,11 @@
+/**
+ * @file src/components/layout/SobelExplanationPanel.tsx
+ * Displays Sobel calculations for the selected pixel and current learning stage.
+ *
+ * @prop analysis/selectedPixel/neighborhood Selected analysis and 3x3 neighborhood data.
+ * @prop collapsed/onToggle Controls the inspector panel state.
+ * @prop stage Current guided-learning stage.
+ */
 import type { ImageAnalysis } from "../../types/imageAnalysis";
 import { CollapsiblePanel } from "../panels/CollapsiblePanel";
 import { NeighborhoodGrid } from "../NeighborhoodGrid";
@@ -67,14 +75,6 @@ export function SobelExplanationPanel({
 
                 <div className="text-xs text-slate-400">3 × 3 grayscale</div>
               </div>
-
-              {/* {currentPixel && analysis && ( */}
-              {/*   <GradientDirection */}
-              {/*     direction={currentPixel.direction} */}
-              {/*     magnitude={currentPixel.magnitude} */}
-              {/*     maxMagnitude={analysis.maxMagnitude} */}
-              {/*   /> */}
-              {/* )} */}
             </div>
           )}
 

@@ -1,3 +1,12 @@
+/**
+ * @file src/hooks/useSobelVisualizer.ts
+ * Coordinates image loading, Sobel analysis, crop/selection state, thresholds,
+ * asynchronous output rebuilding, and object-URL lifecycle.
+ *
+ * @param defaultImageUrl Initial image URL.
+ * @returns Visualizer state and actions for loading, selection, cropping,
+ * and rebuilding processed outputs.
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 import {

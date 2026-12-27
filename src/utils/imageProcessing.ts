@@ -1,3 +1,17 @@
+/**
+ * @file src/utils/imageProcessing.ts
+ * Prepares the scaled source image and builds all generated Sobel output URLs.
+ *
+ * buildProcessedImages(result, settings) creates gray, Gx, Gy, magnitude,
+ * and direction object URLs.
+ * prepareVisualImage(image, position, settings) scales/crops the source,
+ * runs Sobel analysis, and creates the source plus processed object URLs.
+ *
+ * @param result Current image analysis used to generate processed images.
+ * @param settings Lower/upper thresholds and upper-discard behavior.
+ * @param image Source HTMLImageElement.
+ * @param position Normalized crop position.
+ */
 import { computeSobel } from "../algorithms/sobel";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 import type { ProcessedImage } from "../types/image";
@@ -22,7 +36,7 @@ export type OutputSettings = {
 };
 
 export const INITIAL_OUTPUT_SETTINGS: OutputSettings = {
-  lowerThreshold: 5,
+  lowerThreshold: 50,
   upperThreshold: 255,
   discardAboveUpper: false,
 };

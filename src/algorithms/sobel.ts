@@ -1,3 +1,11 @@
+/**
+ * @file src/algorithms/sobel.ts
+ * Computes grayscale, horizontal/vertical gradients, magnitude, direction,
+ * and RGB data for each pixel in an ImageData.
+ *
+ * @param imageData Source pixels and dimensions.
+ * @returns ImageAnalysis with the computed Sobel data.
+ */
 import { getPixelIndex } from "../utils/canvas";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 

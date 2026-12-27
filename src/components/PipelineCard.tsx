@@ -1,3 +1,13 @@
+/**
+ * @file src/components/PipelineCard.tsx
+ * Renders a labeled pipeline image card with optional highlighting and expansion.
+ *
+ * @prop title Card label.
+ * @prop imageUrl Image object URL.
+ * @prop highlighted Applies the active guided-learning style.
+ * @prop displayCrop Defines the source crop used for display.
+ * @prop onExpand Receives title and imageUrl when the card is expanded.
+ */
 import type { DisplayCrop } from "../utils/canvas";
 import { getDisplayObjectPosition } from "../utils/canvas";
 import { safeFileName } from "../utils/fileName";

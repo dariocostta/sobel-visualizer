@@ -1,3 +1,15 @@
+/**
+ * @file src/components/layout/OriginalImagePanel.tsx
+ * Combines the source image selector, upload controls, and grayscale comparison.
+ *
+ * @prop analysis Selected image analysis data.
+ * @prop originalUrl/grayscaleUrl Source and grayscale object URLs.
+ * @prop selectedPixel Current selected pixel.
+ * @prop isLoading/crop state Loading, crop availability, and visual crop values.
+ * @prop error Upload or processing error shown below the upload button.
+ * @prop callbacks onSelect, onCropPositionChange, and onUpload handle interactions.
+ * @prop comparison/highlight flags Control guided-learning and comparison UI.
+ */
 import type { ChangeEvent } from "react";
 import type { ImageAnalysis } from "../../types/imageAnalysis";
 import type { CropAxis } from "../../hooks/useSobelVisualizer";
@@ -13,6 +25,7 @@ type OriginalImagePanelProps = {
   originalUrl: string;
   selectedPixel: { x: number; y: number };
   isLoading: boolean;
+  error?: string | null;
   cropAvailable: boolean;
   cropAxis: CropAxis | null;
   cropPosition: number;
@@ -34,6 +47,7 @@ export function OriginalImagePanel({
   originalUrl,
   selectedPixel,
   isLoading,
+  error,
   cropAvailable,
   cropAxis,
   cropPosition,
@@ -79,20 +93,51 @@ export function OriginalImagePanel({
                 </button>
               )}
 
-              <label
-                htmlFor="image-upload"
-                className="tactile-button cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold"
-              >
-                Upload image
-              </label>
+              <div className="relative">
+                <label
+                  htmlFor="image-upload"
+                  className="tactile-button cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold"
+                >
+                  Upload image
+                </label>
 
-              <input
-                id="image-upload"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={handleUpload}
-                className="hidden"
-              />
+                <input
+                  id="image-upload"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleUpload}
+                  className="hidden"
+                />
+
+                {error && (
+                  <div
+                    role="alert"
+                    className="absolute right-0 top-full z-30 mt-2 w-72 rounded-lg border border-red-500/40 bg-slate-950 p-3 text-left shadow-[0_12px_30px_rgba(2,6,23,0.55)]"
+                  >
+                    <div className="flex gap-2">
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-red-300"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path strokeLinecap="round" d="M12 7v6m0 4h.01" />
+                      </svg>
+                      <div>
+                        <p className="text-sm font-semibold text-red-200">
+                          {error}
+                        </p>
+                        <p className="mt-1 text-xs leading-5 text-slate-400">
+                          Try uploading a different PNG, JPG, or WEBP image.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           }
         >

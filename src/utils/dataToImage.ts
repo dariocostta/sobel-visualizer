@@ -1,3 +1,18 @@
+/**
+ * @file src/utils/dataToImage.ts
+ * Converts analysis fields and threshold settings into renderable ImageData,
+ * plus gradient direction into RGB values.
+ *
+ * directionToRgb(direction, magnitude, maxMagnitude) converts direction and
+ * magnitude to an RGB object.
+ * grayToImageData(result) creates a grayscale ImageData.
+ * magnitudeToImageData(result, lower, upper, discardAboveUpper) creates
+ * thresholded magnitude output.
+ * gxToImageData/gyToImageData(result, lower, upper, discardAboveUpper)
+ * create thresholded horizontal/vertical gradient output.
+ * directionToImageData(result, lower, upper, discardAboveUpper) creates
+ * thresholded direction color output.
+ */
 import type { ImageAnalysis } from "../types/imageAnalysis";
 
 function magnitudeToPixelValue(

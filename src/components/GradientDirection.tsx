@@ -1,3 +1,11 @@
+/**
+ * @file src/components/GradientDirection.tsx
+ * Renders a direction-colored, magnitude-scaled gradient arrow.
+ *
+ * @prop direction Gradient angle in radians.
+ * @prop magnitude Strength of the selected pixel's edge.
+ * @prop maxMagnitude Largest magnitude used to scale the arrow.
+ */
 import { directionToRgb } from "../utils/dataToImage";
 
 type GradientDirectionProps = {

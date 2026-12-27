@@ -1,3 +1,12 @@
+/**
+ * @file src/components/ImageComparisonDialog.tsx
+ * Compares original and result images with a draggable split overlay.
+ *
+ * @prop title Dialog and result image label.
+ * @prop originalUrl Object URL for the original image.
+ * @prop resultUrl Object URL for the processed image.
+ * @prop onClose Closes the comparison dialog.
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { safeFileName } from "../utils/fileName";
 

@@ -1,3 +1,13 @@
+/**
+ * @file src/components/layout/OutputsPanel.tsx
+ * Renders Sobel output cards and threshold controls for processed images.
+ *
+ * @prop analysis/processed Analysis data and generated output URLs.
+ * @prop settings/setSettings Current threshold configuration and local updater.
+ * @prop isLoadingOutputs Displays output loading state.
+ * @prop onApply Builds processed images with the supplied settings.
+ * @prop stage/originalUrl/displayCrop Guided stage and image presentation values.
+ */
 import { useState } from "react";
 import type { ImageAnalysis } from "../../types/imageAnalysis";
 import type { ProcessedImage } from "../../types/image";

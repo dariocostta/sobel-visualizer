@@ -1,3 +1,18 @@
+/**
+ * @file src/utils/canvas.ts
+ * Provides canvas, image loading, crop, ImageData, object URL, and pixel-index
+ * helpers used by the visualizer.
+ *
+ * getDisplayObjectPosition(displayCrop) converts crop bounds to CSS position.
+ * getDisplayCrop(image, position) creates the display crop for a 1.5 ratio.
+ * loadImageFile(file) loads an uploaded File as an HTMLImageElement.
+ * loadImageFromUrl(url) loads an image URL as an HTMLImageElement.
+ * getImageData(canvas) reads pixels from a canvas.
+ * putImageData(canvas, imageData) writes pixels to a canvas.
+ * canvasToObjectURL(canvas) creates a PNG object URL.
+ * getPixelIndex(x, y, width) calculates an RGBA byte offset.
+ * prepareScaledCanvas(image, position) draws a cropped/scaled source image.
+ */
 type PreparedCanvas = {
   canvas: HTMLCanvasElement;
   cropAvailable: boolean;

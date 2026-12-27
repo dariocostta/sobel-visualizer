@@ -1,3 +1,11 @@
+/**
+ * @file src/hooks/useImageAssetRegistry.ts
+ * Owns original and processed object URLs and revokes stale assets.
+ *
+ * @returns originalUrl/processed Current assets.
+ * @returns replaceAll/replaceProcessed Replaces asset sets.
+ * @returns revokeStaleUrls Revokes assets rejected by an asynchronous update.
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ProcessedImage } from "../types/image";
 import type { PreparedVisualImage } from "../utils/imageProcessing";

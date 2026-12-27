@@ -1,3 +1,12 @@
+/**
+ * @file src/components/ImageSelector.tsx
+ * Displays the source image, crop controls, and interactive pixel selector.
+ *
+ * @prop imageUrl/analysis/selected coordinates Source image and selected analysis data.
+ * @prop cropAvailable/cropAxis/cropPosition/displayCrop Crop behavior and visual position.
+ * @prop onCropPositionChange Updates the crop position.
+ * @prop onSelect Updates the selected pixel coordinates.
+ */
 import { useEffect, useRef, useState } from "react";
 import type { ImageAnalysis } from "../types/imageAnalysis";
 import type { CropAxis } from "../hooks/useSobelVisualizer";

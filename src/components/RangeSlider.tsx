@@ -1,3 +1,11 @@
+/**
+ * @file src/components/RangeSlider.tsx
+ * Renders linked lower and upper range controls.
+ *
+ * @prop min/max Slider bounds.
+ * @prop lowerValue/upperValue Current selected bounds.
+ * @prop onLowerChange/onUpperChange Update the selected lower or upper bound.
+ */
 import { useState } from "react";
 
 type RangeSliderProps = {

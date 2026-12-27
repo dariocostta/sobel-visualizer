@@ -1,3 +1,11 @@
+/**
+ * @file src/components/GuidedLearning.tsx
+ * Displays a guided, step-by-step Sobel learning overlay and stage controls.
+ *
+ * @prop step Current lesson step.
+ * @prop onStepChange Moves to a selected lesson step.
+ * @prop onClose Closes guided learning.
+ */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MathExpression } from "./MathExpression";
 

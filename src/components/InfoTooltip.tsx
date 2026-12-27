@@ -1,3 +1,10 @@
+/**
+ * @file src/components/InfoTooltip.tsx
+ * Renders an accessible, viewport-aware tooltip for supporting information.
+ *
+ * @prop text Tooltip content.
+ * @prop label Accessible label for the tooltip button.
+ */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";

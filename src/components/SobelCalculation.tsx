@@ -1,3 +1,15 @@
+/**
+ * @file src/components/SobelCalculation.tsx
+ * Explains Sobel convolution, magnitude, gradient direction, and thresholding
+ * for a selected 3x3 pixel neighborhood.
+ *
+ * @prop neighborhood 3x3 grayscale pixel values.
+ * @prop gx/gy Horizontal and vertical Sobel sums.
+ * @prop magnitude Combined gradient magnitude.
+ * @prop direction Gradient angle in radians.
+ * @prop maxMagnitude Largest magnitude used for display scaling.
+ * @prop stage Optional guided-learning stage.
+ */
 import { directionToRgb } from "../utils/dataToImage";
 import { GradientDirection } from "./GradientDirection";
 import { InfoTooltip } from "./InfoTooltip";
@@ -161,7 +173,7 @@ function MagnitudeCalculation({
                 <MathExpression
                   expression={`\\textcolor{${GY_MATH_COLOR}}{G_y}`}
                 />{" "}
-                are raw sums; magnitude combines them geometrically.
+                are raw sums, magnitude combines them geometrically.
               </>
             }
           />
@@ -214,14 +226,13 @@ function DirectionCalculation({
             className="font-semibold transition-[color] duration-300"
             style={{ color }}
           >
-            Direction (D)
+            Direction
           </span>
           <InfoTooltip
             label="Explain gradient direction"
             text={
               <>
-                Direction of the brightness change. The angle describes edge
-                direction. It is calculated with{" "}
+                Gradient Direction, which way the image gets brighter most rapidly from this pixel. It is calculated with{" "}
                 <MathExpression
                   expression={`\\operatorname{atan2}(\\textcolor{${GY_MATH_COLOR}}{G_y}, \\textcolor{${GX_MATH_COLOR}}{G_x})`}
                 />

@@ -1,3 +1,10 @@
+/**
+ * @file src/pages/HomePage.tsx
+ * Coordinates page state and composes the source, Sobel calculation, output,
+ * and guided-learning panels.
+ *
+ * @returns The main visualizer page; receives no component props.
+ */
 import { useState } from "react";
 import defaultImage from "../assets/default.jpg";
 import { useSobelVisualizer } from "../hooks/useSobelVisualizer";
@@ -38,15 +45,6 @@ export function HomePage() {
 
   return (
     <main className="mx-auto p-2 sm:p-3 min-[1281px]:flex min-[1281px]:h-screen min-[1281px]:flex-col min-[1281px]:overflow-hidden">
-      {visualizer.error && (
-        <div
-          role="alert"
-          className="mb-3 rounded-lg border border-red-500/40 bg-red-950 px-4 py-3 text-sm text-red-200 min-[1281px]:shrink-0"
-        >
-          {visualizer.error}
-        </div>
-      )}
-
       <div
         className={`grid min-h-0 grid-cols-1 gap-3 overflow-x-hidden overflow-y-visible transition-[grid-template-columns] duration-300 ease-in-out xl:h-[calc(100vh-1rem)] xl:overflow-hidden xl:overflow-y-hidden min-[1281px]:h-auto min-[1281px]:min-h-0 min-[1281px]:flex-1 ${
           isInspectorCollapsed
@@ -59,6 +57,7 @@ export function HomePage() {
           originalUrl={visualizer.originalUrl}
           selectedPixel={visualizer.selectedPixel}
           isLoading={visualizer.isLoadingImage}
+          error={visualizer.error}
           cropAvailable={visualizer.cropAvailable}
           cropAxis={visualizer.cropAxis}
           cropPosition={visualizer.cropPosition}
