@@ -68,7 +68,7 @@ export function SobelExplanationPanel({
                 }`}
               >
                 <div className="text-xs font-semibold text-slate-300">
-                  Neighborhood
+                  Neighborhood (A)
                 </div>
 
                 <NeighborhoodGrid values={neighborhood} />

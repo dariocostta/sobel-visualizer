@@ -37,7 +37,7 @@ const steps: {
   {
     title: "Convolution",
     text: "Each of the nine nearby grayscale values is multiplied by its matching kernel weight.",
-    formula: String.raw`\textcolor{#93c5fd}{G_x} = \sum_{i=1}^{9} \text{neighbor}_i \times \textcolor{#93c5fd}{\text{Gx weight}_i}`,
+    formula: String.raw`\begin{aligned} \textcolor{#93c5fd}{G_x} &= \sum_{i=1}^{9} A_i \times \textcolor{#93c5fd}{(K_x)_i} \\ &= \sum(A \odot \textcolor{#93c5fd}{K_x}) \end{aligned}`,
     hint: "Select another pixel and watch the neighborhood and sums change.",
     anchor: "convolution",
   },
@@ -48,7 +48,7 @@ const steps: {
   },
   {
     title: "Thresholding",
-    text: "Raw magnitudes are mapped to visible values from 0 to 255. The lower threshold removes weak edges; the upper sets where edges reach white.",
+    text: "Raw magnitudes are mapped to visible values from 0 to 255. The lower threshold removes weak edges, the upper sets where edges reach white.",
     formula: String.raw`\text{display} = \frac{\text{value} - \text{lower}}{\text{upper} - \text{lower}} \times 255`,
     hint: "Adjust the thresholds and press Apply to see the output change.",
     anchor: "threshold",

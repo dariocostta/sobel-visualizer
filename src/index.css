@@ -55,11 +55,13 @@
 }
 
 .math-expression .katex {
-  font-size: 1.1em;
+  font-size: 1.18em;
 }
 
 .guided-learning-equation .katex-display {
+  padding: 6px;
   margin: 0;
+  font-size: 1.2em;
   overflow-x: auto;
   overflow-y: hidden;
 }

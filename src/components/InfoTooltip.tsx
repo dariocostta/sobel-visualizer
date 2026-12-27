@@ -121,7 +121,7 @@ export function InfoTooltip({ text, label }: InfoTooltipProps) {
             ref={tooltipRef}
             id={tooltipId}
             role="tooltip"
-            className="info-tooltip-enter fixed z-100 w-56 rounded-[10px] border border-slate-600/90 bg-slate-950/98 p-3 text-left text-sm leading-relaxed text-slate-200 shadow-[0_14px_36px_rgba(2,6,23,0.48)] backdrop-blur-md"
+            className="info-tooltip-enter fixed z-100 w-56 rounded-[10px] border border-slate-600/90 bg-slate-900/68 p-3 text-left text-sm leading-relaxed text-slate-200 shadow-[0_14px_36px_rgba(2,6,23,0.48)] backdrop-blur-md"
             style={{
               left: position.left,
               top: position.top,

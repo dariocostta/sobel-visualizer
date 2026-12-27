@@ -29,13 +29,13 @@ type SobelCalculationProps = {
     "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
 };
 
-const GX_KERNEL = [
+const KX_KERNEL = [
   [-1, 0, 1],
   [-2, 0, 2],
   [-1, 0, 1],
 ];
 
-const GY_KERNEL = [
+const KY_KERNEL = [
   [-1, -2, -1],
   [0, 0, 0],
   [1, 2, 1],
@@ -56,9 +56,9 @@ function MatrixCalculation({
   result: number;
   color: string;
 }) {
-  const mathResultName = resultName === "Gx" ? "G_x" : "G_y";
+  const mathResultName = resultName === "K_x" ? "G_x" : "G_y";
   const explanation =
-    resultName === "Gx"
+    resultName === "K_x"
       ? "Measures left-to-right brightness changes, highlighting vertical edges."
       : "Measures top-to-bottom brightness changes, highlighting horizontal edges.";
 
@@ -76,7 +76,7 @@ function MatrixCalculation({
           text={
             <>
               <span className="mb-2 block font-semibold text-slate-200">
-                {resultName} Sobel kernel
+                <MathExpression expression={`${resultName}`} /> Sobel kernel
               </span>
               <span className="grid grid-cols-3 gap-1 rounded-md bg-slate-900/80 p-1 text-center font-mono text-slate-200">
                 {kernel.map((row, rowIndex) =>
@@ -92,6 +92,12 @@ function MatrixCalculation({
                 )}
               </span>
               <span className="mt-2 block">{explanation}</span>
+              <span className="mt-2 block">
+                {" "}
+                <MathExpression
+                  expression={`\\textcolor{${color}}{ ${mathResultName} = \\sum(A \\odot ${resultName})  }`}
+                />
+              </span>
             </>
           }
         />
@@ -105,7 +111,7 @@ function MatrixCalculation({
             return (
               <div
                 key={`${rowIndex}-${columnIndex}`}
-                className="text-center font-mono text-[10px] tabular-nums sm:py-2 sm:text-xs"
+                className="text-center font-mono text-[12px] tabular-nums sm:py-1 xl:text-[14px]"
               >
                 <span
                   className="font-semibold"
@@ -193,9 +199,9 @@ function MagnitudeCalculation({
         </div>
 
         <div className="flex justify-center rounded-md px-2 py-1 font-mono text-sm font-bold">
-        <MathExpression
-          expression={`\\textcolor{#4ade80}{= ${magnitude.toFixed(2)}}`}
-        />
+          <MathExpression
+            expression={`\\textcolor{#4ade80}{= ${magnitude.toFixed(2)}}`}
+          />
         </div>
       </div>
     </div>
@@ -217,9 +223,7 @@ function DirectionCalculation({
     magnitude === 0 ? "rgb(80, 80, 80)" : `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
 
   return (
-    <div
-      className="rounded-[10px] bg-[#101e35]/95 p-2 shadow-[0_0_20px_2px_rgba(2,6,23,0.38)] transition-[color] duration-200 sm:p-4 min-[1281px]:h-full"
-    >
+    <div className="rounded-[10px] bg-[#101e35]/95 p-2 shadow-[0_0_20px_2px_rgba(2,6,23,0.38)] transition-[color] duration-200 sm:p-4 min-[1281px]:h-full">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
@@ -232,7 +236,8 @@ function DirectionCalculation({
             label="Explain gradient direction"
             text={
               <>
-                Gradient Direction, which way the image gets brighter most rapidly from this pixel. It is calculated with{" "}
+                Gradient Direction, which way the image gets brighter most
+                rapidly from this pixel. It is calculated with{" "}
                 <MathExpression
                   expression={`\\operatorname{atan2}(\\textcolor{${GY_MATH_COLOR}}{G_y}, \\textcolor{${GX_MATH_COLOR}}{G_x})`}
                 />
@@ -272,7 +277,9 @@ export function SobelCalculation({
             : ""
         }`}
       >
-        Applying the Sobel Kernels
+        Applying the Sobel Kernels{" "}
+        <MathExpression expression={`\\textcolor{${GX_MATH_COLOR}}{K_x}`} /> and{" "}
+        <MathExpression expression={`\\textcolor{${GY_MATH_COLOR}}{K_y}`} />
       </h3>
 
       <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2 min-[1281px]:auto-rows-fr">
@@ -286,9 +293,9 @@ export function SobelCalculation({
           }
         >
           <MatrixCalculation
-            title="Horizontal (Gx)"
-            resultName="Gx"
-            kernel={GX_KERNEL}
+            title="Horizontal"
+            resultName="K_x"
+            kernel={KX_KERNEL}
             neighborhood={neighborhood}
             result={gx}
             color="#60A5FA"
@@ -304,9 +311,9 @@ export function SobelCalculation({
           }
         >
           <MatrixCalculation
-            title="Vertical (Gy)"
-            resultName="Gy"
-            kernel={GY_KERNEL}
+            title="Vertical"
+            resultName="K_y"
+            kernel={KY_KERNEL}
             neighborhood={neighborhood}
             result={gy}
             color="#C084FC"
