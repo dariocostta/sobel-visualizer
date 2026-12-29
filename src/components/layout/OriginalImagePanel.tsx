@@ -24,6 +24,7 @@ type OriginalImagePanelProps = {
   analysis: ImageAnalysis | null;
   originalUrl: string;
   selectedPixel: { x: number; y: number };
+  pixelSelectionEnabled: boolean;
   isLoading: boolean;
   error?: string | null;
   cropAvailable: boolean;
@@ -46,6 +47,7 @@ export function OriginalImagePanel({
   analysis,
   originalUrl,
   selectedPixel,
+  pixelSelectionEnabled,
   isLoading,
   error,
   cropAvailable,
@@ -146,12 +148,14 @@ export function OriginalImagePanel({
               {analysis && (
                 <LoadingOverlay active={isLoading}>
                   <ImageSelector
+                    key={pixelSelectionEnabled ? "selecting" : "inactive"}
                     analysis={analysis}
                     imageUrl={originalUrl}
                     imageWidth={analysis.width}
                     imageHeight={analysis.height}
                     selectedX={selectedPixel.x}
                     selectedY={selectedPixel.y}
+                    pixelSelectionEnabled={pixelSelectionEnabled}
                     cropAvailable={cropAvailable}
                     cropAxis={cropAxis}
                     cropPosition={cropPosition}
@@ -163,27 +167,61 @@ export function OriginalImagePanel({
               )}
             </div>
 
-            <div
-              data-guided-target="grayscale"
-              className="mt-2 border-t border-slate-800 pt-2"
-            >
-              <h3 className="mb-1 text-sm font-bold text-slate-200">
-                Selected pixel
-              </h3>
-              {currentPixel && (
-                <div className="h-11/12 min-h-0 overflow-hidden">
-                  <PixelInspector
-                    x={selectedPixel.x}
-                    y={selectedPixel.y}
-                    r={currentPixel.r}
-                    g={currentPixel.g}
-                    b={currentPixel.b}
-                    gray={currentPixel.gray}
-                    highlighted={highlightGrayscale}
-                  />
+            {pixelSelectionEnabled ? (
+              <div
+                data-guided-target="grayscale"
+                className="central-panel-fade mt-2 border-t border-slate-800 pt-2"
+              >
+                <h3 className="mb-1 text-sm font-bold text-slate-200">
+                  Selected pixel
+                </h3>
+                {currentPixel && (
+                  <div className="h-11/12 min-h-0 overflow-hidden">
+                    <PixelInspector
+                      x={selectedPixel.x}
+                      y={selectedPixel.y}
+                      r={currentPixel.r}
+                      g={currentPixel.g}
+                      b={currentPixel.b}
+                      gray={currentPixel.gray}
+                      highlighted={highlightGrayscale}
+                    />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <section
+                aria-labelledby="about-title"
+                className="central-panel-fade grid content-center mt-2 border-t border-slate-800 pt-2"
+              >
+                <h3
+                  id="about-title"
+                  className="mb-2 text-sm font-bold text-slate-200"
+                >
+                  About
+                </h3>
+                <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
+                  Explore how grayscale conversion and Sobel kernels turn changes in
+                  brightness into edges, and see the math behind each step.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                  <a
+                    href="https://github.com/dariocostta/sobel-visualizer"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-blue-300 underline decoration-blue-300/40 underline-offset-4 hover:text-blue-200"
+                  >
+                    View on GitHub
+                  </a>
+                  <span className="text-slate-400">
+                    Made by{" "}
+                    <span className="font-semibold text-slate-200">
+                      DarioCostta
+                    </span>
+                  </span>
                 </div>
-              )}
-            </div>
+              </section>
+            )}
           </div>
         </Panel>
       </div>

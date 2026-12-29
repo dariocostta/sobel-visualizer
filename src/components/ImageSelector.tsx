@@ -20,6 +20,7 @@ type ImageSelectorProps = {
   imageHeight: number;
   selectedX: number;
   selectedY: number;
+  pixelSelectionEnabled: boolean;
   cropAvailable: boolean;
   cropAxis: CropAxis | null;
   cropPosition: number;
@@ -35,6 +36,7 @@ export function ImageSelector({
   imageHeight,
   selectedX,
   selectedY,
+  pixelSelectionEnabled,
   cropAvailable,
   cropAxis,
   cropPosition,
@@ -205,10 +207,18 @@ export function ImageSelector({
       >
         <div
           ref={selectionAreaRef}
-          role="application"
-          tabIndex={0}
-          aria-label={`Original image pixel selector. Selected pixel ${selectedX}, ${selectedY}. Use arrow keys to move.`}
-          className="relative shrink-0 cursor-crosshair overflow-visible touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+          role={pixelSelectionEnabled ? "application" : undefined}
+          tabIndex={pixelSelectionEnabled ? 0 : undefined}
+          aria-label={
+            pixelSelectionEnabled
+              ? `Original image pixel selector. Selected pixel ${selectedX}, ${selectedY}. Use arrow keys to move.`
+              : undefined
+          }
+          className={`relative shrink-0 overflow-visible ${
+            pixelSelectionEnabled
+              ? "cursor-crosshair touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+              : ""
+          }`}
           style={
             selectorSize.width > 0
               ? {
@@ -220,50 +230,64 @@ export function ImageSelector({
                   aspectRatio: "3 / 2",
                 }
           }
-          onKeyDown={(event) => {
-            let x = selectedX;
-            let y = selectedY;
+          onKeyDown={
+            pixelSelectionEnabled
+              ? (event) => {
+                  let x = selectedX;
+                  let y = selectedY;
 
-            if (event.key === "ArrowLeft") x -= 1;
-            else if (event.key === "ArrowRight") x += 1;
-            else if (event.key === "ArrowUp") y -= 1;
-            else if (event.key === "ArrowDown") y += 1;
-            else return;
+                  if (event.key === "ArrowLeft") x -= 1;
+                  else if (event.key === "ArrowRight") x += 1;
+                  else if (event.key === "ArrowUp") y -= 1;
+                  else if (event.key === "ArrowDown") y += 1;
+                  else return;
 
-            const cropLeft = Math.floor(displayCrop.left * imageWidth);
-            const cropRight = Math.max(
-              cropLeft,
-              Math.ceil((displayCrop.left + displayCrop.width) * imageWidth) -
-                1,
-            );
-            const cropTop = Math.floor(displayCrop.top * imageHeight);
-            const cropBottom = Math.max(
-              cropTop,
-              Math.ceil((displayCrop.top + displayCrop.height) * imageHeight) -
-                1,
-            );
+                  const cropLeft = Math.floor(displayCrop.left * imageWidth);
+                  const cropRight = Math.max(
+                    cropLeft,
+                    Math.ceil(
+                      (displayCrop.left + displayCrop.width) * imageWidth,
+                    ) - 1,
+                  );
+                  const cropTop = Math.floor(displayCrop.top * imageHeight);
+                  const cropBottom = Math.max(
+                    cropTop,
+                    Math.ceil(
+                      (displayCrop.top + displayCrop.height) * imageHeight,
+                    ) - 1,
+                  );
 
-            event.preventDefault();
-            setShowZoom(true);
-            scheduleZoomHide();
-            onSelect(
-              Math.max(cropLeft, Math.min(cropRight, x)),
-              Math.max(cropTop, Math.min(cropBottom, y)),
-            );
-          }}
-          onPointerDown={(event) => {
-            event.currentTarget.setPointerCapture(event.pointerId);
+                  event.preventDefault();
+                  setShowZoom(true);
+                  scheduleZoomHide();
+                  onSelect(
+                    Math.max(cropLeft, Math.min(cropRight, x)),
+                    Math.max(cropTop, Math.min(cropBottom, y)),
+                  );
+                }
+              : undefined
+          }
+          onPointerDown={
+            pixelSelectionEnabled
+              ? (event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId);
 
-            startDragging();
-            updateSelection(event);
-          }}
-          onPointerMove={(event) => {
-            if (isDragging) {
-              updateSelection(event);
-            }
-          }}
-          onPointerUp={stopDragging}
-          onPointerCancel={stopDragging}
+                  startDragging();
+                  updateSelection(event);
+                }
+              : undefined
+          }
+          onPointerMove={
+            pixelSelectionEnabled
+              ? (event) => {
+                  if (isDragging) {
+                    updateSelection(event);
+                  }
+                }
+              : undefined
+          }
+          onPointerUp={pixelSelectionEnabled ? stopDragging : undefined}
+          onPointerCancel={pixelSelectionEnabled ? stopDragging : undefined}
         >
           <img
             src={imageUrl}
@@ -277,68 +301,79 @@ export function ImageSelector({
             }}
           />
 
-          <div
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
-            style={{
-              left: `${markerLeft}%`,
-              top: `${markerTop}%`,
-            }}
-          >
-            <div className="relative h-10 w-10">
-              <div className="absolute left-1/2 top-0 h-3 w-0.5 -translate-x-1/2 bg-white" />
-              <div className="absolute bottom-0 left-1/2 h-3 w-0.5 -translate-x-1/2 bg-white" />
-              <div className="absolute left-0 top-1/2 h-0.5 w-3 -translate-y-1/2 bg-white" />
-              <div className="absolute right-0 top-1/2 h-0.5 w-3 -translate-y-1/2 bg-white" />
+          {pixelSelectionEnabled && (
+            <>
+              <div
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+                style={{
+                  left: `${markerLeft}%`,
+                  top: `${markerTop}%`,
+                }}
+              >
+                <div className="relative h-10 w-10">
+                  <div className="absolute left-1/2 top-0 h-3 w-0.5 -translate-x-1/2 bg-white" />
+                  <div className="absolute bottom-0 left-1/2 h-3 w-0.5 -translate-x-1/2 bg-white" />
+                  <div className="absolute left-0 top-1/2 h-0.5 w-3 -translate-y-1/2 bg-white" />
+                  <div className="absolute right-0 top-1/2 h-0.5 w-3 -translate-y-1/2 bg-white" />
 
-              <div className="absolute inset-2 border-2 border-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.8)]" />
-            </div>
-          </div>
+                  <div className="absolute inset-2 border-2 border-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.8)]" />
+                </div>
+              </div>
 
-          <div
-            className={`pointer-events-none absolute z-50 rounded-lg border border-slate-600 bg-slate-900/95 p-2 shadow-xl transition-[opacity,transform] duration-300 ${
-              showZoom ? "scale-100 opacity-100" : "scale-85 opacity-0"
-            }`}
-            style={{
-              left:
-                markerLeft > 75 ? `${markerLeft - 24}%` : `${markerLeft + 4}%`,
-              top: `${markerTop + 4}%`,
-            }}
-          >
-            <div className="mb-2 flex items-center justify-center gap-2 text-xs font-bold">
-              <span className="text-blue-400">{selectedX}</span>
+              <div
+                className={`pointer-events-none absolute z-50 rounded-lg border border-slate-600 bg-slate-900/95 p-2 shadow-xl transition-[opacity,transform] duration-300 ${
+                  showZoom ? "scale-100 opacity-100" : "scale-85 opacity-0"
+                }`}
+                style={{
+                  left:
+                    markerLeft > 75
+                      ? `${markerLeft - 24}%`
+                      : `${markerLeft + 4}%`,
+                  top: `${markerTop + 4}%`,
+                }}
+              >
+                <div className="mb-2 flex items-center justify-center gap-2 text-xs font-bold">
+                  <span className="text-blue-400">{selectedX}</span>
 
-              <span className="text-slate-600">|</span>
+                  <span className="text-slate-600">|</span>
 
-              <span className="text-purple-400">{selectedY}</span>
-            </div>
+                  <span className="text-purple-400">{selectedY}</span>
+                </div>
 
-            <div className="grid grid-cols-5">
-              {[-2, -1, 0, 1, 2].map((dy) =>
-                [-2, -1, 0, 1, 2].map((dx) => {
-                  const pixel =
-                    analysis.pixels[selectedY + dy]?.[selectedX + dx];
+                <div className="grid grid-cols-5">
+                  {[-2, -1, 0, 1, 2].map((dy) =>
+                    [-2, -1, 0, 1, 2].map((dx) => {
+                      const pixel =
+                        analysis.pixels[selectedY + dy]?.[selectedX + dx];
 
-                  if (!pixel) {
-                    return (
-                      <div key={`${dx}-${dy}`} className="h-5 w-5 bg-black" />
-                    );
-                  }
+                      if (!pixel) {
+                        return (
+                          <div
+                            key={`${dx}-${dy}`}
+                            className="h-5 w-5 bg-black"
+                          />
+                        );
+                      }
 
-                  return (
-                    <div
-                      key={`${dx}-${dy}`}
-                      className={`h-5 w-5 ${
-                        dx === 0 && dy === 0 ? "border border-yellow-400" : ""
-                      }`}
-                      style={{
-                        backgroundColor: `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`,
-                      }}
-                    />
-                  );
-                }),
-              )}
-            </div>
-          </div>
+                      return (
+                        <div
+                          key={`${dx}-${dy}`}
+                          className={`h-5 w-5 ${
+                            dx === 0 && dy === 0
+                              ? "border border-yellow-400"
+                              : ""
+                          }`}
+                          style={{
+                            backgroundColor: `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`,
+                          }}
+                        />
+                      );
+                    }),
+                  )}
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 

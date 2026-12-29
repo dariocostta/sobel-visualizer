@@ -237,7 +237,7 @@ function DirectionCalculation({
             text={
               <>
                 Gradient Direction, which way the image gets brighter most
-                rapidly from this pixel. It is calculated with{" "}
+                rapidly from this pixel. It is calculated with:<br/>
                 <MathExpression
                   expression={`\\operatorname{atan2}(\\textcolor{${GY_MATH_COLOR}}{G_y}, \\textcolor{${GX_MATH_COLOR}}{G_x})`}
                 />
@@ -282,7 +282,7 @@ export function SobelCalculation({
         <MathExpression expression={`\\textcolor{${GY_MATH_COLOR}}{K_y}`} />
       </h3>
 
-      <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2 min-[1281px]:auto-rows-fr">
+      <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1640px]:grid-cols-2 min-[1281px]:auto-rows-fr">
         <div
           id="horizontal-convolution"
           data-guided-target="convolution"

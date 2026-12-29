@@ -10,7 +10,7 @@ export function MathExpression({
   displayMode = false,
 }: MathExpressionProps) {
   const Element = displayMode ? "div" : "span";
-  const html = katex.renderToString(expression, { displayMode });
+  const html = katex.renderToString(expression, { displayMode, trust: false });
 
   return (
     <Element

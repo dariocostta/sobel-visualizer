@@ -56,6 +56,7 @@ export function HomePage() {
           analysis={visualizer.analysis}
           originalUrl={visualizer.originalUrl}
           selectedPixel={visualizer.selectedPixel}
+          pixelSelectionEnabled={!isInspectorCollapsed}
           isLoading={visualizer.isLoadingImage}
           error={visualizer.error}
           cropAvailable={visualizer.cropAvailable}
