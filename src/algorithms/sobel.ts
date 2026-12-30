@@ -26,19 +26,17 @@ export function computeSobel(imageData: ImageData): ImageAnalysis {
   const height = imageData.height;
   const src = imageData.data;
 
-  const pixels = Array.from({ length: height }, () =>
-    Array.from({ length: width }, () => ({
-      r: 0,
-      g: 0,
-      b: 0,
-
-      gray: 0,
-      gx: 0,
-      gy: 0,
-      magnitude: 0,
-      direction: 0,
-    })),
-  );
+  const pixelCount = width * height;
+  const pixels = {
+    r: new Uint8Array(pixelCount),
+    g: new Uint8Array(pixelCount),
+    b: new Uint8Array(pixelCount),
+    gray: new Uint8Array(pixelCount),
+    gx: new Int16Array(pixelCount),
+    gy: new Int16Array(pixelCount),
+    magnitude: new Float16Array(pixelCount),
+    direction: new Float16Array(pixelCount),
+  };
 
   let maxMagnitude = 0;
   let maxGx = 0;
@@ -77,16 +75,15 @@ export function computeSobel(imageData: ImageData): ImageAnalysis {
       const g = src[pixelIndex + 1];
       const b = src[pixelIndex + 2];
 
-      pixels[y][x] = {
-        r,
-        g,
-        b,
-        gray: Math.round((r + g + b) / 3),
-        gx,
-        gy,
-        magnitude,
-        direction,
-      };
+      const dataIndex = y * width + x;
+      pixels.r[dataIndex] = r;
+      pixels.g[dataIndex] = g;
+      pixels.b[dataIndex] = b;
+      pixels.gray[dataIndex] = Math.round((r + g + b) / 3);
+      pixels.gx[dataIndex] = gx;
+      pixels.gy[dataIndex] = gy;
+      pixels.magnitude[dataIndex] = magnitude;
+      pixels.direction[dataIndex] = direction;
     }
   }
 

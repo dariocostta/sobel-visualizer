@@ -32,7 +32,14 @@ export function SobelExplanationPanel({
   onToggle,
   stage,
 }: SobelExplanationPanelProps) {
-  const currentPixel = analysis?.pixels[selectedPixel.y]?.[selectedPixel.x];
+  const currentPixelIndex =
+    analysis &&
+    selectedPixel.x >= 0 &&
+    selectedPixel.x < analysis.width &&
+    selectedPixel.y >= 0 &&
+    selectedPixel.y < analysis.height
+      ? selectedPixel.y * analysis.width + selectedPixel.x
+      : -1;
 
   return (
     <div
@@ -78,15 +85,15 @@ export function SobelExplanationPanel({
             </div>
           )}
 
-          {currentPixel && (
+          {analysis && currentPixelIndex >= 0 && (
             <SobelCalculation
               stage={stage}
               neighborhood={neighborhood}
-              gx={currentPixel.gx}
-              gy={currentPixel.gy}
-              magnitude={currentPixel.magnitude}
-              direction={currentPixel.direction}
-              maxMagnitude={analysis?.maxMagnitude ?? 0}
+              gx={analysis.pixels.gx[currentPixelIndex]}
+              gy={analysis.pixels.gy[currentPixelIndex]}
+              magnitude={analysis.pixels.magnitude[currentPixelIndex]}
+              direction={analysis.pixels.direction[currentPixelIndex]}
+              maxMagnitude={analysis.maxMagnitude}
             />
           )}
         </div>

@@ -343,10 +343,15 @@ export function ImageSelector({
                 <div className="grid grid-cols-5">
                   {[-2, -1, 0, 1, 2].map((dy) =>
                     [-2, -1, 0, 1, 2].map((dx) => {
-                      const pixel =
-                        analysis.pixels[selectedY + dy]?.[selectedX + dx];
+                      const pixelX = selectedX + dx;
+                      const pixelY = selectedY + dy;
+                      const isInBounds =
+                        pixelX >= 0 &&
+                        pixelX < analysis.width &&
+                        pixelY >= 0 &&
+                        pixelY < analysis.height;
 
-                      if (!pixel) {
+                      if (!isInBounds) {
                         return (
                           <div
                             key={`${dx}-${dy}`}
@@ -354,6 +359,8 @@ export function ImageSelector({
                           />
                         );
                       }
+
+                      const pixelIndex = pixelY * analysis.width + pixelX;
 
                       return (
                         <div
@@ -364,7 +371,7 @@ export function ImageSelector({
                               : ""
                           }`}
                           style={{
-                            backgroundColor: `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`,
+                            backgroundColor: `rgb(${analysis.pixels.r[pixelIndex]}, ${analysis.pixels.g[pixelIndex]}, ${analysis.pixels.b[pixelIndex]})`,
                           }}
                         />
                       );

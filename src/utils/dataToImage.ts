@@ -94,7 +94,8 @@ export function grayToImageData(result: ImageAnalysis): ImageData {
 
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
-      const gray = Math.round(result.pixels[y][x].gray);
+      const dataIndex = y * result.width + x;
+      const gray = result.pixels.gray[dataIndex];
 
       const index = (y * result.width + x) * 4;
 
@@ -118,10 +119,10 @@ export function magnitudeToImageData(
 
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
-      const pixel = result.pixels[y][x];
+      const dataIndex = y * result.width + x;
 
       const value = magnitudeToPixelValue(
-        pixel.magnitude,
+        result.pixels.magnitude[dataIndex],
         cropBottom,
         topMax,
         result.maxMagnitude,
@@ -150,9 +151,9 @@ export function gxToImageData(
 
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
-      const pixel = result.pixels[y][x];
+      const dataIndex = y * result.width + x;
 
-      const gx = Math.abs(pixel.gx);
+      const gx = Math.abs(result.pixels.gx[dataIndex]);
 
       const value = magnitudeToPixelValue(
         gx,
@@ -184,9 +185,9 @@ export function gyToImageData(
 
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
-      const pixel = result.pixels[y][x];
+      const dataIndex = y * result.width + x;
 
-      const gy = Math.abs(pixel.gy);
+      const gy = Math.abs(result.pixels.gy[dataIndex]);
 
       const value = magnitudeToPixelValue(
         gy,
@@ -217,9 +218,8 @@ export function directionToImageData(
   const image = new ImageData(result.width, result.height);
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
-      const pixel = result.pixels[y][x];
-
-      const magnitude = pixel.magnitude;
+      const dataIndex = y * result.width + x;
+      const magnitude = result.pixels.magnitude[dataIndex];
 
       const valueMagnitude = magnitudeToPixelValue(
         magnitude,
@@ -229,7 +229,11 @@ export function directionToImageData(
         discardAboveTop,
       );
 
-      const { r, g, b } = directionToRgb(pixel.direction, valueMagnitude, 255);
+      const { r, g, b } = directionToRgb(
+        result.pixels.direction[dataIndex],
+        valueMagnitude,
+        255,
+      );
 
       const index = (y * result.width + x) * 4;
 

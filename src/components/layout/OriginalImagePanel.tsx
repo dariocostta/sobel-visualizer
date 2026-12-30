@@ -74,7 +74,14 @@ export function OriginalImagePanel({
     }
   }
 
-  const currentPixel = analysis?.pixels[selectedPixel.y]?.[selectedPixel.x];
+  const currentPixelIndex =
+    analysis &&
+    selectedPixel.x >= 0 &&
+    selectedPixel.x < analysis.width &&
+    selectedPixel.y >= 0 &&
+    selectedPixel.y < analysis.height
+      ? selectedPixel.y * analysis.width + selectedPixel.x
+      : -1;
   return (
     <div className="grid min-h-0 min-w-0 grid-cols-1 gap-0.5 overflow-hidden xl:h-full xl:grid-cols-3 xl:grid-rows-[minmax(0,1fr)_auto] xl:overflow-visible">
       <div className="col-span-1 min-h-0 flex xl:col-span-3 xl:row-span-2">
@@ -175,15 +182,15 @@ export function OriginalImagePanel({
                 <h3 className="mb-1 text-sm font-bold text-slate-200">
                   Selected pixel
                 </h3>
-                {currentPixel && (
+                {analysis && currentPixelIndex >= 0 && (
                   <div className="h-11/12 min-h-0 overflow-hidden">
                     <PixelInspector
                       x={selectedPixel.x}
                       y={selectedPixel.y}
-                      r={currentPixel.r}
-                      g={currentPixel.g}
-                      b={currentPixel.b}
-                      gray={currentPixel.gray}
+                      r={analysis.pixels.r[currentPixelIndex]}
+                      g={analysis.pixels.g[currentPixelIndex]}
+                      b={analysis.pixels.b[currentPixelIndex]}
+                      gray={analysis.pixels.gray[currentPixelIndex]}
                       highlighted={highlightGrayscale}
                     />
                   </div>

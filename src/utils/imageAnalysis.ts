@@ -11,7 +11,10 @@ export function getNeighborhood(
     const row: number[] = [];
 
     for (let px = x - 1; px <= x + 1; px++) {
-      row.push(Math.round(analysis.pixels[py]?.[px]?.gray ?? 0));
+      const index = py * analysis.width + px;
+      const inBounds =
+        px >= 0 && px < analysis.width && py >= 0 && py < analysis.height;
+      row.push(inBounds ? analysis.pixels.gray[index] : 0);
     }
 
     values.push(row);
