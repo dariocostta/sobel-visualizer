@@ -4,9 +4,8 @@ A responsive, interactive app for exploring Sobel edge detection. Upload an
 image, select pixels with the mouse or arrow keys, and inspect their local
 neighborhood and Sobel calculations.
 
-**[Try the live demo](https://<user>.github.io/<repo>/)**
+**[Try the live demo](https://dariocostta.github.io/sobel-visualizer/)**
 
-![Selecting a pixel and following its Sobel calculation](docs/demo.gif)
 
 ## Features
 
