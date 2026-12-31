@@ -32,6 +32,7 @@ type OriginalImagePanelProps = {
   cropPosition: number;
   displayCrop: DisplayCrop;
   onSelect: (pixel: { x: number; y: number }) => void;
+  onEnablePixelSelection: () => void;
   onCropPositionChange: (position: number) => void;
   onUpload: (file: File) => Promise<void>;
   highlighted?: boolean;
@@ -55,6 +56,7 @@ export function OriginalImagePanel({
   cropPosition,
   displayCrop,
   onSelect,
+  onEnablePixelSelection,
   onCropPositionChange,
   onUpload,
   highlighted = false,
@@ -169,6 +171,7 @@ export function OriginalImagePanel({
                     displayCrop={displayCrop}
                     onCropPositionChange={onCropPositionChange}
                     onSelect={(x, y) => onSelect({ x, y })}
+                    onEnablePixelSelection={onEnablePixelSelection}
                   />
                 </LoadingOverlay>
               )}

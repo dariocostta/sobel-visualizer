@@ -27,6 +27,7 @@ type ImageSelectorProps = {
   displayCrop: DisplayCrop;
   onCropPositionChange: (position: number) => void;
   onSelect: (x: number, y: number) => void;
+  onEnablePixelSelection: () => void;
 };
 
 export function ImageSelector({
@@ -43,6 +44,7 @@ export function ImageSelector({
   displayCrop,
   onCropPositionChange,
   onSelect,
+  onEnablePixelSelection,
 }: ImageSelectorProps) {
   const [isDragging, setIsDragging] = useState(false);
 
@@ -125,7 +127,12 @@ export function ImageSelector({
     }, 1500);
   }
 
-  function updateSelection(event: React.PointerEvent<HTMLDivElement>) {
+  function updateSelection(
+    event: Pick<
+      React.MouseEvent<HTMLDivElement>,
+      "currentTarget" | "clientX" | "clientY"
+    >,
+  ) {
     const areaRect = event.currentTarget.getBoundingClientRect();
     const scale = Math.max(
       areaRect.width / imageWidth,
@@ -217,7 +224,7 @@ export function ImageSelector({
           className={`relative shrink-0 overflow-visible ${
             pixelSelectionEnabled
               ? "cursor-crosshair touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-              : ""
+              : "cursor-pointer"
           }`}
           style={
             selectorSize.width > 0
@@ -266,6 +273,16 @@ export function ImageSelector({
                   );
                 }
               : undefined
+          }
+          onClick={
+            pixelSelectionEnabled
+              ? undefined
+              : (event) => {
+                  if (event.button === 0) {
+                    onEnablePixelSelection();
+                    updateSelection(event);
+                  }
+                }
           }
           onPointerDown={
             pixelSelectionEnabled

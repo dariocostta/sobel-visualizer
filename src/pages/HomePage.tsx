@@ -64,6 +64,7 @@ export function HomePage() {
           cropPosition={visualizer.cropPosition}
           displayCrop={visualizer.displayCrop}
           onSelect={visualizer.setSelectedPixel}
+          onEnablePixelSelection={() => setIsInspectorCollapsed(false)}
           onCropPositionChange={visualizer.changeCropPosition}
           onUpload={visualizer.loadUploadedFile}
           grayscaleUrl={visualizer.processed?.grayUrl}
