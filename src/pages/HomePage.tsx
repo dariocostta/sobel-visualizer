@@ -88,6 +88,7 @@ export function HomePage() {
           neighborhood={neighborhood}
           selectedPixel={visualizer.selectedPixel}
           collapsed={isInspectorCollapsed}
+          appliedSettings={visualizer.appliedSettings}
           onToggle={() => setIsInspectorCollapsed((value) => !value)}
           stage={stage}
         />

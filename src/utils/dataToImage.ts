@@ -15,7 +15,7 @@
  */
 import type { ImageAnalysis } from "../types/imageAnalysis";
 
-function magnitudeToPixelValue(
+export function magnitudeToPixelValue(
   value: number,
   cropBottom: number,
   topMax: number,

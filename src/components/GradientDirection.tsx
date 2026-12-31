@@ -37,31 +37,39 @@ export function GradientDirection({
 
   return (
     <div className="flex flex-col items-center gap-2 sm:gap-2">
-      <div className="flex h-13 w-13 items-center justify-center rounded-full border border-slate-700 bg-slate-950 sm:h-18.5 sm:w-18.5">
-        <svg
-          width={arrowSize}
-          height={arrowSize}
-          viewBox="0 0 20 20"
-          style={{
-            color,
-            transform: `rotate(${degrees}deg)`,
-            transition: `
+      <div
+        className="h-13 w-13 rounded-full p-[3px] sm:h-18.5 sm:w-18.5"
+        style={{
+          background:
+            "conic-gradient(from -90deg, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))",
+        }}
+      >
+        <div className="flex h-full w-full items-center justify-center rounded-full border border-slate-700 bg-slate-950">
+          <svg
+            width={arrowSize}
+            height={arrowSize}
+            viewBox="0 0 20 20"
+            style={{
+              color,
+              transform: `rotate(${degrees}deg)`,
+              transition: `
               transform 200ms ease-in-out,
               color 200ms ease-in-out,
               width 200ms ease,
               height 200ms ease
             `,
-          }}
-        >
-          <path
-            d="M4 10 H16 M12 6 L16 10 L12 14"
-            stroke="currentColor"
-            strokeWidth="2"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+            }}
+          >
+            <path
+              d="M4 10 H16 M12 6 L16 10 L12 14"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
       </div>
 
       <div className="text-center">

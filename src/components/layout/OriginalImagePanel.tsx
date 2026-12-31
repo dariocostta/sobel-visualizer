@@ -174,61 +174,61 @@ export function OriginalImagePanel({
               )}
             </div>
 
-            {pixelSelectionEnabled ? (
-              <div
-                data-guided-target="grayscale"
-                className="central-panel-fade mt-2 border-t border-slate-800 pt-2"
-              >
-                <h3 className="mb-1 text-sm font-bold text-slate-200">
-                  Selected pixel
-                </h3>
-                {analysis && currentPixelIndex >= 0 && (
-                  <div className="h-11/12 min-h-0 overflow-hidden">
-                    <PixelInspector
-                      x={selectedPixel.x}
-                      y={selectedPixel.y}
-                      r={analysis.pixels.r[currentPixelIndex]}
-                      g={analysis.pixels.g[currentPixelIndex]}
-                      b={analysis.pixels.b[currentPixelIndex]}
-                      gray={analysis.pixels.gray[currentPixelIndex]}
-                      highlighted={highlightGrayscale}
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <section
-                aria-labelledby="about-title"
-                className="central-panel-fade grid content-center mt-2 border-t border-slate-800 pt-2"
-              >
-                <h3
-                  id="about-title"
-                  className="mb-2 text-sm font-bold text-slate-200"
+            <div className="mt-2 flex min-h-0 flex-col border-t border-slate-800 pt-2 xl:mt-0 xl:border-t-0 xl:pt-0">
+              {pixelSelectionEnabled ? (
+                <section
+                  data-guided-target="grayscale"
+                  className="central-panel-fade flex min-h-0 flex-1 flex-col"
                 >
-                  About
-                </h3>
-                <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
-                  Explore how grayscale conversion and Sobel kernels turn changes in
-                  brightness into edges, and see the math behind each step.
-                </p>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                  <a
-                    href="https://github.com/dariocostta/sobel-visualizer"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-semibold text-blue-300 underline decoration-blue-300/40 underline-offset-4 hover:text-blue-200"
+                  {analysis && currentPixelIndex >= 0 && (
+                    <div className="min-h-0 flex-1 overflow-hidden">
+                      <PixelInspector
+                        x={selectedPixel.x}
+                        y={selectedPixel.y}
+                        r={analysis.pixels.r[currentPixelIndex]}
+                        g={analysis.pixels.g[currentPixelIndex]}
+                        b={analysis.pixels.b[currentPixelIndex]}
+                        gray={analysis.pixels.gray[currentPixelIndex]}
+                        highlighted={highlightGrayscale}
+                      />
+                    </div>
+                  )}
+                </section>
+              ) : (
+                <section
+                  aria-labelledby="about-title"
+                  className="central-panel-fade flex min-h-0 flex-1 flex-col justify-center"
+                >
+                  <h3
+                    id="about-title"
+                    className="mb-2 text-sm font-bold text-slate-200"
                   >
-                    View on GitHub
-                  </a>
-                  <span className="text-slate-400">
-                    Made by{" "}
-                    <span className="font-semibold text-slate-200">
-                      DarioCostta
-                    </span>
+                    About
+                  </h3>
+                  <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
+                    Explore how grayscale conversion and Sobel kernels turn
+                    changes in brightness into edges, and see the math behind
+                    each step.
+                  </p>
+                </section>
+              )}
+              <footer className="mt-auto flex shrink-0 flex-nowrap items-center justify-between gap-2 border-t border-slate-800 pt-2 text-[11px] sm:text-xs">
+                <a
+                  href="https://github.com/dariocostta/sobel-visualizer"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="whitespace-nowrap font-semibold text-blue-300 underline decoration-blue-300/40 underline-offset-4 hover:text-blue-200"
+                >
+                  View on GitHub
+                </a>
+                <span className="whitespace-nowrap text-slate-400">
+                  Made by{" "}
+                  <span className="font-semibold text-slate-200">
+                    DarioCostta
                   </span>
-                </div>
-              </section>
-            )}
+                </span>
+              </footer>
+            </div>
           </div>
         </Panel>
       </div>

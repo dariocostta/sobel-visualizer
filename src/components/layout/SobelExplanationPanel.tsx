@@ -7,6 +7,7 @@
  * @prop stage Current guided-learning stage.
  */
 import type { ImageAnalysis } from "../../types/imageAnalysis";
+import type { OutputSettings } from "../../hooks/useSobelVisualizer";
 import { CollapsiblePanel } from "../panels/CollapsiblePanel";
 import { NeighborhoodGrid } from "../NeighborhoodGrid";
 import { SobelCalculation } from "../SobelCalculation";
@@ -19,6 +20,7 @@ type SobelExplanationPanelProps = {
     y: number;
   };
   collapsed: boolean;
+  appliedSettings: OutputSettings;
   onToggle: () => void;
   stage:
     "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
@@ -29,6 +31,7 @@ export function SobelExplanationPanel({
   neighborhood,
   selectedPixel,
   collapsed,
+  appliedSettings,
   onToggle,
   stage,
 }: SobelExplanationPanelProps) {
@@ -94,6 +97,7 @@ export function SobelExplanationPanel({
               magnitude={analysis.pixels.magnitude[currentPixelIndex]}
               direction={analysis.pixels.direction[currentPixelIndex]}
               maxMagnitude={analysis.maxMagnitude}
+              appliedSettings={appliedSettings}
             />
           )}
         </div>

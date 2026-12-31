@@ -10,10 +10,14 @@
  * @prop maxMagnitude Largest magnitude used for display scaling.
  * @prop stage Optional guided-learning stage.
  */
-import { directionToRgb } from "../utils/dataToImage";
+import {
+  directionToRgb,
+  magnitudeToPixelValue,
+} from "../utils/dataToImage";
 import { GradientDirection } from "./GradientDirection";
 import { InfoTooltip } from "./InfoTooltip";
 import { MathExpression } from "./MathExpression";
+import type { OutputSettings } from "../hooks/useSobelVisualizer";
 
 const GX_MATH_COLOR = "#93c5fd";
 const GY_MATH_COLOR = "#d8b4fe";
@@ -25,6 +29,7 @@ type SobelCalculationProps = {
   magnitude: number;
   direction: number;
   maxMagnitude: number;
+  appliedSettings: OutputSettings;
   stage?:
     "grayscale" | "kernels" | "convolution" | "magnitude" | "threshold" | null;
 };
@@ -153,19 +158,50 @@ function MagnitudeCalculation({
   gx,
   gy,
   magnitude,
+  maxMagnitude,
+  appliedSettings,
 }: {
   gx: number;
   gy: number;
   magnitude: number;
+  maxMagnitude: number;
+  appliedSettings: OutputSettings;
 }) {
   const formattedGx = gx < 0 ? `(${gx.toFixed(0)})` : gx.toFixed(0);
   const formattedGy = gy < 0 ? `(${gy.toFixed(0)})` : gy.toFixed(0);
+  const pixelValue = magnitudeToPixelValue(
+    magnitude,
+    appliedSettings.lowerThreshold,
+    appliedSettings.upperThreshold,
+    maxMagnitude,
+    appliedSettings.discardAboveUpper,
+  );
+  const isDrawn = pixelValue > 0;
+  const effectiveUpper = Math.min(
+    appliedSettings.upperThreshold,
+    maxMagnitude,
+  );
+  const verdict = isDrawn
+    ? `Above ${appliedSettings.lowerThreshold}, drawn`
+    : magnitude <= appliedSettings.lowerThreshold
+      ? `At or below ${appliedSettings.lowerThreshold}, not drawn`
+      : `At or above ${effectiveUpper}, not drawn`;
 
   return (
-    <div className="rounded-[10px] bg-[#101e35]/95 p-2 shadow-[0_0_20px_2px_rgba(2,6,23,0.38)] sm:p-4 min-[1281px]:h-full">
+    <div
+      className={`rounded-[10px] border p-2 shadow-[0_0_20px_2px_rgba(2,6,23,0.38)] sm:p-4 min-[1281px]:h-full ${
+        isDrawn
+          ? "border-green-500/60 bg-green-950/35"
+          : "border-slate-600/70 bg-slate-800/50"
+      }`}
+    >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-green-400">Magnitude (M)</span>
+          <span
+            className={`font-semibold ${isDrawn ? "text-green-400" : "text-slate-400"}`}
+          >
+            Magnitude (M)
+          </span>
           <InfoTooltip
             label="Explain magnitude"
             text={
@@ -200,10 +236,17 @@ function MagnitudeCalculation({
 
         <div className="flex justify-center rounded-md px-2 py-1 font-mono text-sm font-bold">
           <MathExpression
-            expression={`\\textcolor{#4ade80}{= ${magnitude.toFixed(2)}}`}
+            expression={`\\textcolor{${isDrawn ? "#4ade80" : "#94a3b8"}}{= ${magnitude.toFixed(2)}}`}
           />
         </div>
       </div>
+      <p
+        className={`mt-1 text-center text-xs font-semibold ${
+          isDrawn ? "text-green-300" : "text-slate-400"
+        }`}
+      >
+        {verdict}
+      </p>
     </div>
   );
 }
@@ -265,6 +308,7 @@ export function SobelCalculation({
   direction,
   maxMagnitude,
   stage,
+  appliedSettings,
 }: SobelCalculationProps) {
   return (
     <div className="space-y-2 sm:space-y-4">
@@ -329,7 +373,13 @@ export function SobelCalculation({
             stage === "magnitude" ? "rounded-lg ring-2 ring-green-400/70" : ""
           }
         >
-          <MagnitudeCalculation gx={gx} gy={gy} magnitude={magnitude} />
+          <MagnitudeCalculation
+            gx={gx}
+            gy={gy}
+            magnitude={magnitude}
+            maxMagnitude={maxMagnitude}
+            appliedSettings={appliedSettings}
+          />
         </div>
 
         <div

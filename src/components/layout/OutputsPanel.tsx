@@ -56,7 +56,8 @@ export function OutputsPanel({
             {processed && (
               <div className="grid h-full min-h-0 grid-cols-1 grid-rows-4 gap-2 sm:grid-cols-2 sm:grid-rows-2 sm:gap-4">
                 <PipelineCard
-                  title="Horizontal (Gx)"
+                  title="Left-to-right change (Gx)"
+                  titleColor="#93c5fd"
                   imageUrl={processed.sobelXUrl}
                   displayCrop={displayCrop}
                   highlighted={stage === "kernels" || stage === "convolution"}
@@ -66,7 +67,8 @@ export function OutputsPanel({
                 />
 
                 <PipelineCard
-                  title="Vertical (Gy)"
+                  title="Top-to-bottom change (Gy)"
+                  titleColor="#d8b4fe"
                   imageUrl={processed.sobelYUrl}
                   displayCrop={displayCrop}
                   highlighted={stage === "kernels" || stage === "convolution"}

@@ -41,6 +41,9 @@ export function useSobelVisualizer(defaultImageUrl: string) {
   const [settings, setSettings] = useState<OutputSettings>(
     INITIAL_OUTPUT_SETTINGS,
   );
+  const [appliedSettings, setAppliedSettings] = useState<OutputSettings>(
+    INITIAL_OUTPUT_SETTINGS,
+  );
   const [cropPosition, setCropPosition] = useState(0.5);
   const [cropAxis, setCropAxis] = useState<CropAxis | null>(null);
   const [cropAvailable, setCropAvailable] = useState(false);
@@ -63,6 +66,7 @@ export function useSobelVisualizer(defaultImageUrl: string) {
     (prepared: PreparedVisualImage) => {
       replaceAll(prepared);
       setAnalysis(prepared.result);
+      setAppliedSettings(INITIAL_OUTPUT_SETTINGS);
       setSelectedPixel({
         x: Math.round(prepared.result.width / 2),
         y: Math.round(prepared.result.height / 2),
@@ -198,6 +202,7 @@ export function useSobelVisualizer(defaultImageUrl: string) {
       }
 
       replaceProcessed(nextProcessed);
+      setAppliedSettings(nextSettings);
     } catch {
       if (
         mountedRef.current &&
@@ -225,6 +230,7 @@ export function useSobelVisualizer(defaultImageUrl: string) {
     setSelectedPixel,
     settings,
     setSettings,
+    appliedSettings,
     cropPosition,
     cropAxis,
     cropAvailable,
