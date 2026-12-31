@@ -4,43 +4,35 @@ A responsive, interactive app for exploring Sobel edge detection. Upload an
 image, select pixels with the mouse or arrow keys, and inspect their local
 neighborhood and Sobel calculations.
 
+**[Try the live demo](https://<user>.github.io/<repo>/)**
+
+![Selecting a pixel and following its Sobel calculation](docs/demo.gif)
+
 ## Features
 
-- Five-step guided walkthrough of the Sobel pipeline
-- Grayscale, Gx, Gy, magnitude, and gradient-direction visualizations
-- Adjustable thresholds and optional removal of values above the upper limit
-- Expand and download generated outputs
-- PNG, JPEG, and WebP uploads
+- Click a pixel (or use the arrow keys) and follow the math from RGB to edge
+- Five-step guided walkthrough
+- Gx, Gy, magnitude and gradient-direction outputs
+- Adjustable thresholds, with enlarge and download
+- PNG, JPEG and WebP uploads. Images stay in your browser
 
 ## How it works
 
-The app converts pixels to grayscale, applies horizontal and vertical 3 × 3
-Sobel kernels, then calculates edge strength and direction:
-
-```text
-magnitude = √(Gx² + Gy²)
-direction = atan2(Gy, Gx)
-```
-
-Threshold settings control how calculated values are mapped to the displayed
-0–255 range. The selected pixel’s panel shows raw calculations.
+1. **Grayscale:** the average of R, G and B
+2. **Sobel kernels:** two 3 × 3 kernels give Gx and Gy
+3. **Edge strength:** `√(Gx² + Gy²)`
+4. **Direction:** `atan2(Gy, Gx)`, pointing from dark to bright
+5. **Threshold:** controls which values are drawn, and how brightly
 
 ## Run locally
 
 Requires Node.js 20 or newer.
 
-```bash
-npm install
-npm run dev
-```
+    npm install
+    npm run dev
 
-Run a production build or lint the project:
-
-```bash
-npm run build
-npm run lint
-```
+Use `npm run build` and `npm run lint` to check the project.
 
 ## Stack
 
-React, TypeScript, Vite, Tailwind CSS, and the Canvas API.
+React, TypeScript, Vite, Tailwind CSS, KaTeX and the Canvas API.

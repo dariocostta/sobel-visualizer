@@ -23,11 +23,11 @@ export function magnitudeToPixelValue(
   discardAboveTop: boolean,
 ): number {
   topMax = Math.min(topMax, realMax);
-  if (value <= cropBottom) {
+  if (value < cropBottom) {
     return 0;
   }
 
-  if (discardAboveTop && value >= topMax) {
+  if (discardAboveTop && value > topMax) {
     return 0;
   }
 

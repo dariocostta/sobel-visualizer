@@ -184,8 +184,8 @@ function MagnitudeCalculation({
   const verdict = isDrawn
     ? `Above ${appliedSettings.lowerThreshold}, drawn`
     : magnitude <= appliedSettings.lowerThreshold
-      ? `At or below ${appliedSettings.lowerThreshold}, not drawn`
-      : `At or above ${effectiveUpper}, not drawn`;
+      ? `Below ${appliedSettings.lowerThreshold}, not drawn`
+      : `Above ${effectiveUpper}, not drawn`;
 
   return (
     <div
