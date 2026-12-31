@@ -158,7 +158,7 @@ export function canvasToObjectURL(canvas: HTMLCanvasElement): Promise<string> {
       }
 
       resolve(URL.createObjectURL(blob));
-    }, "image/jpeg", 0.9);
+    });
   });
 }
 

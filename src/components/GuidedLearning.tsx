@@ -19,6 +19,7 @@ const steps: {
   title: string;
   text: string;
   formula?: string;
+  formulaNote?: string;
   hint?: string;
   anchor: string;
 }[] = [
@@ -32,24 +33,31 @@ const steps: {
   {
     title: "Sobel kernels",
     text: "Two 3 × 3 kernels compare brightness across a pixel in perpendicular directions. Their opposite weights reveal edges.",
+    formula: String.raw`\begin{aligned} K_x &= \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix} \qquad \\ K_y &= \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix} \end{aligned}`,
+    hint: "Compare the negative and positive columns in Kx with the rows in Ky.",
     anchor: "kernels",
   },
   {
     title: "Convolution",
-    text: "Each of the nine nearby grayscale values is multiplied by its matching kernel weight.",
-    formula: String.raw`\begin{aligned} \textcolor{#93c5fd}{G_x} &= \sum_{i=1}^{9} A_i \times \textcolor{#93c5fd}{(K_x)_i} \\ &= \sum(A \odot \textcolor{#93c5fd}{K_x}) \end{aligned}`,
+    text: "Multiply each of the nine neighbors by its kernel weight, then add the results. Kx gives Gx and Ky gives Gy.",
+    formula: String.raw`\begin{aligned} G_x &= \sum (A \odot K_x) \\ G_y &= \sum (A \odot K_y) \end{aligned}`,
+    formulaNote: "⊙ means multiply matching cells.",
     hint: "Select another pixel and watch the neighborhood and sums change.",
     anchor: "convolution",
   },
   {
     title: "Magnitude and direction",
-    text: "Gx and Gy describe brightness change in two directions. Together, they give the edge strength and the direction of that change.",
+    text: "Gx and Gy give the edge strength and direction. The arrow points from dark to bright, across the edge.",
+    formula: String.raw`\begin{aligned} M &= \sqrt{G_x^2 + G_y^2} \\ \theta &= \operatorname{atan2}(G_y, G_x) \end{aligned}`,
+    hint: "Pick a roofline and compare the arrow with the edge.",
     anchor: "magnitude",
   },
   {
     title: "Thresholding",
-    text: "Raw magnitudes are mapped to visible values from 0 to 255. The lower threshold removes weak edges, the upper sets where edges reach white.",
+    text: "Raw magnitudes are mapped to visible values from 0 to 255.",
     formula: String.raw`\text{display} = \frac{\text{value} - \text{lower}}{\text{upper} - \text{lower}} \times 255`,
+    formulaNote:
+      "At or below lower: black. At or above upper (capped at the image maximum): white, or black if that option is checked.",
     hint: "Adjust the thresholds and press Apply to see the output change.",
     anchor: "threshold",
   },
@@ -113,34 +121,47 @@ export function GuidedLearning({
       }
 
       const rect = target.getBoundingClientRect();
-      const top = Math.max(
+      const overlapArea = (left: number, top: number) => {
+        const overlapWidth = Math.max(
+          0,
+          Math.min(left + width, rect.right) - Math.max(left, rect.left),
+        );
+        const overlapHeight = Math.max(
+          0,
+          Math.min(top + calloutRect.height, rect.bottom) -
+            Math.max(top, rect.top),
+        );
+        return overlapWidth * overlapHeight;
+      };
+      const maxTop = Math.max(
         12,
-        Math.min(
-          rect.top + rect.height / 2 - calloutRect.height / 2,
-          window.innerHeight - calloutRect.height - 12,
-        ),
+        window.innerHeight - calloutRect.height - 12,
       );
 
       if (window.innerWidth < 768) {
         const left = 12;
-        const below = rect.bottom + 12;
-        const above = rect.top - calloutRect.height - 12;
-        setPosition({
-          left,
-          top:
-            below + calloutRect.height <= window.innerHeight - 12
-              ? below
-              : Math.max(12, above),
-          width,
-        });
+        const below = Math.min(maxTop, rect.bottom + 12);
+        const above = Math.max(12, rect.top - calloutRect.height - 12);
+        const top =
+          overlapArea(left, below) <= overlapArea(left, above) ? below : above;
+        setPosition({ left, top, width });
         return;
       }
 
+      const top = Math.max(
+        12,
+        Math.min(
+          rect.top + rect.height / 2 - calloutRect.height / 2,
+          maxTop,
+        ),
+      );
+      const leftOptions = [12, window.innerWidth - width - 12];
+      const left = leftOptions.reduce((best, candidate) =>
+        overlapArea(candidate, top) < overlapArea(best, top) ? candidate : best,
+      );
+
       setPosition({
-        left:
-          rect.left + rect.width / 2 < window.innerWidth / 2
-            ? window.innerWidth - width - 12
-            : 12,
+        left,
         top,
         width,
       });
@@ -198,7 +219,7 @@ export function GuidedLearning({
       role="region"
       aria-label="Guided Sobel walkthrough"
       aria-live="polite"
-      className="fixed z-90 rounded-[12px] border border-blue-500/50 bg-slate-950/95 p-3 shadow-[0_18px_44px_rgba(2,6,23,0.48)] backdrop-blur-md transition-[top,left] duration-200 sm:p-4"
+      className="fixed z-90 max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[12px] border border-blue-500/50 bg-slate-950/95 p-3 shadow-[0_18px_44px_rgba(2,6,23,0.48)] backdrop-blur-md transition-[top,left] duration-200 sm:p-4"
       style={{
         left: position?.left ?? 12,
         top: position?.top ?? 12,
@@ -233,6 +254,12 @@ export function GuidedLearning({
         <div className="mt-2 rounded-md border border-cyan-500/20 bg-cyan-950/30 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-cyan-100 sm:text-xs">
           <MathExpression expression={current.formula} displayMode />
         </div>
+      )}
+
+      {current.formulaNote && (
+        <p className="mt-1 text-[11px] leading-relaxed text-slate-300 sm:text-xs">
+          {current.formulaNote}
+        </p>
       )}
 
       {current.hint && (

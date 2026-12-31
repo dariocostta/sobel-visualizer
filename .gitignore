@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 src/assets/
-memo_agent.txt
+memo_agent.yaml
 
 # Editor directories and files
 .vscode/*

@@ -49,7 +49,7 @@ export function HomePage() {
         className={`grid min-h-0 grid-cols-1 gap-3 overflow-x-hidden overflow-y-visible transition-[grid-template-columns] duration-300 ease-in-out xl:h-[calc(100vh-1rem)] xl:overflow-hidden xl:overflow-y-hidden min-[1281px]:h-auto min-[1281px]:min-h-0 min-[1281px]:flex-1 ${
           isInspectorCollapsed
             ? "xl:grid-cols-[minmax(0,8fr)_minmax(0,1fr)_minmax(0,15fr)]"
-            : "xl:grid-cols-[minmax(0,8fr)_minmax(0,6fr)_minmax(0,10fr)]"
+            : "xl:grid-cols-[minmax(0,7fr)_minmax(0,7fr)_minmax(0,10fr)]"
         }`}
       >
         <OriginalImagePanel
