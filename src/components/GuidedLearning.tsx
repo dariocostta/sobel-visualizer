@@ -115,9 +115,7 @@ export function GuidedLearning({
           resizeObserver.observe(calloutRef.current);
         }
 
-        if (window.innerWidth < 768) {
-          target.scrollIntoView({ block: "center", behavior: "smooth" });
-        }
+        target.scrollIntoView({ block: "center", behavior: "smooth" });
       }
 
       const rect = target.getBoundingClientRect();

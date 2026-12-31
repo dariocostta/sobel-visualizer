@@ -326,7 +326,7 @@ export function SobelCalculation({
         <MathExpression expression={`\\textcolor{${GY_MATH_COLOR}}{K_y}`} />
       </h3>
 
-      <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1640px]:grid-cols-2 min-[1281px]:auto-rows-fr">
+      <div className="grid grid-cols-1 gap-2 px-1 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1640px]:grid-cols-2 min-[1281px]:auto-rows-fr">
         <div
           id="horizontal-convolution"
           data-guided-target="convolution"
@@ -365,7 +365,7 @@ export function SobelCalculation({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 px-1 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1480px]:grid-cols-2">
         <div
           id="magnitude-calculation"
           data-guided-target="magnitude"

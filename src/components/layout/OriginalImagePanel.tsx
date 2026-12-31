@@ -199,17 +199,26 @@ export function OriginalImagePanel({
                   aria-labelledby="about-title"
                   className="central-panel-fade flex min-h-0 flex-1 flex-col justify-center"
                 >
-                  <h3
-                    id="about-title"
-                    className="mb-2 text-sm font-bold text-slate-200"
-                  >
-                    About
-                  </h3>
-                  <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
-                    Explore how grayscale conversion and Sobel kernels turn
-                    changes in brightness into edges, and see the math behind
-                    each step.
-                  </p>
+                  <div className="text-center">
+                    <h3
+                      id="about-title"
+                      className="mb-2 text-sm font-bold text-slate-200"
+                    >
+                      How do computers find edges?
+                    </h3>
+                    <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
+                      An edge is a sharp change in brightness. See how the Sobel
+                      filter measures it, one pixel at a time.
+                    </p>
+                    <ol className="mt-3 list-inside list-decimal space-y-1 text-left text-xs leading-relaxed text-slate-400 sm:text-sm">
+                      <li>Click a pixel in the image.</li>
+                      <li>Follow its math in Sobel Explained.</li>
+                      <li>Change the thresholds and watch the edges change.</li>
+                    </ol>
+                    <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+                      Your images stay in your browser.
+                    </p>
+                  </div>
                 </section>
               )}
               <footer className="mt-auto flex shrink-0 flex-nowrap items-center justify-between gap-2 border-t border-slate-800 pt-2 text-[11px] sm:text-xs">
