@@ -131,36 +131,47 @@ export function GuidedLearning({
         );
         return overlapWidth * overlapHeight;
       };
-      const maxTop = Math.max(
+
+      const maxTop = Math.max(12, window.innerHeight - calloutRect.height - 12);
+      const maxLeft = Math.max(12, window.innerWidth - calloutRect.width - 12);
+
+      let left = 12 + window.innerWidth / 2 - calloutRect.width / 2;
+      const topOptions = [
+        600,
+        500,
+        300,
+        200,
         12,
+        window.innerHeight - calloutRect.height - 300,
+        window.innerHeight - calloutRect.height - 200,
         window.innerHeight - calloutRect.height - 12,
+      ];
+      const top = topOptions.reduce((best, candidate) =>
+        overlapArea(left, candidate) < overlapArea(left, best)
+          ? candidate
+          : best,
       );
 
-      if (window.innerWidth < 768) {
-        const left = 12;
-        const below = Math.min(maxTop, rect.bottom + 12);
-        const above = Math.max(12, rect.top - calloutRect.height - 12);
-        const top =
-          overlapArea(left, below) <= overlapArea(left, above) ? below : above;
-        setPosition({ left, top, width });
-        return;
-      }
-
-      const top = Math.max(
+      const leftOptions = [
+        650,
+        500,
+        300,
+        200,
         12,
-        Math.min(
-          rect.top + rect.height / 2 - calloutRect.height / 2,
-          maxTop,
-        ),
-      );
-      const leftOptions = [12, window.innerWidth - width - 12];
-      const left = leftOptions.reduce((best, candidate) =>
+        window.innerWidth - width - 500,
+        window.innerWidth - width - 400,
+        window.innerWidth - width - 300,
+        window.innerWidth - width - 200,
+        window.innerWidth - width - 100,
+        window.innerWidth - width - 12,
+      ];
+      left = leftOptions.reduce((best, candidate) =>
         overlapArea(candidate, top) < overlapArea(best, top) ? candidate : best,
       );
 
       setPosition({
-        left,
-        top,
+        left: left < maxLeft ? left : maxLeft,
+        top: top < maxTop ? top : maxTop,
         width,
       });
     }

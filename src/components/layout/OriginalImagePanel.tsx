@@ -107,9 +107,9 @@ export function OriginalImagePanel({
               <div className="relative">
                 <label
                   htmlFor="image-upload"
-                  className="tactile-button cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold"
+                  className="inline-block tactile-button cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold"
                 >
-                  Upload image
+                  Change image
                 </label>
 
                 <input
@@ -179,10 +179,7 @@ export function OriginalImagePanel({
 
             <div className="mt-2 flex min-h-0 flex-col border-t border-slate-800 pt-2 xl:mt-0 xl:border-t-0 xl:pt-0">
               {pixelSelectionEnabled ? (
-                <section
-                  data-guided-target="grayscale"
-                  className="central-panel-fade flex min-h-0 flex-1 flex-col"
-                >
+                <section className="central-panel-fade flex min-h-0 flex-1 flex-col">
                   {analysis && currentPixelIndex >= 0 && (
                     <div className="min-h-0 flex-1 overflow-hidden">
                       <PixelInspector
@@ -218,8 +215,9 @@ export function OriginalImagePanel({
                       <li>Follow its math in Sobel Explained.</li>
                       <li>Change the thresholds and watch the edges change.</li>
                     </ol>
-                    <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
-                      Your images stay in your browser.
+                    <p className="mt-3 text-[12px] leading-relaxed text-slate-500">
+                      Images are processed locally in your browser. No images or
+                      data are sent to any server.
                     </p>
                   </div>
                 </section>

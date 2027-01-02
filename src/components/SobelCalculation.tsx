@@ -10,10 +10,7 @@
  * @prop maxMagnitude Largest magnitude used for display scaling.
  * @prop stage Optional guided-learning stage.
  */
-import {
-  directionToRgb,
-  magnitudeToPixelValue,
-} from "../utils/dataToImage";
+import { directionToRgb, magnitudeToPixelValue } from "../utils/dataToImage";
 import { GradientDirection } from "./GradientDirection";
 import { InfoTooltip } from "./InfoTooltip";
 import { MathExpression } from "./MathExpression";
@@ -177,10 +174,7 @@ function MagnitudeCalculation({
     appliedSettings.discardAboveUpper,
   );
   const isDrawn = pixelValue > 0;
-  const effectiveUpper = Math.min(
-    appliedSettings.upperThreshold,
-    maxMagnitude,
-  );
+  const effectiveUpper = Math.min(appliedSettings.upperThreshold, maxMagnitude);
   const verdict = isDrawn
     ? `Above ${appliedSettings.lowerThreshold}, drawn`
     : magnitude <= appliedSettings.lowerThreshold
@@ -280,7 +274,8 @@ function DirectionCalculation({
             text={
               <>
                 Gradient Direction, which way the image gets brighter most
-                rapidly from this pixel. It is calculated with:<br/>
+                rapidly from this pixel. It is calculated with:
+                <br />
                 <MathExpression
                   expression={`\\operatorname{atan2}(\\textcolor{${GY_MATH_COLOR}}{G_y}, \\textcolor{${GX_MATH_COLOR}}{G_x})`}
                 />
@@ -313,8 +308,6 @@ export function SobelCalculation({
   return (
     <div className="space-y-2 sm:space-y-4">
       <h3
-        id="sobel-kernel-title"
-        data-guided-target="kernels"
         className={`border-b border-slate-800 pb-2 text-center text-sm font-bold tracking-wide text-slate-200 ${
           stage === "kernels"
             ? "rounded-md bg-blue-500/15 px-2 py-1 text-blue-300"
@@ -326,7 +319,10 @@ export function SobelCalculation({
         <MathExpression expression={`\\textcolor{${GY_MATH_COLOR}}{K_y}`} />
       </h3>
 
-      <div className="grid grid-cols-1 gap-2 px-1 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1640px]:grid-cols-2 min-[1281px]:auto-rows-fr">
+      <div
+        data-guided-target="kernels"
+        className="grid grid-cols-1 gap-2 px-1 sm:gap-4 min-[700px]:grid-cols-2 min-[1280px]:grid-cols-1 min-[1640px]:grid-cols-2 min-[1281px]:auto-rows-fr"
+      >
         <div
           id="horizontal-convolution"
           data-guided-target="convolution"

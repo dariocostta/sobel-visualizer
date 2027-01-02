@@ -1,6 +1,3 @@
-
-
-
 # Sobel Visualizer
 
 A responsive, interactive app for exploring Sobel edge detection. Upload an
@@ -10,7 +7,6 @@ neighborhood and Sobel calculations.
 **[Try the live demo](https://dariocostta.github.io/sobel-visualizer/)**
 
 https://github.com/user-attachments/assets/1696bc86-5d32-42a2-9569-b62fae6fa8d5
-
 
 ## Features
 
@@ -32,10 +28,10 @@ https://github.com/user-attachments/assets/1696bc86-5d32-42a2-9569-b62fae6fa8d5
 
 Requires Node.js 20 or newer.
 
-    npm install
-    npm run dev
+    pnpm install
+    pnpm run dev
 
-Use `npm run build` and `npm run lint` to check the project.
+Use `pnpm run build`, `pnpm run lint` and `pnpm run test` to check the project.
 
 ## Stack
 

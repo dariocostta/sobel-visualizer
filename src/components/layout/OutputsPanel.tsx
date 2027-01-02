@@ -166,12 +166,14 @@ export function OutputsPanel({
         </Panel>
       </div>
       {expanded && (
-        <ImageComparisonDialog
-          title={expanded.title}
-          originalUrl={originalUrl}
-          resultUrl={expanded.imageUrl}
-          onClose={() => setExpanded(null)}
-        />
+        <div data-guided-target="grayscale">
+          <ImageComparisonDialog
+            title={expanded.title}
+            originalUrl={originalUrl}
+            resultUrl={expanded.imageUrl}
+            onClose={() => setExpanded(null)}
+          />
+        </div>
       )}
     </>
   );
